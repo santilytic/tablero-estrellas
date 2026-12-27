@@ -1,0 +1,37 @@
+# Tablero de estrellas
+
+Tablero familiar para un chico y dos adultos. El tablero está en `index.html`: funciona sin internet, sin cuentas y sin instalar nada.
+
+## Abrirlo
+
+Doble clic en `index.html`.
+
+La primera vez que se confirma una tarea, o al tocar **Adultos**, se elige un PIN de 4 números.
+
+## Instalarlo en una tablet Android
+
+Hace falta que la carpeta esté en una dirección web con https. Abrirla una vez en Chrome y elegir **Agregar a pantalla principal > Instalar**. Después funciona sin internet y los datos quedan en la tablet. `manifest.webmanifest`, `sw.js` y los íconos son para esto.
+
+Si se publica una versión nueva, se ve la segunda vez que se abre con internet.
+
+## Cómo funciona
+
+- Cada persona toca **La hice** y un adulto confirma con el PIN. Recién ahí suma.
+- Cada estrella ganada enciende una punta de la estrella de papel. Diez la completan.
+- Al marcar una tarea se puede contar cómo salió. Es opcional.
+- **La familia** muestra los tres perfiles, compara la semana (trabajos, días y estrellas ganadas) y lista lo que hizo cada uno. Solo cuenta tareas confirmadas.
+- Las tareas se renuevan cada día. Las que quedaron sin confirmar siguen en **Adultos**.
+- Las estrellas nunca se restan como castigo: solo bajan al canjear un premio o al anular un error.
+- Nombres, colores, tareas y premios se cambian en **Adultos**.
+
+## Datos
+
+Se guardan solo en el navegador del aparato donde se abre. Si se borran los datos del navegador o se mueve `index.html`, el tablero puede empezar de cero: conviene usar **Adultos > Descargar copia** de vez en cuando. La copia contiene nombres y actividad de la familia.
+
+## Si se olvida el PIN
+
+Abrir la página agregando `#nuevo-pin` al final de la dirección. Los datos se conservan. El PIN es una traba para chicos, no una protección de seguridad.
+
+## Pruebas
+
+    node --test pruebas/logica.test.mjs

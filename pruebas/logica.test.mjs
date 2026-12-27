@@ -1,0 +1,26 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import vm from 'node:vm';
+const html=readFileSync(new URL('../index.html',import.meta.url),'utf8');
+const js=html.match(/<script id="logica">([\s\S]*?)<\/script>/)[1];
+const L=vm.runInThisContext(js+';L');
+const HOY='2026-12-27';
+const ganar=(e,t,d)=>{L.marcar(e,t,d);return L.confirmar(e,e.espera.at(-1).id)};
+const dias=n=>Array.from({length:n},(_,i)=>`2026-01-${String(i+1).padStart(2,'0')}`);
+
+test('marcar no suma hasta que se confirma',()=>{const e=L.inicial();assert.ok(L.marcar(e,'t2',HOY));assert.equal(L.saldo(e,'peque'),0);assert.equal(L.estado(e,'t2',HOY),'espera');L.confirmar(e,e.espera[0].id);assert.equal(L.saldo(e,'peque'),2);assert.equal(L.estado(e,'t2',HOY),'lista')});
+test('una tarea suma una sola vez por día',()=>{const e=L.inicial();ganar(e,'t0',HOY);assert.equal(L.marcar(e,'t0',HOY),false);assert.ok(L.marcar(e,'t0','2026-12-28'))});
+test('todavía no: sale de la espera sin restar',()=>{const e=L.inicial();L.marcar(e,'t0',HOY);assert.ok(L.quitarEspera(e,e.espera[0].id));assert.equal(L.saldo(e,'peque'),0);assert.equal(L.estado(e,'t0',HOY),'libre')});
+test('cambiar el puntaje no altera lo ya marcado',()=>{const e=L.inicial();L.marcar(e,'t0',HOY);e.tareas[0].estrellas=5;L.confirmar(e,e.espera[0].id);assert.equal(L.saldo(e,'peque'),1)});
+test('canjear exige saldo y es por persona',()=>{const e=L.inicial();dias(5).forEach(d=>ganar(e,'t2',d));assert.equal(L.canjear(e,'p1','peque',HOY),null);assert.equal(L.canjear(e,'p0','adulto1',HOY),null);assert.ok(L.canjear(e,'p0','peque',HOY));assert.equal(L.saldo(e,'peque'),0)});
+test('anular nunca deja saldo negativo',()=>{const e=L.inicial();dias(5).forEach(d=>ganar(e,'t2',d));const c=L.canjear(e,'p0','peque',HOY);assert.equal(L.anular(e,e.historial[0].id),false);assert.ok(L.anular(e,c.id));assert.ok(L.anular(e,e.historial[0].id));assert.equal(L.saldo(e,'peque'),8)});
+test('la copia va y vuelve igual',()=>{const e=L.inicial();ganar(e,'t0',HOY);L.marcar(e,'t1',HOY);assert.deepEqual(L.validar(JSON.parse(JSON.stringify(e))),e)});
+test('rechaza copias inválidas',()=>{const casos=[null,{},{v:2}];for(const f of [e=>e.tareas[0].icono='<img>',e=>e.tareas[0].persona='nadie',e=>e.premios[0].cuesta=-1,e=>e.gente=[],e=>e.gente[1].id='peque',e=>e.tareas[0].nombre='',e=>e.historial.push({id:'x',tipo:'canje',persona:'peque',nombre:'x',estrellas:5,dia:HOY})]){const e=L.inicial();f(e);casos.push(e)}casos.forEach(c=>assert.throws(()=>L.validar(c)))});
+test('la fecha es la local',()=>assert.equal(L.fecha(new Date(2026,11,27,23,59)),HOY));
+test('no pide nada a internet',()=>assert.doesNotMatch(html,/(?:src|href)="https?:|url\(|@import|fetch\(/));
+test('acepta datos guardados por la versión anterior',()=>{const e=L.inicial();ganar(e,'t0',HOY);L.marcar(e,'t1',HOY);const viejo=JSON.parse(JSON.stringify(e));for(const x of [...viejo.espera,...viejo.historial]){delete x.como;delete x.nota}const n=L.validar(viejo);assert.equal(L.saldo(n,'peque'),1);assert.equal(n.espera[0].como,'')});
+test('lo que cuenta pasa al historial y al resumen',()=>{const e=L.inicial();const id=L.marcar(e,'t2',HOY);assert.ok(L.contar(e,id,'ayuda','  Para los tres '));assert.equal(L.contar(e,id,'mal',''),false);L.confirmar(e,id);const r=L.resumen(e,'peque',L.semana(HOY));assert.equal(r.relatos[0].nota,'Para los tres');assert.equal(r.relatos[0].como,'ayuda')});
+test('la semana va de lunes a domingo y cruza el año',()=>{assert.equal(L.semana(HOY)[0],'2026-12-21');assert.equal(L.semana(HOY)[6],HOY);assert.equal(L.semana('2027-01-01')[0],'2026-12-28');assert.equal(L.semana('2027-01-01')[6],'2027-01-03')});
+test('el resumen no cuenta canjes, pendientes ni otras semanas',()=>{const e=L.inicial();dias(5).forEach(d=>ganar(e,'t2',d));L.canjear(e,'p0','peque','2026-01-05');L.marcar(e,'t0','2026-01-05');const r=L.resumen(e,'peque',L.semana('2026-01-05'));assert.deepEqual([r.trabajos,r.estrellas,r.dias],[1,2,1]);const a=L.resumen(e,'peque',L.semana('2026-01-01'));assert.deepEqual([a.trabajos,a.estrellas,a.dias,a.tareas[0].veces],[4,8,4,4])});
+test('los archivos de instalación existen y coinciden',()=>{const lee=a=>readFileSync(new URL('../'+a,import.meta.url));const m=JSON.parse(lee('manifest.webmanifest'));for(const i of m.icons){const b=lee(i.src);assert.equal(b.readUInt32BE(16)+'x'+b.readUInt32BE(20),i.sizes)}const sw=lee('sw.js').toString();for(const a of ['manifest.webmanifest','icono-192.png','icono-512.png'])assert.ok(sw.includes("'"+a+"'"))});
