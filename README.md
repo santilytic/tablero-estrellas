@@ -19,6 +19,7 @@ Si se publica una versión nueva, se ve la segunda vez que se abre con internet.
 - Cada persona toca **La hice** y un adulto confirma con el PIN. Recién ahí suma.
 - Cada estrella ganada enciende una punta de la estrella de papel. Diez la completan.
 - Al marcar una tarea se puede contar cómo salió. Es opcional.
+- El chico puede pedirle tareas a los adultos, por hoy o para todos los días. Valen 1 estrella, hay hasta 3 por adulto a la vez y se cambian o quitan en **Adultos**.
 - **La familia** muestra los tres perfiles, compara la semana (trabajos, días y estrellas ganadas) y lista lo que hizo cada uno. Solo cuenta tareas confirmadas.
 - Las tareas se renuevan cada día. Las que quedaron sin confirmar siguen en **Adultos**.
 - Las estrellas nunca se restan como castigo: solo bajan al canjear un premio o al anular un error.
