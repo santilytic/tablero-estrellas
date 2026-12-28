@@ -25,7 +25,7 @@ Si se publica una versión nueva, se ve la segunda vez que se abre con internet.
 - **La familia** muestra los tres perfiles, compara la semana (trabajos, días y estrellas ganadas) y lista lo que hizo cada uno. Solo cuenta tareas confirmadas.
 - El calendario de **La familia** muestra el mes: cada día crece una flor con un pétalo por tarea, del color de quien la hizo. Si ayudan todos, el centro es dorado. Al tocar un día se ve qué hizo cada uno.
 - Las tareas se renuevan cada día. Las que quedaron sin confirmar siguen en **Adultos**.
-- En el mercado de abajo se elige un premio, se ve cuántas estrellas usa y cuántas quedan, y un adulto lo canjea con el PIN. El premio queda en **Premios canjeados**, en el perfil de quien lo canjeó.
+- En el mercado de abajo se elige un premio, se ve cuántas estrellas usa y cuántas quedan, y un adulto lo canjea con el PIN. El premio queda en **Premios canjeados**, en el perfil de quien lo canjeó. Ahí espera en **Por disfrutar** hasta que se toca **Ya lo disfrutamos**; se puede deshacer.
 - Las estrellas nunca se restan como castigo: solo bajan al canjear un premio o al anular un error.
 - Nombres, colores, tareas y premios se cambian en **Adultos**.
 - Hay 91 dibujos por tema para las tareas, los premios y los pedidos. En **Adultos** se cambian tocando el dibujo.
