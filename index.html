@@ -56,18 +56,34 @@ main{max-width:1280px;margin:auto;padding:14px 28px 36px;display:grid;gap:22px 4
 
 .tareas{grid-area:tareas}.premios{grid-area:premios}
 .cabeza{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:48px}
-.estante{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin-top:10px}
-.bandeja{background:#fff;border-radius:20px;padding:16px 14px 14px;display:grid;gap:8px;justify-items:center;text-align:center;grid-template-rows:auto 1fr auto auto}
-.bandeja>svg{width:88px;height:88px}
-.bandeja h3{font-size:1.1rem;font-weight:600;line-height:1.25;overflow-wrap:anywhere}
-.bandeja button{width:100%;background:var(--c);color:#fff}
-.bandeja button:hover{box-shadow:inset 0 0 0 3px #ffffff66}
-.bandeja .simple{background:none;color:var(--suave)}
-.bandeja.lista{background:#ffffff80}
-.premios .bandeja{background:#ffffff80}
-.estado{min-height:48px;display:grid;place-items:center;font-weight:600;color:var(--suave)}
-.lista .estado{color:var(--tinta)}
-.pares{display:grid;gap:4px;width:100%}
+.camino{margin-top:12px}.camino p{font-size:1.25rem;font-weight:700}
+@media(min-width:821px){.camino{position:sticky;top:0;z-index:1;background:var(--pared);padding:8px 0 6px;transition:background-color .45s}}
+.senda{position:relative;height:104px;margin:0 52px 0 26px}
+.senda::before,.andado{content:"";position:absolute;left:0;bottom:12px;height:14px;border-radius:99px;background:var(--luz);width:100%}
+.andado{width:calc(var(--va)*100%);background:var(--c);transition:width .9s cubic-bezier(.4,.1,.3,1)}
+.senda i{position:absolute;bottom:15px;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#2622384d}
+.quienva{position:absolute;bottom:18px;left:calc(var(--va)*100%);width:44px;margin-left:-22px;transition:left .9s cubic-bezier(.4,.1,.3,1)}.quienva svg{display:block;width:44px}
+.meta{position:absolute;right:-50px;bottom:-4px;width:46px}.meta svg{display:block;fill:var(--luz);stroke:var(--perla);stroke-width:3;stroke-linejoin:round}
+.llego .meta svg{fill:var(--perla);animation:festejo .7s .8s cubic-bezier(.2,.8,.3,1.5) backwards}.llego .quienva{margin-left:-30px}
+@keyframes festejo{from{transform:scale(.6) rotate(-70deg)}}
+.repisas{display:grid;gap:26px;margin-top:14px}.repisas h3{font-size:1.1rem;font-weight:600;margin-bottom:10px}
+.repisa{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:20px 0;overflow-x:clip;padding-top:8px}
+.premios .repisa{margin-top:10px}
+.objeto,button.objeto:hover{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border-radius:0;background:none;box-shadow:none;text-align:center;font-weight:400;line-height:1.2;justify-content:flex-start}
+.objeto>svg{width:92px;height:92px;margin-bottom:-6px;transition:transform .2s;transform-origin:50% 100%}
+button.objeto:hover>svg{transform:scale(1.08)}button.objeto:active{transform:none}button.objeto:active>svg{transform:scale(.93)}
+button.objeto:focus-visible{outline-offset:-3px;border-radius:14px}
+.tabla{position:relative;align-self:stretch;height:9px}.tabla::before{content:"";position:absolute;inset:0;background:var(--abedul)}
+.objeto:last-child .tabla::before{right:-2000px}
+.nombre{font-size:1.05rem;font-weight:600;padding:2px 8px 0;overflow-wrap:anywhere;max-width:100%}
+.dias7{display:flex;gap:2px}.dias7 i{width:18px;height:18px;border-radius:50%;font:600 11px/18px var(--letra);background:#ffffff8c;color:var(--suave)}
+.dias7 .lista{background:var(--c);color:#fff}.dias7 .espera{background:none;box-shadow:inset 0 0 0 2px var(--c);color:var(--c)}
+.dias7 .hoy{outline:2px solid var(--tinta);outline-offset:1px;margin:0 2px}
+.objeto.espera>svg{opacity:.5}
+.objeto button{background:var(--c);color:#fff}.objeto .simple{background:none;color:var(--tinta)}
+.cae>svg{animation:caer .7s cubic-bezier(.3,.1,.4,1.35) backwards}
+@keyframes caer{from{transform:translateY(-150px) rotate(-14deg);opacity:0}}
+.pares{display:grid;gap:2px;justify-items:center}
 .simple,.simple:hover{background:none;box-shadow:none;text-decoration:underline;text-underline-offset:3px}
 .pedido{display:block;font-weight:400;font-size:1rem;color:var(--suave)}
 .perlas{display:grid;gap:4px;justify-items:center}
@@ -130,6 +146,9 @@ input,select{min-height:48px;border:1.5px solid #26223873;border-radius:12px;bac
 .como span{display:grid;place-items:center;min-height:50px;border-radius:14px;background:#26223812;font-weight:600}
 .como input:checked+span{background:var(--tinta);color:#fff}
 .como input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:3px}
+.caras{grid-template-columns:repeat(3,minmax(0,1fr))}.caras span{padding:12px 6px;gap:8px;text-align:center;align-content:center;height:100%;line-height:1.2}
+.caras b{font:54px/1.15 "Noto Color Emoji","Segoe UI Emoji","Apple Color Emoji",sans-serif;transition:transform .25s cubic-bezier(.2,.8,.3,1.6)}
+.caras input:checked+span b{transform:translateY(-3px) scale(1.06) rotate(-6deg)}
 .dos{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 .dibujos{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.dibujos span{padding:6px}.dibujos svg{width:54px;height:54px}
 .dibujos{max-height:min(330px,42vh);overflow:hidden auto;padding:4px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--linea)}
@@ -167,8 +186,6 @@ dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;backgr
   .muneco svg{height:74px}.muneco.peque svg{height:58px}.muneco[aria-pressed=false] svg{height:58px}.muneco.peque[aria-pressed=false] svg{height:46px}
   .muneco span{padding:4px 8px;font-size:1rem}
   .ventana{position:static;max-width:420px;justify-self:center;width:100%}.estrella{max-height:34vh}
-  .estante{grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px}
-  .bandeja{padding:14px 10px 10px}
   .medidas,.almanaque{grid-template-columns:minmax(0,1fr)}
   .hoja{padding:14px 8px}.hoja .nota{padding:0 6px}.grilla{gap:2px}.nombres i{display:none}.dia{padding:4px 1px 6px}
   .perfiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.perfil .vidrio{padding:6px}.perfil .estrella{height:auto}.perfil h3{font-size:1.05rem}.perfil .cuenta{font-size:1.05rem}.perfil .sigue{font-size:.9rem}
@@ -187,8 +204,8 @@ dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;backgr
     <div class="vidrio"><div id="estrella"></div><div class="completas" id="completas"></div></div>
     <p class="cuenta" id="cuenta"></p><p class="sigue" id="sigue"></p>
   </section>
-  <section class="tareas" aria-labelledby="tTareas"><div class="cabeza"><h2 id="tTareas"></h2><button id="abrirPedido">Pedirle algo a un adulto</button></div><div class="estante" id="tareas"></div></section>
-  <section class="premios" aria-labelledby="tPremios"><h2 id="tPremios">Para disfrutar juntos</h2><div class="estante" id="premios"></div></section>
+  <section class="tareas" aria-labelledby="tTareas"><div class="cabeza"><h2 id="tTareas"></h2><button id="abrirPedido">Pedirle algo a un adulto</button></div><div class="camino" id="camino"></div><div class="repisas" id="tareas"></div></section>
+  <section class="premios" aria-labelledby="tPremios"><h2 id="tPremios">Para disfrutar juntos</h2><div class="repisa" id="premios"></div></section>
   <p class="aviso error" id="errorGuardar" role="alert"></p>
   <p class="aviso" id="aviso" aria-live="polite"></p>
 </main>
@@ -202,9 +219,9 @@ dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;backgr
 </form></dialog>
 <dialog id="dlgComo" aria-labelledby="comoTitulo"><form id="formComo">
   <h2 id="comoTitulo">¿Cómo te salió?</h2><p id="comoTarea"></p>
-  <div class="como" role="radiogroup" aria-labelledby="comoTitulo"><label><input type="radio" name="como" value="facil"><span>Me salió fácil</span></label><label><input type="radio" name="como" value="ayuda"><span>Con ayuda</span></label><label><input type="radio" name="como" value="costo"><span>Me costó</span></label></div>
+  <div class="como caras" role="radiogroup" aria-labelledby="comoTitulo"><label><input type="radio" name="como" value="facil"><span><b aria-hidden="true">😄</b>Me salió fácil</span></label><label><input type="radio" name="como" value="ayuda"><span><b aria-hidden="true">🤗</b>Con ayuda</span></label><label><input type="radio" name="como" value="costo"><span><b aria-hidden="true">😅</b>Me costó</span></label></div>
   <label>Contá algo, si querés<input id="nota" maxlength="120" autocomplete="off" placeholder="Puse la mesa para los tres"></label>
-  <div class="botones"><button>Guardar</button><button type="button" class="simple" id="comoNo">Ahora no</button></div>
+  <div class="botones"><button>Guardar</button><button type="button" class="simple" id="comoNo">Seguir sin contar</button><button type="button" class="simple" id="comoAtras">Todavía no la hice</button></div>
 </form></dialog>
 <dialog id="dlgPedido" aria-labelledby="pedTitulo"><form id="formPedido" novalidate>
   <h2 id="pedTitulo">¿Qué querés pedir?</h2>
@@ -329,6 +346,12 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
   // Cuántas veces la marcó esa persona en la semana del día, confirmadas o no.
   const enSemana=(e,t,persona,dia)=>{const s=semana(dia),va=m=>m.tarea===t&&m.persona===persona&&s.includes(m.dia);return e.historial.filter(m=>m.tipo==='gana'&&va(m)).length+e.espera.filter(va).length};
   const cumplida=(e,t,persona,dia)=>{const x=e.tareas.find(y=>y.id===t);return!!x&&x.veces<7&&enSemana(e,t,persona,dia)>=x.veces};
+  // La semana de una tarea, día por día: '', 'espera' o 'lista'.
+  const huella=(e,t,persona,dia)=>semana(dia).map(d=>{const x=estado(e,t,persona,d);return x==='lista'||x==='espera'?x:''});
+  // Toca hoy si es diaria o si, dejándola para mañana, ya no se llega a la meta de la semana.
+  const tocaHoy=(e,t,persona,dia)=>{if(t.solo||t.veces===7)return true;const s=semana(dia),i=s.indexOf(dia),h=huella(e,t.id,persona,dia).filter((x,j)=>x&&j!==i).length;return t.veces-h>=7-i};
+  // El camino del día: lo que toca hoy más lo que se hizo por gusto.
+  function camino(e,persona,dia){const ts=e.tareas.filter(t=>t.personas.includes(persona)&&vigente(t,dia)),hecha=t=>['lista','espera'].includes(estado(e,t.id,persona,dia));return{hechas:ts.filter(hecha).length,total:ts.filter(t=>hecha(t)||(estado(e,t.id,persona,dia)==='libre'&&tocaHoy(e,t,persona,dia))).length}}
   // Una tarea puede ser de varias personas: cada una la marca y gana por su cuenta.
   const estado=(e,t,persona,dia)=>e.historial.some(m=>m.tipo==='gana'&&m.tarea===t&&m.persona===persona&&m.dia===dia)?'lista':e.espera.some(m=>m.tarea===t&&m.persona===persona&&m.dia===dia)?'espera':cumplida(e,t,persona,dia)?'semana':'libre';
   function marcar(e,tid,persona,dia){const t=e.tareas.find(x=>x.id===tid);if(!t||!t.personas.includes(persona)||!vigente(t,dia)||estado(e,tid,persona,dia)!=='libre')return false;const x={id:id(),tarea:tid,persona,nombre:t.nombre,estrellas:t.estrellas,dia,como:'',nota:''};e.espera.push(x);return x.id}
@@ -382,7 +405,7 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
       historial:lista(o.historial,50000,m=>({id:ide(m.id),tipo:de(m.tipo,['gana','canje']),tarea:m.tipo==='gana'?ide(m.tarea):'',persona:de(m.persona,ids),nombre:txt(m.nombre),estrellas:num(m.estrellas,1,100),dia:dia(m.dia),...(m.tipo==='gana'?extra(m):{})}))};
     if(ids.some(p=>saldo(r,p)<0))mal();
     return r}
-  return{enSemana,DIBUJOS,ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
+  return{huella,tocaHoy,camino,enSemana,DIBUJOS,ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
 })();
 </script>
 <script>
@@ -412,9 +435,9 @@ function h(tag,a={},...hijos){const e=document.createElement(tag);for(const[k,v]
 const svg=s=>h('div',{svg:s}).firstChild;
 const pl=n=>n===1?'1 estrella':n+' estrellas';
 
-let E,yo,dia=L.fecha(),visto={},familia=false,lunes=null,mesVisto=null,diaVisto=null,mesPintado=null;
+let E,yo,dia=L.fecha(),visto={},familia=false,lunes=null,mesVisto=null,diaVisto=null,mesPintado=null,quieto=false,cae='',paso={};
 const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
-const COMO={facil:'Me salió fácil',ayuda:'Con ayuda',costo:'Me costó'};
+const COMO={facil:'😄 Me salió fácil',ayuda:'🤗 Con ayuda',costo:'😅 Me costó'};
 const relato=x=>[COMO[x.como],x.nota&&`“${x.nota}”`].filter(Boolean).join(': ');
 function leer(){let crudo=null;try{crudo=localStorage.getItem(CLAVE);if(crudo)return L.validar(JSON.parse(crudo))}catch{if(crudo){try{localStorage.setItem(CLAVE+'-danado-'+Date.now(),crudo)}catch{}$('errorGuardar').textContent='No se pudieron leer los datos guardados. Se apartó una copia y se empezó de nuevo.'}}return L.inicial()}
 function guardar(){try{localStorage.setItem(CLAVE,JSON.stringify(E));return true}catch{$('errorGuardar').textContent='Este navegador no está guardando los datos. Descargá una copia antes de cerrar.';return false}}
@@ -441,19 +464,28 @@ function pintar(){
   $('sigue').textContent=prox?`${prox.cuesta-s===1?'Falta 1':'Faltan '+(prox.cuesta-s)} para: ${prox.nombre.toLowerCase()}`:'Cada diez se completa una estrella de papel.';
   $('tTareas').textContent='Hoy, '+p.nombre;
   const ts=E.tareas.filter(t=>t.personas.includes(yo)&&L.vigente(t,dia)),nombreDe=i=>E.gente.find(g=>g.id===i)?.nombre;
-  // Lo que ya se cumplió esta semana va al final.
-  ts.sort((a,b)=>(L.estado(E,a.id,yo,dia)==='semana')-(L.estado(E,b.id,yo,dia)==='semana'));
   $('abrirPedido').hidden=!p.peque||!E.gente.some(g=>!g.peque);
-  $('tareas').replaceChildren(...(ts.length?ts.map(t=>{
-    const st=L.estado(E,t.id,yo,dia),x=E.espera.find(y=>y.tarea===t.id&&y.persona===yo&&y.dia===dia);
-    const pie=st==='lista'?h('p',{className:'estado'},'Lista'):st==='semana'?h('p',{className:'estado'},'Completa esta semana'):st==='espera'?h('div',{className:'pares'},
+  const c=L.camino(E,yo,dia),va=c.total?c.hechas/c.total:0,de=quieto?paso[yo]??va:va,antesDe=quieto?de:paso[yo]??va;if(!quieto)paso[yo]=va;
+  $('camino').hidden=!ts.length;$('camino').classList.toggle('llego',!quieto&&c.total>0&&va===1);
+  $('camino').replaceChildren(h('p',{},!c.total?'Hoy no hay nada obligatorio. Podés elegir una.':va===1?'¡Llegaste a la estrella de hoy!':`Hiciste ${c.hechas} de ${c.total}`),
+    h('div',{className:'senda','aria-hidden':'true'},h('div',{className:'andado'}),...Array.from({length:Math.max(0,c.total-1)},(_,i)=>{const m=h('i');m.style.left=(i+1)/c.total*100+'%';return m}),h('div',{className:'quienva',svg:muneco(p)}),h('div',{className:'meta',svg:'<svg viewBox="0 0 60 60"><path d="M30 3l8 18 20 2-15 13 5 20-18-11-18 11 5-20L2 23l20-2z"/></svg>'})));
+  $('camino').style.setProperty('--va',antesDe);if(antesDe!==de){$('camino').offsetWidth;$('camino').style.setProperty('--va',de)}
+  const objeto=t=>{
+    const st=L.estado(E,t.id,yo,dia),x=E.espera.find(y=>y.tarea===t.id&&y.persona===yo&&y.dia===dia),hoy=L.semana(dia).indexOf(dia),hu=L.huella(E,t.id,yo,dia);
+    const hechos=hu.flatMap((d,i)=>d?[DIAS[i].toLowerCase()]:[]);
+    const dentro=[svg(icono(t.icono)),h('span',{className:'tabla'}),h('span',{className:'nombre'},t.nombre),...(t.de?[h('span',{className:'pedido'},'Lo pidió '+nombreDe(t.de))]:[]),perlas(t.estrellas,-1),
+      ...(t.solo?[]:[h('span',{className:'dias7',role:'img','aria-label':hechos.length?'Esta semana: '+hechos.join(', '):'Esta semana todavía no'},...hu.map((d,i)=>h('i',{className:d+(i===hoy?' hoy':'')},DIAS[i][0]))),...(t.veces<7?[h('span',{className:'pedido'},st==='semana'?'Completa esta semana':`${L.enSemana(E,t.id,yo,dia)} de ${t.veces} esta semana`)]:[])])];
+    if(st==='libre')return h('button',{id:'m-'+t.id,className:'objeto','aria-label':'La hice: '+t.nombre,onclick:()=>{quieto=true;const eid=hacer(()=>L.marcar(E,t.id,p.id,dia));if(eid)preguntar(eid,t,p);else{quieto=false;pintar()}}},...dentro);
+    return h('div',{className:'objeto '+st+(cae===t.id?' cae':'')},...dentro,...(st==='espera'?[h('div',{className:'pares'},
       h('button',{id:'c-'+t.id,'aria-label':'Confirmar: '+t.nombre,onclick:()=>conAdulto('Confirmar: '+t.nombre,()=>confirmar(x.id))},'Confirmar'),
-      h('button',{id:'d-'+t.id,className:'simple','aria-label':'Deshacer: '+t.nombre,onclick:()=>{hacer(()=>L.quitarEspera(E,x.id));decir('');$('m-'+t.id)?.focus()}},'Deshacer')):
-      h('button',{id:'m-'+t.id,'aria-label':'La hice: '+t.nombre,onclick:()=>{const eid=hacer(()=>L.marcar(E,t.id,p.id,dia));if(eid)preguntar(eid,t,p)}},'La hice');
-    return h('article',{className:'bandeja '+(st==='semana'?'lista':st)},svg(icono(t.icono)),h('h3',{},t.nombre,...(t.de?[h('span',{className:'pedido'},'Lo pidió '+nombreDe(t.de))]:[]),...(t.veces<7&&!t.solo?[h('span',{className:'pedido'},`Esta semana: ${L.enSemana(E,t.id,yo,dia)} de ${t.veces}`)]:[])),perlas(t.estrellas,-1),pie)}):[h('p',{className:'vacio'},'Todavía no hay tareas acá. Se agregan desde Adultos.')]));
-  $('premios').replaceChildren(...(E.premios.length?[...E.premios].sort((a,b)=>a.cuesta-b.cuesta).map(z=>h('article',{className:'bandeja'},svg(icono(z.icono)),h('h3',{},z.nombre),perlas(z.cuesta,s),
-    s>=z.cuesta?h('button',{id:'z-'+z.id,'aria-label':'Canjear: '+z.nombre,onclick:()=>conAdulto(`Canjear ${pl(z.cuesta)}: ${z.nombre}`,()=>{const m=hacer(()=>L.canjear(E,z.id,p.id,L.fecha()));decir(m?`${p.nombre} canjeó: ${z.nombre}.`:'No alcanzan las estrellas.')})},'Canjear'):h('p',{className:'estado'},(z.cuesta-s===1?'Falta ':'Faltan ')+(z.cuesta-s)))):[h('p',{className:'vacio'},'Todavía no hay premios. Se agregan desde Adultos.')]));
-  if(foco&&$(foco)&&!document.querySelector('dialog[open]'))$(foco).focus();
+      h('button',{id:'d-'+t.id,className:'simple','aria-label':'Deshacer: '+t.nombre,onclick:()=>{hacer(()=>L.quitarEspera(E,x.id));decir('');$('m-'+t.id)?.focus({preventScroll:true})}},'Deshacer'))]:[]))};
+  const libres=ts.filter(t=>L.estado(E,t.id,yo,dia)==='libre'),deHoy=libres.filter(t=>L.tocaHoy(E,t,yo,dia)),cuando=libres.filter(t=>!deHoy.includes(t)),hechas=ts.filter(t=>!libres.includes(t));
+  const estante=(titulo,l,clase='')=>l.length?[h('div',{},h('h3',{},titulo),h('div',{className:'repisa '+clase},...l.map(objeto)))]:[];
+  $('tareas').replaceChildren(...(ts.length?[...estante('Para hoy: tocá la que hiciste',deHoy),...estante('Cualquier día de esta semana',cuando),...estante('Ya hechas',hechas,'hechas')]:[h('p',{className:'vacio'},'Todavía no hay tareas acá. Se agregan desde Adultos.')]));
+  cae='';
+  $('premios').replaceChildren(...(E.premios.length?[...E.premios].sort((a,b)=>a.cuesta-b.cuesta).map(z=>h('div',{className:'objeto'},svg(icono(z.icono)),h('span',{className:'tabla'}),h('span',{className:'nombre'},z.nombre),perlas(z.cuesta,s),
+    s>=z.cuesta?h('button',{id:'z-'+z.id,'aria-label':'Canjear: '+z.nombre,onclick:()=>conAdulto(`Canjear ${pl(z.cuesta)}: ${z.nombre}`,()=>{const m=hacer(()=>L.canjear(E,z.id,p.id,L.fecha()));decir(m?`${p.nombre} canjeó: ${z.nombre}.`:'No alcanzan las estrellas.')})},'Canjear'):h('span',{className:'pedido'},(z.cuesta-s===1?'Falta ':'Faltan ')+(z.cuesta-s)))):[h('p',{className:'vacio'},'Todavía no hay premios. Se agregan desde Adultos.')]));
+  if(foco&&$(foco)&&!document.querySelector('dialog[open]'))$(foco).focus({preventScroll:true});
 }
 const radio=(grupo,valor,cont,etiqueta)=>h('label',{},h('input',{type:'radio',name:grupo,value:valor,...(etiqueta?{'aria-label':etiqueta}:{})}),h('span',{},cont));
 let sugerido='';
@@ -475,7 +507,8 @@ $('formPedido').onsubmit=ev=>{ev.preventDefault();const v=n=>document.querySelec
 $('pedNo').onclick=()=>$('dlgPedido').close();
 function preguntar(eid,t,p){$('formComo').reset();$('comoTarea').textContent=t.nombre;
   $('formComo').onsubmit=ev=>{ev.preventDefault();const c=document.querySelector('[name=como]:checked')?.value||'',n=$('nota').value;hacer(()=>L.contar(E,eid,c,n));$('dlgComo').close()};
-  $('dlgComo').onclose=()=>{decir('Ahora la confirma '+(p.peque?'un adulto.':'el otro adulto.'));$('c-'+t.id)?.focus()};$('dlgComo').showModal()}
+  let atras=false;$('comoAtras').onclick=()=>{atras=true;$('dlgComo').close()};
+  $('dlgComo').onclose=()=>{quieto=false;if(atras){hacer(()=>L.quitarEspera(E,eid));$('m-'+t.id)?.focus({preventScroll:true});return}cae=t.id;pintar();decir('Ahora la confirma '+(p.peque?'un adulto.':'el otro adulto.'));$('c-'+t.id)?.focus({preventScroll:true})};$('dlgComo').showModal()}
 $('comoNo').onclick=()=>$('dlgComo').close();
 const corta=d=>d.split('-').reverse().slice(0,2).join('/');
 function ventanita(g){const v=h('div',{className:'vidrio',svg:estrella(g.s>0&&g.s%10===0?10:g.s%10,COLOR[g.p.color],10)});v.style.setProperty('--c',COLOR[g.p.color]);return v}

@@ -16,7 +16,9 @@ Si se publica una versión nueva, se ve la segunda vez que se abre con internet.
 
 ## Cómo funciona
 
-- Cada persona toca **La hice** y un adulto confirma con el PIN. Recién ahí suma.
+- Las tareas están en repisas: las de hoy, las que pueden hacerse cualquier día de la semana y las ya hechas. Se toca la que se hizo y un adulto confirma con el PIN. Recién ahí suma.
+- El muñeco avanza hacia la estrella del día con cada tarea marcada. Esa estrella es solo la meta de hoy, no suma puntos.
+- Una tarea semanal pasa a las de hoy cuando ya no quedan días de margen para llegar a la meta.
 - Cada estrella ganada enciende una punta de la estrella de papel. Diez la completan.
 - Al marcar una tarea se puede contar cómo salió. Es opcional.
 - El chico puede pedirle tareas a los adultos, por hoy o para todos los días. Valen 1 estrella, hay hasta 3 por adulto a la vez y se cambian o quitan en **Adultos**.
