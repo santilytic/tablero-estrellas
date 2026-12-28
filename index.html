@@ -126,24 +126,32 @@ input,select{min-height:48px;border:1.5px solid #26223873;border-radius:12px;bac
 .pin{font-size:1.7rem;letter-spacing:.5em;text-align:center;-webkit-text-security:disc}
 .falla{color:#8f1f33;min-height:1.35em}
 .como{display:grid;gap:8px}.como label{position:relative}
-.como input{position:absolute;opacity:0;inset:0;height:100%;cursor:pointer}
+.como input{position:absolute;margin:0;opacity:0;inset:0;height:100%;cursor:pointer}
 .como span{display:grid;place-items:center;min-height:50px;border-radius:14px;background:#26223812;font-weight:600}
 .como input:checked+span{background:var(--tinta);color:#fff}
 .como input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:3px}
 .dos{grid-template-columns:repeat(auto-fit,minmax(110px,1fr))}
 .dibujos{grid-template-columns:repeat(auto-fill,minmax(76px,1fr))}.dibujos span{padding:6px}.dibujos svg{width:54px;height:54px}
+.dibujos{max-height:min(330px,42vh);overflow:hidden auto;padding:4px;border-radius:14px;box-shadow:inset 0 0 0 1.5px var(--linea)}
+.dibujos h3{grid-column:1/-1;font-size:1.05rem;padding:8px 6px 0}
+.emoji{font-size:58px;text-anchor:middle;dominant-baseline:central;font-family:"Noto Color Emoji","Segoe UI Emoji","Apple Color Emoji",sans-serif}
+dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;background:#fff;box-shadow:inset 0 0 0 1.5px #26223873}
+.elige svg{width:46px;height:46px;display:block}
+.muestrario{display:grid;grid-template-columns:repeat(auto-fill,minmax(76px,1fr));gap:8px}
+.muestrario .elige{background:#2622380d;box-shadow:none}.muestrario svg{width:56px;height:56px}
+.muestrario .elige[aria-pressed=true]{background:var(--pared);box-shadow:inset 0 0 0 3px var(--tinta)}
 .dibujos input:checked+span{background:var(--pared);box-shadow:inset 0 0 0 3px var(--tinta)}
 .panel section{border-top:1px solid var(--linea);margin-top:22px;padding-top:18px;display:grid;gap:10px}
 .panel h3{font-size:1.25rem}
 .fila{display:grid;gap:8px;align-items:center;grid-template-columns:minmax(0,1fr) auto auto}
-.fila.t{grid-template-columns:minmax(0,3fr) minmax(0,1.3fr) 76px auto;border-bottom:1px solid var(--linea);padding-bottom:12px}
+.fila.t{grid-template-columns:minmax(0,1fr) 64px 76px auto;border-bottom:1px solid var(--linea);padding-bottom:12px}
 .quienes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.quienes label{position:relative}
 .quienes input{position:absolute;opacity:0;inset:0;height:100%;cursor:pointer}
 .quienes span{display:grid;place-items:center;min-height:48px;padding:0 18px;border-radius:14px;box-shadow:inset 0 0 0 1.5px #26223873;font-weight:600}
 .quienes input:checked+span{background:var(--c);color:#fff;box-shadow:none}
 .quienes input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:3px}
 .quienes .falla{flex-basis:100%;min-height:0}
-.fila.p{grid-template-columns:minmax(0,3fr) minmax(0,2fr) 90px auto}
+.fila.p{grid-template-columns:minmax(0,1fr) 64px 90px auto}
 .fila.g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .botones{display:flex;flex-wrap:wrap;gap:8px}
 .nota{color:var(--suave);font-size:1rem}
@@ -206,11 +214,106 @@ input,select{min-height:48px;border:1.5px solid #26223873;border-radius:12px;bac
   <p class="falla" id="pedFalla" aria-live="polite"></p>
   <div class="botones"><button>Pedir</button><button type="button" class="simple" id="pedNo">Cancelar</button></div>
 </form></dialog>
+<dialog id="dlgDibujo" class="panel" aria-labelledby="dibTitulo"><div class="cabeza"><div><h2 id="dibTitulo">Elegí un dibujo</h2><p id="dibTarea"></p></div><button id="dibNo">Cancelar</button></div><div id="dibujos"></div></dialog>
 <dialog id="dlgPanel" class="panel" aria-labelledby="panelTitulo"><div class="cabeza"><h2 id="panelTitulo">Rincón de los adultos</h2><button id="cerrarPanel">Cerrar</button></div><div id="panel"></div></dialog>
 
 <script id="logica">
 const L=(()=>{
-  const ICONOS=['cama','juguetes','plato','olla','vela','libro','pelota','sopa','luna','arbol','planta','escoba'];
+  // Dibujos por tema: clave|emoticono|nombre|lo que podría pedir un chico. Sin emoticono, usa el dibujo propio.
+  const DIBUJOS=[
+    ['En casa',`cama||Cama|Hacer una casita con mantas
+juguetes||Bloques|Construir algo conmigo
+plato||Mesa|Desayunar conmigo
+olla||Olla|Cocinar algo que me guste
+vela||Vela|Cenar todos juntos
+escoba||Escoba|Ayudarme a ordenar
+planta||Planta|Regar las plantas conmigo
+ropa|👕|Ropa|Elegir la ropa conmigo
+medias|🧦|Medias|Buscar las medias conmigo
+canasto|🧺|Canasto de ropa|Doblar la ropa conmigo
+basura|🗑️|Basura|Sacar la basura conmigo
+esponja|🧽|Esponja|Lavar los platos conmigo
+compras|🛒|Compras|Ir a comprar conmigo
+martillo|🔨|Martillo|Arreglar algo conmigo
+llave|🔑|Llave|Llegar temprano a casa
+auto|🚗|Auto|Lavar el auto conmigo`],
+    ['Cuidarse',`dientes|🦷|Dientes|Lavarnos los dientes juntos
+ducha|🚿|Ducha|Prepararme el baño
+jabon|🧼|Jabón|Lavarnos las manos juntos
+peine|💇|Pelo|Peinarme
+agua|💧|Agua|Tomar agua conmigo
+dormir|😴|Dormir|Acompañarme a dormir
+calma|🧘|Calma|Respirar tranquilos conmigo
+fuerza|💪|Fuerza|Hacer ejercicio conmigo
+zapatillas|👟|Zapatillas|Salir a correr conmigo`],
+    ['Escuela',`libro||Libro|Leerme un cuento
+mochila|🎒|Mochila|Preparar la mochila conmigo
+lapiz|✏️|Lápiz|Ayudarme con la tarea
+cuaderno|📓|Cuaderno|Mirar mi cuaderno
+cuentas|🧮|Cuentas|Practicar cuentas conmigo
+compu|💻|Computadora|Buscar algo en la compu conmigo
+reloj|⏰|Reloj|Despertarme con tiempo
+idea|💡|Idea|Inventar algo conmigo
+lupa|🔎|Lupa|Investigar algo conmigo`],
+    ['Para comer',`sopa||Sopa|Hacer una sopa conmigo
+manzana|🍎|Manzana|Prepararme una fruta
+ensalada|🥗|Ensalada|Hacer una ensalada conmigo
+leche|🥛|Leche|Prepararme la leche
+pan|🍞|Pan|Hacer pan conmigo
+galletita|🍪|Galletita|Hacer galletitas conmigo
+pizza|🍕|Pizza|Hacer pizza conmigo
+hamburguesa|🍔|Hamburguesa|Cenar hamburguesas
+pastas|🍝|Pastas|Cocinar pastas conmigo
+helado|🍦|Helado|Ir a tomar un helado
+torta|🎂|Torta|Hacer una torta conmigo
+chocolate|🍫|Chocolate|Compartir un chocolate
+pochoclo|🍿|Pochoclo|Hacer pochoclo conmigo
+mate|🧉|Mate|Compartir unos mates`],
+    ['Jugar y salir',`pelota||Pelota|Jugar conmigo
+arbol||Árbol|Salir a caminar conmigo
+futbol|⚽|Fútbol|Jugar al fútbol conmigo
+bici|🚲|Bicicleta|Andar en bici conmigo
+patineta|🛹|Patineta|Acompañarme a patinar
+pileta|🏊|Pileta|Ir a nadar conmigo
+playa|🏖️|Playa|Ir a la playa
+barrilete|🪁|Barrilete|Remontar un barrilete conmigo
+carpa|⛺|Carpa|Armar una carpa conmigo
+rompecabezas|🧩|Rompecabezas|Armar un rompecabezas conmigo
+dado|🎲|Dado|Jugar a un juego de mesa
+videojuego|🎮|Videojuego|Jugar a la play conmigo
+pintura|🎨|Pintura|Pintar conmigo
+musica|🎵|Música|Escuchar música conmigo
+guitarra|🎸|Guitarra|Tocar música conmigo
+baile|💃|Baile|Bailar conmigo
+cine|🎬|Cine|Ver una película conmigo
+tele|📺|Tele|Elegir juntos qué ver
+circo|🎪|Circo|Ir a un espectáculo
+calesita|🎠|Calesita|Ir a los juegos
+avion|✈️|Avión|Planear un viaje conmigo`],
+    ['Cariño y animales',`luna||Luna|Contarme algo antes de dormir
+corazon|❤️|Corazón|Decirme algo lindo
+abrazo|🤗|Abrazo|Darme un abrazo largo
+sonrisa|😄|Sonrisa|Contarme un chiste
+charla|💬|Charla|Charlar un rato conmigo
+carta|💌|Carta|Escribirme una cartita
+telefono|📞|Teléfono|Llamar a la familia conmigo
+abuela|👵|Abuela|Visitar a la abuela
+abuelo|👴|Abuelo|Visitar al abuelo
+amigos|👫|Amigos|Invitar a un amigo
+perro|🐶|Perro|Pasear al perro conmigo
+gato|🐱|Gato|Cuidar al gato conmigo
+pez|🐠|Pez|Dar de comer a los peces
+pajaro|🐦|Pájaro|Mirar pájaros conmigo`],
+    ['Festejos',`estrella|⭐|Estrella|Mirar las estrellas conmigo
+trofeo|🏆|Trofeo|Festejar un logro
+regalo|🎁|Regalo|Hacer un regalo conmigo
+globo|🎈|Globo|Jugar con globos
+fiesta|🎉|Fiesta|Hacer una fiesta en casa
+corona|👑|Corona|Dejarme elegir a mí
+arcoiris|🌈|Arcoíris|Hacer algo con colores
+cohete|🚀|Cohete|Jugar al espacio conmigo`]
+  ].map(([tema,l])=>({tema,lista:l.split('\n').map(r=>{const[clave,emoji,nombre,pedido]=r.split('|');return{clave,emoji,nombre,pedido}})}));
+  const ICONOS=DIBUJOS.flatMap(g=>g.lista.map(x=>x.clave));
   const COLORES=['carmin','indigo','hoja'];
   const DIEZ=10,COMO=['','facil','ayuda','costo'];
   let n=0;
@@ -275,13 +378,13 @@ const L=(()=>{
       historial:lista(o.historial,50000,m=>({id:ide(m.id),tipo:de(m.tipo,['gana','canje']),tarea:m.tipo==='gana'?ide(m.tarea):'',persona:de(m.persona,ids),nombre:txt(m.nombre),estrellas:num(m.estrellas,1,100),dia:dia(m.dia),...(m.tipo==='gana'?extra(m):{})}))};
     if(ids.some(p=>saldo(r,p)<0))mal();
     return r}
-  return{ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
+  return{DIBUJOS,ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
 })();
 </script>
 <script>
 const $=i=>document.getElementById(i),CLAVE='tablero-estrellas',CPIN='tablero-estrellas-pin';
 const COLOR={carmin:'#b93349',indigo:'#36569f',hoja:'#417a36'};
-const NOMBRE_ICONO={cama:'Cama',juguetes:'Bloques',plato:'Mesa',olla:'Olla',vela:'Vela',libro:'Libro',pelota:'Pelota',sopa:'Sopa',luna:'Luna',arbol:'Árbol',planta:'Planta',escoba:'Escoba'};
+const DIBUJO=Object.fromEntries(L.DIBUJOS.flatMap(g=>g.lista.map(x=>[x.clave,x])));
 const DIB={
 cama:'<path d="M8 30v38M72 42v26" stroke="#80522f" stroke-width="6"/><path d="M8 46h64v14H8z" fill="#b98350"/><path d="M12 36q10-7 18 0v10H12z" fill="#dcd7e8"/><path d="M28 36q24-6 44 6v13H28z" fill="#36569f"/><path d="M40 35v20M54 36v19" stroke="#d99a1c" stroke-width="3"/>',
 juguetes:'<path d="M12 46h26v24H12z" fill="#b93349"/><path d="M42 46h26v24H42z" fill="#36569f"/><path d="M27 22h26v24H27z" fill="#d99a1c"/><path d="M27 22 40 7l13 15z" fill="#417a36"/>',
@@ -295,7 +398,7 @@ luna:'<path d="M8 12h64v52H8z" fill="#36569f"/><path d="M45 20a18 18 0 1 0 12 28
 arbol:'<path d="M37 44h7l3 28H33z" fill="#80522f"/><circle cx="26" cy="36" r="17" fill="#417a36"/><circle cx="54" cy="36" r="17" fill="#5b9549"/><circle cx="40" cy="22" r="18" fill="#4d8740"/><circle cx="28" cy="34" r="3" fill="#b93349"/><circle cx="50" cy="28" r="3" fill="#b93349"/>',
 planta:'<path d="M24 50h32l-5 22H29z" fill="#b0633a"/><path d="M40 50V26" stroke="#417a36" stroke-width="4"/><path d="M40 34Q18 34 16 14q22 0 24 20zM40 28q2-20 24-20-2 20-24 20z" fill="#5b9549"/>',
 escoba:'<path d="M54 6 38 42" stroke="#80522f" stroke-width="5"/><path d="M28 38l20 9-6 27L12 60z" fill="#d99a1c"/><path d="M27 44l19 9" stroke="#b93349" stroke-width="4"/>'};
-const icono=k=>'<svg viewBox="0 0 80 80" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">'+DIB[k]+'</svg>';
+const icono=k=>'<svg viewBox="0 0 80 80" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">'+(DIB[k]||`<text class="emoji" x="40" y="38">${DIBUJO[k].emoji}</text>`)+'</svg>';
 const cuerpo=p=>{const c=COLOR[p.color];return `<path d="M19 50Q8 70 8 100h44q0-30-11-50z" fill="${c}"/><circle cx="30" cy="34" r="18" fill="#edc9a0"/><path d="M11 35Q11 ${p.peque?'3':'13'} 30 ${p.peque?'0':'11'} 49 ${p.peque?'3':'13'} 49 35 30 21 11 35z" fill="${c}"/><circle cx="24" cy="37" r="2" fill="#262238"/><circle cx="36" cy="37" r="2" fill="#262238"/><path d="M26 43q4 3 8 0" fill="none" stroke="#262238" stroke-width="1.7" stroke-linecap="round"/>`};
 const muneco=p=>`<svg viewBox="0 0 60 100" aria-hidden="true">${cuerpo(p)}</svg>`;
 // Los adultos atrás y los chicos adelante, en el medio.
@@ -308,7 +411,6 @@ const pl=n=>n===1?'1 estrella':n+' estrellas';
 let E,yo,dia=L.fecha(),visto={},familia=false,lunes=null,mesVisto=null,diaVisto=null,mesPintado=null;
 const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const COMO={facil:'Me salió fácil',ayuda:'Con ayuda',costo:'Me costó'};
-const SUGERIDO={cama:'Hacer una casita con mantas',juguetes:'Construir algo conmigo',plato:'Desayunar conmigo',olla:'Cocinar algo que me guste',vela:'Cenar todos juntos',libro:'Leerme un cuento',pelota:'Jugar conmigo',sopa:'Hacer una sopa conmigo',luna:'Contarme algo antes de dormir',arbol:'Salir a caminar conmigo',planta:'Regar las plantas conmigo',escoba:'Ayudarme a ordenar'};
 const relato=x=>[COMO[x.como],x.nota&&`“${x.nota}”`].filter(Boolean).join(': ');
 function leer(){let crudo=null;try{crudo=localStorage.getItem(CLAVE);if(crudo)return L.validar(JSON.parse(crudo))}catch{if(crudo){try{localStorage.setItem(CLAVE+'-danado-'+Date.now(),crudo)}catch{}$('errorGuardar').textContent='No se pudieron leer los datos guardados. Se apartó una copia y se empezó de nuevo.'}}return L.inicial()}
 function guardar(){try{localStorage.setItem(CLAVE,JSON.stringify(E));return true}catch{$('errorGuardar').textContent='Este navegador no está guardando los datos. Descargá una copia antes de cerrar.';return false}}
@@ -352,10 +454,10 @@ let sugerido='';
 $('abrirPedido').onclick=()=>{$('formPedido').reset();sugerido='';$('pedFalla').textContent='';
   const adultos=E.gente.filter(g=>!g.peque);
   $('pedQuien').replaceChildren(...adultos.map(g=>radio('pedQuien',g.id,g.nombre)));
-  $('pedDibujo').replaceChildren(...L.ICONOS.map(k=>radio('pedDibujo',k,svg(icono(k)),SUGERIDO[k])));
+  $('pedDibujo').replaceChildren(...L.DIBUJOS.flatMap(g=>[h('h3',{},g.tema),...g.lista.map(x=>radio('pedDibujo',x.clave,svg(icono(x.clave)),x.pedido))]));
   if(adultos.length===1)document.querySelector('[name=pedQuien]').checked=true;
-  $('dlgPedido').showModal();$('dlgPedido').scrollTop=0};
-$('pedDibujo').onchange=e=>{const t=$('pedTexto');if(!t.value.trim()||t.value===sugerido)t.value=sugerido=SUGERIDO[e.target.value]};
+  $('dlgPedido').showModal();$('dlgPedido').scrollTop=$('pedDibujo').scrollTop=0};
+$('pedDibujo').onchange=e=>{const t=$('pedTexto');if(!t.value.trim()||t.value===sugerido)t.value=sugerido=DIBUJO[e.target.value].pedido};
 $('formPedido').oninput=()=>$('pedFalla').textContent='';
 $('formPedido').onsubmit=ev=>{ev.preventDefault();const v=n=>document.querySelector(`[name=${n}]:checked`)?.value,falla=t=>$('pedFalla').textContent=t;
   const quien=v('pedQuien'),dib=v('pedDibujo'),txt=$('pedTexto').value;
@@ -432,26 +534,31 @@ $('pinNo').onclick=()=>$('dlgPin').close();
 $('dlgPin').onclose=()=>{alEntrar=null;$('pin1').value=$('pin2').value=''};
 $('abrirAdultos').onclick=()=>conAdulto('Para entrar al rincón de los adultos.',abrirPanel);
 
-let tPanel;const vigilar=()=>{clearTimeout(tPanel);tPanel=setTimeout(()=>$('dlgPanel').close(),180000)};
+let tPanel;const vigilar=()=>{clearTimeout(tPanel);tPanel=setTimeout(()=>{$('dlgDibujo').close();$('dlgPanel').close()},180000)};
 function abrirPanel(){sincronizar();pintarPanel();$('dlgPanel').showModal();$('dlgPanel').scrollTop=0;vigilar()}
-for(const e of['pointerdown','keydown','input'])$('dlgPanel').addEventListener(e,vigilar);
+for(const e of['pointerdown','keydown','input'])for(const d of['dlgPanel','dlgDibujo'])$(d).addEventListener(e,vigilar);
 $('dlgPanel').onclose=()=>clearTimeout(tPanel);$('cerrarPanel').onclick=()=>$('dlgPanel').close();
 const opciones=(etiqueta,valor,ops,f)=>h('select',{'aria-label':etiqueta,onchange:e=>f(e.target.value)},...ops.map(([v,t])=>h('option',{value:v,selected:String(v)===String(valor)},t)));
 const texto=(etiqueta,valor,max,f)=>h('input',{'aria-label':etiqueta,value:valor,maxLength:max,onchange:e=>{const v=e.target.value.trim();if(v)f(v);else e.target.value=valor}});
+function elegirDibujo(x,f){
+  $('dibTarea').textContent=x.nombre;
+  $('dibujos').replaceChildren(...L.DIBUJOS.map(g=>h('section',{},h('h3',{},g.tema),h('div',{className:'muestrario'},...g.lista.map(d=>h('button',{className:'elige',title:d.nombre,'aria-label':d.nombre,'aria-pressed':String(d.clave===x.icono),onclick:()=>{$('dlgDibujo').close();f(d.clave)}},svg(icono(d.clave))))))));
+  $('dlgDibujo').showModal();$('dlgDibujo').scrollTop=0;$('dlgDibujo').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'center'})}
+$('dibNo').onclick=()=>$('dlgDibujo').close();
 function pintarPanel(){
   const foco=document.activeElement?.id;
   const nom=i=>E.gente.find(p=>p.id===i)?.nombre,fch=d=>d.split('-').reverse().slice(0,2).join('/');
   const cambiar=(tipo,i,k)=>v=>hacer(()=>{const x=E[tipo].find(y=>y.id===i);if(x)x[k]=v});
   const borrar=(tipo,x)=>h('button',{'aria-label':'Quitar: '+x.nombre,onclick:()=>{if(confirm(`¿Quitar "${x.nombre}"? Las estrellas ya ganadas no cambian.`))hacer(()=>E[tipo]=E[tipo].filter(y=>y.id!==x.id))}},'Quitar');
-  const icos=L.ICONOS.map(k=>[k,NOMBRE_ICONO[k]]);
+  const dibujo=(tipo,x)=>{const b='i-'+tipo+'-'+x.id;return h('button',{id:b,className:'elige','aria-label':'Dibujo: '+DIBUJO[x.icono].nombre+'. Cambiar',onclick:()=>elegirDibujo(x,k=>{cambiar(tipo,x.id,'icono')(k);$(b)?.focus({preventScroll:true})})},svg(icono(x.icono)))};
   const quienes=t=>{const falla=h('p',{className:'falla',role:'alert'});return h('div',{className:'quienes',role:'group','aria-label':'Quién hace: '+t.nombre},...E.gente.map(p=>{const l=h('label',{},h('input',{type:'checkbox',id:'q-'+t.id+'-'+p.id,checked:t.personas.includes(p.id),onchange:e=>{if(e.target.checked||t.personas.some(x=>x!==p.id))hacer(()=>L.asignar(E,t.id,p.id,e.target.checked));else{e.target.checked=true;falla.textContent='Tiene que quedar alguien. Si ya no va, tocá Quitar.'}}}),h('span',{},p.nombre));l.style.setProperty('--c',COLOR[p.color]);return l}),falla)};
   const sec=(t,...c)=>h('section',{},h('h3',{},t),...c);
   $('panel').replaceChildren(
     sec('Por confirmar',...(E.espera.length?E.espera.map(x=>h('div',{className:'fila'},h('span',{},`${nom(x.persona)}: ${x.nombre} (${fch(x.dia)})${relato(x)?'. '+relato(x):''}`),h('button',{'aria-label':'Confirmar: '+x.nombre,onclick:()=>confirmar(x.id)},'Confirmar'),h('button',{className:'simple','aria-label':'Todavía no: '+x.nombre,onclick:()=>hacer(()=>L.quitarEspera(E,x.id))},'Todavía no'))):[h('p',{className:'nota'},'No hay tareas esperando.')])),
     sec('Personas',...E.gente.map(p=>h('div',{className:'fila g'},texto('Nombre de '+p.nombre,p.nombre,20,cambiar('gente',p.id,'nombre')),opciones('Color de '+p.nombre,p.color,[['carmin','Carmín'],['indigo','Índigo'],['hoja','Verde hoja']],cambiar('gente',p.id,'color'))))),
-    sec('Tareas',h('p',{className:'nota'},'Tocá los nombres para elegir quién hace cada tarea: una persona, dos o todas. Cada quien marca la suya y gana sus estrellas.'),...E.tareas.filter(t=>L.vigente(t,dia)).flatMap(t=>[h('div',{className:'fila t'},texto('Nombre de la tarea',t.nombre,60,cambiar('tareas',t.id,'nombre')),opciones('Dibujo',t.icono,icos,cambiar('tareas',t.id,'icono')),opciones('Estrellas',t.estrellas,[1,2,3,4,5].map(n=>[n,n]),v=>cambiar('tareas',t.id,'estrellas')(+v)),borrar('tareas',t),quienes(t)),...(t.de?[h('p',{className:'nota'},`Arriba: lo pidió ${nom(t.de)}, ${t.solo?'solo por hoy':'para todos los días'}.`)]:[])]),
+    sec('Tareas',h('p',{className:'nota'},'Tocá los nombres para elegir quién hace cada tarea: una persona, dos o todas. Cada quien marca la suya y gana sus estrellas.'),...E.tareas.filter(t=>L.vigente(t,dia)).flatMap(t=>[h('div',{className:'fila t'},texto('Nombre de la tarea',t.nombre,60,cambiar('tareas',t.id,'nombre')),dibujo('tareas',t),opciones('Estrellas',t.estrellas,[1,2,3,4,5].map(n=>[n,n]),v=>cambiar('tareas',t.id,'estrellas')(+v)),borrar('tareas',t),quienes(t)),...(t.de?[h('p',{className:'nota'},`Arriba: lo pidió ${nom(t.de)}, ${t.solo?'solo por hoy':'para todos los días'}.`)]:[])]),
       h('div',{className:'botones'},h('button',{onclick:()=>E.tareas.length>=200?decir('Hay demasiadas tareas.'):hacer(()=>E.tareas.push({id:L.id(),personas:[yo],nombre:'Tarea nueva',icono:'planta',estrellas:1,de:'',solo:''}))},'Agregar tarea'))),
-    sec('Premios',...E.premios.map(p=>h('div',{className:'fila p'},texto('Nombre del premio',p.nombre,60,cambiar('premios',p.id,'nombre')),opciones('Dibujo',p.icono,icos,cambiar('premios',p.id,'icono')),h('input',{type:'number',min:1,max:100,value:p.cuesta,'aria-label':'Cuántas estrellas cuesta',onchange:e=>{const v=Number(e.target.value);if(Number.isInteger(v)&&v>=1&&v<=100)cambiar('premios',p.id,'cuesta')(v);else e.target.value=p.cuesta}}),borrar('premios',p))),
+    sec('Premios',...E.premios.map(p=>h('div',{className:'fila p'},texto('Nombre del premio',p.nombre,60,cambiar('premios',p.id,'nombre')),dibujo('premios',p),h('input',{type:'number',min:1,max:100,value:p.cuesta,'aria-label':'Cuántas estrellas cuesta',onchange:e=>{const v=Number(e.target.value);if(Number.isInteger(v)&&v>=1&&v<=100)cambiar('premios',p.id,'cuesta')(v);else e.target.value=p.cuesta}}),borrar('premios',p))),
       h('div',{className:'botones'},h('button',{onclick:()=>E.premios.length>=30?decir('Hay demasiados premios.'):hacer(()=>E.premios.push({id:L.id(),nombre:'Premio nuevo',icono:'arbol',cuesta:10}))},'Agregar premio'))),
     sec('Últimos movimientos',...(E.historial.length?E.historial.slice(-12).reverse().map(m=>h('div',{className:'fila'},h('span',{},`${fch(m.dia)} ${nom(m.persona)}: ${m.nombre} (${m.tipo==='gana'?'+':'−'}${m.estrellas})`),h('button',{'aria-label':'Anular: '+m.nombre,onclick:()=>{if(!hacer(()=>L.anular(E,m.id)))alert('No se puede anular: esas estrellas ya se usaron en un premio.')}},'Anular'))):[h('p',{className:'nota'},'Todavía no hay movimientos.')])),
     sec('Copia y PIN',h('p',{className:'nota'},'La copia sirve para pasar el tablero a otro aparato. No incluye el PIN.'),h('div',{className:'botones'},h('button',{onclick:descargar},'Descargar copia'),h('label',{className:'archivo'},'Cargar copia',h('input',{className:'oculto',type:'file',accept:'.json,application/json',onchange:cargar})),h('button',{onclick:()=>conAdulto('',()=>decir('PIN cambiado.'),true)},'Cambiar PIN'))));

@@ -25,6 +25,7 @@ Si se publica una versión nueva, se ve la segunda vez que se abre con internet.
 - Las tareas se renuevan cada día. Las que quedaron sin confirmar siguen en **Adultos**.
 - Las estrellas nunca se restan como castigo: solo bajan al canjear un premio o al anular un error.
 - Nombres, colores, tareas y premios se cambian en **Adultos**.
+- Hay 91 dibujos por tema para las tareas, los premios y los pedidos. En **Adultos** se cambian tocando el dibujo.
 - Una tarea puede ser de una, dos o todas las personas. Cada una la marca y gana sus propias estrellas.
 
 ## Datos
