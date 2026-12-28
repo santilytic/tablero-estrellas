@@ -118,7 +118,13 @@ input,select{min-height:48px;border:1.5px solid #26223873;border-radius:12px;bac
 .panel section{border-top:1px solid var(--linea);margin-top:22px;padding-top:18px;display:grid;gap:10px}
 .panel h3{font-size:1.25rem}
 .fila{display:grid;gap:8px;align-items:center;grid-template-columns:minmax(0,1fr) auto auto}
-.fila.t{grid-template-columns:minmax(0,3fr) minmax(0,2fr) minmax(0,2fr) 76px auto}
+.fila.t{grid-template-columns:minmax(0,3fr) minmax(0,1.3fr) 76px auto;border-bottom:1px solid var(--linea);padding-bottom:12px}
+.quienes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.quienes label{position:relative}
+.quienes input{position:absolute;opacity:0;inset:0;height:100%;cursor:pointer}
+.quienes span{display:grid;place-items:center;min-height:48px;padding:0 18px;border-radius:14px;box-shadow:inset 0 0 0 1.5px #26223873;font-weight:600}
+.quienes input:checked+span{background:var(--c);color:#fff;box-shadow:none}
+.quienes input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:3px}
+.quienes .falla{flex-basis:100%;min-height:0}
 .fila.p{grid-template-columns:minmax(0,3fr) minmax(0,2fr) 90px auto}
 .fila.g{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .botones{display:flex;flex-wrap:wrap;gap:8px}
@@ -193,24 +199,27 @@ const L=(()=>{
   const fecha=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const inicial=()=>({v:1,
     gente:[{id:'peque',nombre:'Peque',color:'carmin',peque:true},{id:'adulto1',nombre:'Adulto 1',color:'indigo',peque:false},{id:'adulto2',nombre:'Adulto 2',color:'hoja',peque:false}],
-    tareas:[['peque','Tender la cama','cama',1],['peque','Ordenar los juguetes','juguetes',1],['peque','Poner la mesa','plato',2],['adulto1','Cocinar algo juntos','olla',2],['adulto1','Cenar sin celular','vela',2],['adulto2','Leer un cuento','libro',2],['adulto2','Jugar 20 minutos sin pantallas','pelota',2]].map((t,i)=>({id:'t'+i,persona:t[0],nombre:t[1],icono:t[2],estrellas:t[3],de:'',solo:''})),
+    tareas:[['peque','Tender la cama','cama',1],['peque','Ordenar los juguetes','juguetes',1],['peque','Poner la mesa','plato',2],['adulto1','Cocinar algo juntos','olla',2],['adulto1','Cenar sin celular','vela',2],['adulto2','Leer un cuento','libro',2],['adulto2','Jugar 20 minutos sin pantallas','pelota',2]].map((t,i)=>({id:'t'+i,personas:[t[0]],nombre:t[1],icono:t[2],estrellas:t[3],de:'',solo:''})),
     premios:[['Elegir la cena','sopa',10],['Noche de película','luna',20],['Salida al parque','arbol',40]].map((p,i)=>({id:'p'+i,nombre:p[0],icono:p[1],cuesta:p[2]})),
     espera:[],historial:[]});
   const saldo=(e,p)=>e.historial.reduce((s,m)=>m.persona===p?s+(m.tipo==='gana'?m.estrellas:-m.estrellas):s,0);
-  const estado=(e,t,dia)=>e.historial.some(m=>m.tipo==='gana'&&m.tarea===t&&m.dia===dia)?'lista':e.espera.some(m=>m.tarea===t&&m.dia===dia)?'espera':'libre';
-  function marcar(e,tid,dia){const t=e.tareas.find(x=>x.id===tid);if(!t||!vigente(t,dia)||estado(e,tid,dia)!=='libre')return false;const x={id:id(),tarea:tid,persona:t.persona,nombre:t.nombre,estrellas:t.estrellas,dia,como:'',nota:''};e.espera.push(x);return x.id}
+  // Una tarea puede ser de varias personas: cada una la marca y gana por su cuenta.
+  const estado=(e,t,persona,dia)=>e.historial.some(m=>m.tipo==='gana'&&m.tarea===t&&m.persona===persona&&m.dia===dia)?'lista':e.espera.some(m=>m.tarea===t&&m.persona===persona&&m.dia===dia)?'espera':'libre';
+  function marcar(e,tid,persona,dia){const t=e.tareas.find(x=>x.id===tid);if(!t||!t.personas.includes(persona)||!vigente(t,dia)||estado(e,tid,persona,dia)!=='libre')return false;const x={id:id(),tarea:tid,persona,nombre:t.nombre,estrellas:t.estrellas,dia,como:'',nota:''};e.espera.push(x);return x.id}
   function contar(e,eid,como,nota){const x=e.espera.find(y=>y.id===eid);if(!x||!COMO.includes(como))return false;x.como=como;x.nota=String(nota).trim().slice(0,120);return true}
   const vigente=(t,dia)=>!t.solo||t.solo===dia;
+  // Devuelve false si la tarea quedaría sin nadie.
+  function asignar(e,tid,persona,si){const t=e.tareas.find(x=>x.id===tid);if(!t)return false;const n=e.gente.map(p=>p.id).filter(p=>p===persona?si:t.personas.includes(p));if(!n.length)return false;t.personas=n;return true}
   const PEDIDOS=3;
   // Lo que pide un chico suma 1 estrella; un adulto puede cambiarlo o quitarlo.
   function pedir(e,de,persona,nombre,icono,solo,dia){
     const quien=e.gente.find(p=>p.id===de),para=e.gente.find(p=>p.id===persona),n=String(nombre).trim().slice(0,60);
     if(!quien?.peque||!para||para.peque||!n||!ICONOS.includes(icono))return'datos';
-    if(e.tareas.filter(t=>t.de&&t.persona===persona&&vigente(t,dia)).length>=PEDIDOS)return'muchos';
-    e.tareas.push({id:id(),persona,nombre:n,icono,estrellas:1,de,solo:solo?dia:''});return'ok'}
+    if(e.tareas.filter(t=>t.de&&t.personas.includes(persona)&&vigente(t,dia)).length>=PEDIDOS)return'muchos';
+    e.tareas.push({id:id(),personas:[persona],nombre:n,icono,estrellas:1,de,solo:solo?dia:''});return'ok'}
   function limpiar(e,dia){const corte=mover(dia,-14);e.tareas=e.tareas.filter(t=>!t.solo||t.solo>=corte)}
   function quitarEspera(e,eid){const i=e.espera.findIndex(x=>x.id===eid);if(i<0)return false;e.espera.splice(i,1);return true}
-  function confirmar(e,eid){const x=e.espera.find(y=>y.id===eid);if(!x)return null;quitarEspera(e,eid);if(estado(e,x.tarea,x.dia)==='lista')return null;const m={id:id(),tipo:'gana',tarea:x.tarea,persona:x.persona,nombre:x.nombre,estrellas:x.estrellas,dia:x.dia,como:x.como,nota:x.nota};e.historial.push(m);return m}
+  function confirmar(e,eid){const x=e.espera.find(y=>y.id===eid);if(!x)return null;quitarEspera(e,eid);if(estado(e,x.tarea,x.persona,x.dia)==='lista')return null;const m={id:id(),tipo:'gana',tarea:x.tarea,persona:x.persona,nombre:x.nombre,estrellas:x.estrellas,dia:x.dia,como:x.como,nota:x.nota};e.historial.push(m);return m}
   function canjear(e,pid,persona,dia){const p=e.premios.find(x=>x.id===pid);if(!p||saldo(e,persona)<p.cuesta)return null;const m={id:id(),tipo:'canje',tarea:'',persona,nombre:p.nombre,estrellas:p.cuesta,dia};e.historial.push(m);return m}
   function anular(e,mid){const i=e.historial.findIndex(x=>x.id===mid);if(i<0)return false;const m=e.historial[i];if(m.tipo==='gana'&&saldo(e,m.persona)<m.estrellas)return false;e.historial.splice(i,1);return true}
   const mover=(dia,n)=>{const[a,m,d]=dia.split('-').map(Number);return fecha(new Date(a,m-1,d+n,12))};
@@ -232,14 +241,16 @@ const L=(()=>{
     const gente=lista(o.gente,8,p=>({id:ide(p.id),nombre:txt(p.nombre,20),color:de(p.color,COLORES),peque:p.peque===true}));
     if(!gente.length)mal();
     const ids=gente.map(p=>p.id);
+    // Las tareas guardadas antes tenían una sola persona.
+    const quienes=t=>{const a=t.personas===undefined?[t.persona]:t.personas;if(!Array.isArray(a)||!a.length)mal();a.forEach(x=>de(x,ids));return ids.filter(x=>a.includes(x))};
     const r={v:1,gente,
-      tareas:lista(o.tareas,300,t=>({id:ide(t.id),persona:de(t.persona,ids),nombre:txt(t.nombre),icono:de(t.icono,ICONOS),estrellas:num(t.estrellas,1,5),de:t.de?de(t.de,ids):'',solo:t.solo?dia(t.solo):''})),
+      tareas:lista(o.tareas,300,t=>({id:ide(t.id),personas:quienes(t),nombre:txt(t.nombre),icono:de(t.icono,ICONOS),estrellas:num(t.estrellas,1,5),de:t.de?de(t.de,ids):'',solo:t.solo?dia(t.solo):''})),
       premios:lista(o.premios,30,p=>({id:ide(p.id),nombre:txt(p.nombre),icono:de(p.icono,ICONOS),cuesta:num(p.cuesta,1,100)})),
       espera:lista(o.espera,2000,x=>({id:ide(x.id),tarea:ide(x.tarea),persona:de(x.persona,ids),nombre:txt(x.nombre),estrellas:num(x.estrellas,1,5),dia:dia(x.dia),...extra(x)})),
       historial:lista(o.historial,50000,m=>({id:ide(m.id),tipo:de(m.tipo,['gana','canje']),tarea:m.tipo==='gana'?ide(m.tarea):'',persona:de(m.persona,ids),nombre:txt(m.nombre),estrellas:num(m.estrellas,1,100),dia:dia(m.dia),...(m.tipo==='gana'?extra(m):{})}))};
     if(ids.some(p=>saldo(r,p)<0))mal();
     return r}
-  return{ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,pedir,limpiar,contar,semana,mover,resumen,quitarEspera,confirmar,canjear,anular,validar}
+  return{ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,resumen,quitarEspera,confirmar,canjear,anular,validar}
 })();
 </script>
 <script>
@@ -297,14 +308,14 @@ function pintar(){
   const prox=E.premios.filter(x=>x.cuesta>s).sort((a,b)=>a.cuesta-b.cuesta)[0];
   $('sigue').textContent=prox?`${prox.cuesta-s===1?'Falta 1':'Faltan '+(prox.cuesta-s)} para: ${prox.nombre.toLowerCase()}`:'Cada diez se completa una estrella de papel.';
   $('tTareas').textContent='Hoy, '+p.nombre;
-  const ts=E.tareas.filter(t=>t.persona===yo&&L.vigente(t,dia)),nombreDe=i=>E.gente.find(g=>g.id===i)?.nombre;
+  const ts=E.tareas.filter(t=>t.personas.includes(yo)&&L.vigente(t,dia)),nombreDe=i=>E.gente.find(g=>g.id===i)?.nombre;
   $('abrirPedido').hidden=!p.peque||!E.gente.some(g=>!g.peque);
   $('tareas').replaceChildren(...(ts.length?ts.map(t=>{
-    const st=L.estado(E,t.id,dia),x=E.espera.find(y=>y.tarea===t.id&&y.dia===dia);
+    const st=L.estado(E,t.id,yo,dia),x=E.espera.find(y=>y.tarea===t.id&&y.persona===yo&&y.dia===dia);
     const pie=st==='lista'?h('p',{className:'estado'},'Lista'):st==='espera'?h('div',{className:'pares'},
       h('button',{id:'c-'+t.id,'aria-label':'Confirmar: '+t.nombre,onclick:()=>conAdulto('Confirmar: '+t.nombre,()=>confirmar(x.id))},'Confirmar'),
       h('button',{id:'d-'+t.id,className:'simple','aria-label':'Deshacer: '+t.nombre,onclick:()=>{hacer(()=>L.quitarEspera(E,x.id));decir('');$('m-'+t.id)?.focus()}},'Deshacer')):
-      h('button',{id:'m-'+t.id,'aria-label':'La hice: '+t.nombre,onclick:()=>{const eid=hacer(()=>L.marcar(E,t.id,dia));if(eid)preguntar(eid,t,p)}},'La hice');
+      h('button',{id:'m-'+t.id,'aria-label':'La hice: '+t.nombre,onclick:()=>{const eid=hacer(()=>L.marcar(E,t.id,p.id,dia));if(eid)preguntar(eid,t,p)}},'La hice');
     return h('article',{className:'bandeja '+st},svg(icono(t.icono)),h('h3',{},t.nombre,...(t.de?[h('span',{className:'pedido'},'Lo pidió '+nombreDe(t.de))]:[])),perlas(t.estrellas,-1),pie)}):[h('p',{className:'vacio'},'Todavía no hay tareas acá. Se agregan desde Adultos.')]));
   $('premios').replaceChildren(...(E.premios.length?[...E.premios].sort((a,b)=>a.cuesta-b.cuesta).map(z=>h('article',{className:'bandeja'},svg(icono(z.icono)),h('h3',{},z.nombre),perlas(z.cuesta,s),
     s>=z.cuesta?h('button',{id:'z-'+z.id,'aria-label':'Canjear: '+z.nombre,onclick:()=>conAdulto(`Canjear ${pl(z.cuesta)}: ${z.nombre}`,()=>{const m=hacer(()=>L.canjear(E,z.id,p.id,L.fecha()));decir(m?`${p.nombre} canjeó: ${z.nombre}.`:'No alcanzan las estrellas.')})},'Canjear'):h('p',{className:'estado'},(z.cuesta-s===1?'Falta ':'Faltan ')+(z.cuesta-s)))):[h('p',{className:'vacio'},'Todavía no hay premios. Se agregan desde Adultos.')]));
@@ -374,20 +385,23 @@ $('dlgPanel').onclose=()=>clearTimeout(tPanel);$('cerrarPanel').onclick=()=>$('d
 const opciones=(etiqueta,valor,ops,f)=>h('select',{'aria-label':etiqueta,onchange:e=>f(e.target.value)},...ops.map(([v,t])=>h('option',{value:v,selected:String(v)===String(valor)},t)));
 const texto=(etiqueta,valor,max,f)=>h('input',{'aria-label':etiqueta,value:valor,maxLength:max,onchange:e=>{const v=e.target.value.trim();if(v)f(v);else e.target.value=valor}});
 function pintarPanel(){
+  const foco=document.activeElement?.id;
   const nom=i=>E.gente.find(p=>p.id===i)?.nombre,fch=d=>d.split('-').reverse().slice(0,2).join('/');
   const cambiar=(tipo,i,k)=>v=>hacer(()=>{const x=E[tipo].find(y=>y.id===i);if(x)x[k]=v});
   const borrar=(tipo,x)=>h('button',{'aria-label':'Quitar: '+x.nombre,onclick:()=>{if(confirm(`¿Quitar "${x.nombre}"? Las estrellas ya ganadas no cambian.`))hacer(()=>E[tipo]=E[tipo].filter(y=>y.id!==x.id))}},'Quitar');
   const icos=L.ICONOS.map(k=>[k,NOMBRE_ICONO[k]]);
+  const quienes=t=>{const falla=h('p',{className:'falla',role:'alert'});return h('div',{className:'quienes',role:'group','aria-label':'Quién hace: '+t.nombre},...E.gente.map(p=>{const l=h('label',{},h('input',{type:'checkbox',id:'q-'+t.id+'-'+p.id,checked:t.personas.includes(p.id),onchange:e=>{if(e.target.checked||t.personas.some(x=>x!==p.id))hacer(()=>L.asignar(E,t.id,p.id,e.target.checked));else{e.target.checked=true;falla.textContent='Tiene que quedar alguien. Si ya no va, tocá Quitar.'}}}),h('span',{},p.nombre));l.style.setProperty('--c',COLOR[p.color]);return l}),falla)};
   const sec=(t,...c)=>h('section',{},h('h3',{},t),...c);
   $('panel').replaceChildren(
     sec('Por confirmar',...(E.espera.length?E.espera.map(x=>h('div',{className:'fila'},h('span',{},`${nom(x.persona)}: ${x.nombre} (${fch(x.dia)})${relato(x)?'. '+relato(x):''}`),h('button',{'aria-label':'Confirmar: '+x.nombre,onclick:()=>confirmar(x.id)},'Confirmar'),h('button',{className:'simple','aria-label':'Todavía no: '+x.nombre,onclick:()=>hacer(()=>L.quitarEspera(E,x.id))},'Todavía no'))):[h('p',{className:'nota'},'No hay tareas esperando.')])),
     sec('Personas',...E.gente.map(p=>h('div',{className:'fila g'},texto('Nombre de '+p.nombre,p.nombre,20,cambiar('gente',p.id,'nombre')),opciones('Color de '+p.nombre,p.color,[['carmin','Carmín'],['indigo','Índigo'],['hoja','Verde hoja']],cambiar('gente',p.id,'color'))))),
-    sec('Tareas',...E.tareas.filter(t=>L.vigente(t,dia)).flatMap(t=>[h('div',{className:'fila t'},texto('Nombre de la tarea',t.nombre,60,cambiar('tareas',t.id,'nombre')),opciones('Quién',t.persona,E.gente.map(p=>[p.id,p.nombre]),cambiar('tareas',t.id,'persona')),opciones('Dibujo',t.icono,icos,cambiar('tareas',t.id,'icono')),opciones('Estrellas',t.estrellas,[1,2,3,4,5].map(n=>[n,n]),v=>cambiar('tareas',t.id,'estrellas')(+v)),borrar('tareas',t)),...(t.de?[h('p',{className:'nota'},`Arriba: lo pidió ${nom(t.de)}, ${t.solo?'solo por hoy':'para todos los días'}.`)]:[])]),
-      h('div',{className:'botones'},h('button',{onclick:()=>E.tareas.length>=200?decir('Hay demasiadas tareas.'):hacer(()=>E.tareas.push({id:L.id(),persona:yo,nombre:'Tarea nueva',icono:'planta',estrellas:1,de:'',solo:''}))},'Agregar tarea'))),
+    sec('Tareas',h('p',{className:'nota'},'Tocá los nombres para elegir quién hace cada tarea: una persona, dos o todas. Cada quien marca la suya y gana sus estrellas.'),...E.tareas.filter(t=>L.vigente(t,dia)).flatMap(t=>[h('div',{className:'fila t'},texto('Nombre de la tarea',t.nombre,60,cambiar('tareas',t.id,'nombre')),opciones('Dibujo',t.icono,icos,cambiar('tareas',t.id,'icono')),opciones('Estrellas',t.estrellas,[1,2,3,4,5].map(n=>[n,n]),v=>cambiar('tareas',t.id,'estrellas')(+v)),borrar('tareas',t),quienes(t)),...(t.de?[h('p',{className:'nota'},`Arriba: lo pidió ${nom(t.de)}, ${t.solo?'solo por hoy':'para todos los días'}.`)]:[])]),
+      h('div',{className:'botones'},h('button',{onclick:()=>E.tareas.length>=200?decir('Hay demasiadas tareas.'):hacer(()=>E.tareas.push({id:L.id(),personas:[yo],nombre:'Tarea nueva',icono:'planta',estrellas:1,de:'',solo:''}))},'Agregar tarea'))),
     sec('Premios',...E.premios.map(p=>h('div',{className:'fila p'},texto('Nombre del premio',p.nombre,60,cambiar('premios',p.id,'nombre')),opciones('Dibujo',p.icono,icos,cambiar('premios',p.id,'icono')),h('input',{type:'number',min:1,max:100,value:p.cuesta,'aria-label':'Cuántas estrellas cuesta',onchange:e=>{const v=Number(e.target.value);if(Number.isInteger(v)&&v>=1&&v<=100)cambiar('premios',p.id,'cuesta')(v);else e.target.value=p.cuesta}}),borrar('premios',p))),
       h('div',{className:'botones'},h('button',{onclick:()=>E.premios.length>=30?decir('Hay demasiados premios.'):hacer(()=>E.premios.push({id:L.id(),nombre:'Premio nuevo',icono:'arbol',cuesta:10}))},'Agregar premio'))),
     sec('Últimos movimientos',...(E.historial.length?E.historial.slice(-12).reverse().map(m=>h('div',{className:'fila'},h('span',{},`${fch(m.dia)} ${nom(m.persona)}: ${m.nombre} (${m.tipo==='gana'?'+':'−'}${m.estrellas})`),h('button',{'aria-label':'Anular: '+m.nombre,onclick:()=>{if(!hacer(()=>L.anular(E,m.id)))alert('No se puede anular: esas estrellas ya se usaron en un premio.')}},'Anular'))):[h('p',{className:'nota'},'Todavía no hay movimientos.')])),
     sec('Copia y PIN',h('p',{className:'nota'},'La copia sirve para pasar el tablero a otro aparato. No incluye el PIN.'),h('div',{className:'botones'},h('button',{onclick:descargar},'Descargar copia'),h('label',{className:'archivo'},'Cargar copia',h('input',{className:'oculto',type:'file',accept:'.json,application/json',onchange:cargar})),h('button',{onclick:()=>conAdulto('',()=>decir('PIN cambiado.'),true)},'Cambiar PIN'))));
+  if(foco?.startsWith('q-'))$(foco)?.focus({preventScroll:true});
 }
 function descargar(){const u=URL.createObjectURL(new Blob([JSON.stringify(E,null,2)],{type:'application/json'}));h('a',{href:u,download:`tablero-estrellas-${L.fecha()}.json`}).click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 async function cargar(e){const f=e.target.files[0];e.target.value='';if(!f)return;let n;try{if(f.size>2e7)throw 0;n=L.validar(JSON.parse(await f.text()))}catch{alert('Ese archivo no es una copia válida del tablero. No se cambió nada.');return}if(!confirm('La copia va a reemplazar todo lo que hay en este tablero. ¿Seguir?'))return;E=n;visto={};guardar();pintar();pintarPanel()}
