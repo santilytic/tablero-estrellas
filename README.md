@@ -26,6 +26,7 @@ Si se publica una versión nueva, se ve la segunda vez que se abre con internet.
 - Las estrellas nunca se restan como castigo: solo bajan al canjear un premio o al anular un error.
 - Nombres, colores, tareas y premios se cambian en **Adultos**.
 - Hay 91 dibujos por tema para las tareas, los premios y los pedidos. En **Adultos** se cambian tocando el dibujo.
+- Cada tarea se hace todos los días o de 1 a 6 veces por semana, una por día. La semana va de lunes a domingo y se cuenta por persona. Al llegar a la meta queda completa hasta el lunes.
 - Una tarea puede ser de una, dos o todas las personas. Cada una la marca y gana sus propias estrellas.
 
 ## Datos

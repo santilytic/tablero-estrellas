@@ -145,7 +145,8 @@ dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;backgr
 .panel h3{font-size:1.25rem}
 .fila{display:grid;gap:8px;align-items:center;grid-template-columns:minmax(0,1fr) auto auto}
 .fila.t{grid-template-columns:minmax(0,1fr) 64px 76px auto;border-bottom:1px solid var(--linea);padding-bottom:12px}
-.quienes{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px}.quienes label{position:relative}
+.fila.t>select:last-child{grid-column:2/-1;align-self:start}
+.quienes{grid-column:1/2;display:flex;flex-wrap:wrap;gap:8px}.quienes label{position:relative}
 .quienes input{position:absolute;opacity:0;inset:0;height:100%;cursor:pointer}
 .quienes span{display:grid;place-items:center;min-height:48px;padding:0 18px;border-radius:14px;box-shadow:inset 0 0 0 1.5px #26223873;font-weight:600}
 .quienes input:checked+span{background:var(--c);color:#fff;box-shadow:none}
@@ -172,7 +173,7 @@ dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;backgr
   .hoja{padding:14px 8px}.hoja .nota{padding:0 6px}.grilla{gap:2px}.nombres i{display:none}.dia{padding:4px 1px 6px}
   .perfiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.perfil .vidrio{padding:6px}.perfil .estrella{height:auto}.perfil h3{font-size:1.05rem}.perfil .cuenta{font-size:1.05rem}.perfil .sigue{font-size:.9rem}
   .fila.t,.fila.p{grid-template-columns:1fr 1fr;border-bottom:1px solid var(--linea);padding-bottom:12px}
-  .fila.t>:first-child,.fila.p>:first-child{grid-column:1/-1}
+  .fila.t>:first-child,.fila.p>:first-child,.quienes,.fila.t>select:last-child{grid-column:1/-1}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -321,12 +322,15 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
   const fecha=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const inicial=()=>({v:1,
     gente:[{id:'peque',nombre:'Peque',color:'carmin',peque:true},{id:'adulto1',nombre:'Adulto 1',color:'indigo',peque:false},{id:'adulto2',nombre:'Adulto 2',color:'hoja',peque:false}],
-    tareas:[['peque','Tender la cama','cama',1],['peque','Ordenar los juguetes','juguetes',1],['peque','Poner la mesa','plato',2],['adulto1','Cocinar algo juntos','olla',2],['adulto1','Cenar sin celular','vela',2],['adulto2','Leer un cuento','libro',2],['adulto2','Jugar 20 minutos sin pantallas','pelota',2]].map((t,i)=>({id:'t'+i,personas:[t[0]],nombre:t[1],icono:t[2],estrellas:t[3],de:'',solo:''})),
+    tareas:[['peque','Tender la cama','cama',1],['peque','Ordenar los juguetes','juguetes',1],['peque','Poner la mesa','plato',2],['adulto1','Cocinar algo juntos','olla',2],['adulto1','Cenar sin celular','vela',2],['adulto2','Leer un cuento','libro',2],['adulto2','Jugar 20 minutos sin pantallas','pelota',2]].map((t,i)=>({id:'t'+i,personas:[t[0]],nombre:t[1],icono:t[2],estrellas:t[3],veces:7,de:'',solo:''})),
     premios:[['Elegir la cena','sopa',10],['Noche de película','luna',20],['Salida al parque','arbol',40]].map((p,i)=>({id:'p'+i,nombre:p[0],icono:p[1],cuesta:p[2]})),
     espera:[],historial:[]});
   const saldo=(e,p)=>e.historial.reduce((s,m)=>m.persona===p?s+(m.tipo==='gana'?m.estrellas:-m.estrellas):s,0);
+  // Cuántas veces la marcó esa persona en la semana del día, confirmadas o no.
+  const enSemana=(e,t,persona,dia)=>{const s=semana(dia),va=m=>m.tarea===t&&m.persona===persona&&s.includes(m.dia);return e.historial.filter(m=>m.tipo==='gana'&&va(m)).length+e.espera.filter(va).length};
+  const cumplida=(e,t,persona,dia)=>{const x=e.tareas.find(y=>y.id===t);return!!x&&x.veces<7&&enSemana(e,t,persona,dia)>=x.veces};
   // Una tarea puede ser de varias personas: cada una la marca y gana por su cuenta.
-  const estado=(e,t,persona,dia)=>e.historial.some(m=>m.tipo==='gana'&&m.tarea===t&&m.persona===persona&&m.dia===dia)?'lista':e.espera.some(m=>m.tarea===t&&m.persona===persona&&m.dia===dia)?'espera':'libre';
+  const estado=(e,t,persona,dia)=>e.historial.some(m=>m.tipo==='gana'&&m.tarea===t&&m.persona===persona&&m.dia===dia)?'lista':e.espera.some(m=>m.tarea===t&&m.persona===persona&&m.dia===dia)?'espera':cumplida(e,t,persona,dia)?'semana':'libre';
   function marcar(e,tid,persona,dia){const t=e.tareas.find(x=>x.id===tid);if(!t||!t.personas.includes(persona)||!vigente(t,dia)||estado(e,tid,persona,dia)!=='libre')return false;const x={id:id(),tarea:tid,persona,nombre:t.nombre,estrellas:t.estrellas,dia,como:'',nota:''};e.espera.push(x);return x.id}
   function contar(e,eid,como,nota){const x=e.espera.find(y=>y.id===eid);if(!x||!COMO.includes(como))return false;x.como=como;x.nota=String(nota).trim().slice(0,120);return true}
   const vigente=(t,dia)=>!t.solo||t.solo===dia;
@@ -338,7 +342,7 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
     const quien=e.gente.find(p=>p.id===de),para=e.gente.find(p=>p.id===persona),n=String(nombre).trim().slice(0,60);
     if(!quien?.peque||!para||para.peque||!n||!ICONOS.includes(icono))return'datos';
     if(e.tareas.filter(t=>t.de&&t.personas.includes(persona)&&vigente(t,dia)).length>=PEDIDOS)return'muchos';
-    e.tareas.push({id:id(),personas:[persona],nombre:n,icono,estrellas:1,de,solo:solo?dia:''});return'ok'}
+    e.tareas.push({id:id(),personas:[persona],nombre:n,icono,estrellas:1,veces:7,de,solo:solo?dia:''});return'ok'}
   function limpiar(e,dia){const corte=mover(dia,-14);e.tareas=e.tareas.filter(t=>!t.solo||t.solo>=corte)}
   function quitarEspera(e,eid){const i=e.espera.findIndex(x=>x.id===eid);if(i<0)return false;e.espera.splice(i,1);return true}
   function confirmar(e,eid){const x=e.espera.find(y=>y.id===eid);if(!x)return null;quitarEspera(e,eid);if(estado(e,x.tarea,x.persona,x.dia)==='lista')return null;const m={id:id(),tipo:'gana',tarea:x.tarea,persona:x.persona,nombre:x.nombre,estrellas:x.estrellas,dia:x.dia,como:x.como,nota:x.nota};e.historial.push(m);return m}
@@ -372,13 +376,13 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
     // Las tareas guardadas antes tenían una sola persona.
     const quienes=t=>{const a=t.personas===undefined?[t.persona]:t.personas;if(!Array.isArray(a)||!a.length)mal();a.forEach(x=>de(x,ids));return ids.filter(x=>a.includes(x))};
     const r={v:1,gente,
-      tareas:lista(o.tareas,300,t=>({id:ide(t.id),personas:quienes(t),nombre:txt(t.nombre),icono:de(t.icono,ICONOS),estrellas:num(t.estrellas,1,5),de:t.de?de(t.de,ids):'',solo:t.solo?dia(t.solo):''})),
+      tareas:lista(o.tareas,300,t=>({id:ide(t.id),personas:quienes(t),nombre:txt(t.nombre),icono:de(t.icono,ICONOS),estrellas:num(t.estrellas,1,5),veces:t.veces===undefined?7:num(t.veces,1,7),de:t.de?de(t.de,ids):'',solo:t.solo?dia(t.solo):''})),
       premios:lista(o.premios,30,p=>({id:ide(p.id),nombre:txt(p.nombre),icono:de(p.icono,ICONOS),cuesta:num(p.cuesta,1,100)})),
       espera:lista(o.espera,2000,x=>({id:ide(x.id),tarea:ide(x.tarea),persona:de(x.persona,ids),nombre:txt(x.nombre),estrellas:num(x.estrellas,1,5),dia:dia(x.dia),...extra(x)})),
       historial:lista(o.historial,50000,m=>({id:ide(m.id),tipo:de(m.tipo,['gana','canje']),tarea:m.tipo==='gana'?ide(m.tarea):'',persona:de(m.persona,ids),nombre:txt(m.nombre),estrellas:num(m.estrellas,1,100),dia:dia(m.dia),...(m.tipo==='gana'?extra(m):{})}))};
     if(ids.some(p=>saldo(r,p)<0))mal();
     return r}
-  return{DIBUJOS,ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
+  return{enSemana,DIBUJOS,ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
 })();
 </script>
 <script>
@@ -437,14 +441,16 @@ function pintar(){
   $('sigue').textContent=prox?`${prox.cuesta-s===1?'Falta 1':'Faltan '+(prox.cuesta-s)} para: ${prox.nombre.toLowerCase()}`:'Cada diez se completa una estrella de papel.';
   $('tTareas').textContent='Hoy, '+p.nombre;
   const ts=E.tareas.filter(t=>t.personas.includes(yo)&&L.vigente(t,dia)),nombreDe=i=>E.gente.find(g=>g.id===i)?.nombre;
+  // Lo que ya se cumplió esta semana va al final.
+  ts.sort((a,b)=>(L.estado(E,a.id,yo,dia)==='semana')-(L.estado(E,b.id,yo,dia)==='semana'));
   $('abrirPedido').hidden=!p.peque||!E.gente.some(g=>!g.peque);
   $('tareas').replaceChildren(...(ts.length?ts.map(t=>{
     const st=L.estado(E,t.id,yo,dia),x=E.espera.find(y=>y.tarea===t.id&&y.persona===yo&&y.dia===dia);
-    const pie=st==='lista'?h('p',{className:'estado'},'Lista'):st==='espera'?h('div',{className:'pares'},
+    const pie=st==='lista'?h('p',{className:'estado'},'Lista'):st==='semana'?h('p',{className:'estado'},'Completa esta semana'):st==='espera'?h('div',{className:'pares'},
       h('button',{id:'c-'+t.id,'aria-label':'Confirmar: '+t.nombre,onclick:()=>conAdulto('Confirmar: '+t.nombre,()=>confirmar(x.id))},'Confirmar'),
       h('button',{id:'d-'+t.id,className:'simple','aria-label':'Deshacer: '+t.nombre,onclick:()=>{hacer(()=>L.quitarEspera(E,x.id));decir('');$('m-'+t.id)?.focus()}},'Deshacer')):
       h('button',{id:'m-'+t.id,'aria-label':'La hice: '+t.nombre,onclick:()=>{const eid=hacer(()=>L.marcar(E,t.id,p.id,dia));if(eid)preguntar(eid,t,p)}},'La hice');
-    return h('article',{className:'bandeja '+st},svg(icono(t.icono)),h('h3',{},t.nombre,...(t.de?[h('span',{className:'pedido'},'Lo pidió '+nombreDe(t.de))]:[])),perlas(t.estrellas,-1),pie)}):[h('p',{className:'vacio'},'Todavía no hay tareas acá. Se agregan desde Adultos.')]));
+    return h('article',{className:'bandeja '+(st==='semana'?'lista':st)},svg(icono(t.icono)),h('h3',{},t.nombre,...(t.de?[h('span',{className:'pedido'},'Lo pidió '+nombreDe(t.de))]:[]),...(t.veces<7&&!t.solo?[h('span',{className:'pedido'},`Esta semana: ${L.enSemana(E,t.id,yo,dia)} de ${t.veces}`)]:[])),perlas(t.estrellas,-1),pie)}):[h('p',{className:'vacio'},'Todavía no hay tareas acá. Se agregan desde Adultos.')]));
   $('premios').replaceChildren(...(E.premios.length?[...E.premios].sort((a,b)=>a.cuesta-b.cuesta).map(z=>h('article',{className:'bandeja'},svg(icono(z.icono)),h('h3',{},z.nombre),perlas(z.cuesta,s),
     s>=z.cuesta?h('button',{id:'z-'+z.id,'aria-label':'Canjear: '+z.nombre,onclick:()=>conAdulto(`Canjear ${pl(z.cuesta)}: ${z.nombre}`,()=>{const m=hacer(()=>L.canjear(E,z.id,p.id,L.fecha()));decir(m?`${p.nombre} canjeó: ${z.nombre}.`:'No alcanzan las estrellas.')})},'Canjear'):h('p',{className:'estado'},(z.cuesta-s===1?'Falta ':'Faltan ')+(z.cuesta-s)))):[h('p',{className:'vacio'},'Todavía no hay premios. Se agregan desde Adultos.')]));
   if(foco&&$(foco)&&!document.querySelector('dialog[open]'))$(foco).focus();
@@ -514,7 +520,7 @@ function pintarFamilia(){
     h('div',{},h('h2',{},'Lo que hizo cada uno'),h('div',{className:'tres',style:'margin-top:10px'},...G.map(g=>{const d=g.r.trabajos-g.a.trabajos;
       const o=h('article',{className:'obra'},h('h3',{},g.p.nombre+': '+trab(g.r.trabajos)),
         ...(g.a.trabajos?[h('p',{className:'nota'},d===0?'Igual que la semana anterior.':Math.abs(d)+(d>0?' más':' menos')+' que la semana anterior.')]:[]),
-        ...(g.r.tareas.length?[h('ul',{},...g.r.tareas.map(x=>{const t=E.tareas.find(y=>y.id===x.tarea);return h('li',{},t?svg(icono(t.icono)):h('span'),h('span',{},x.nombre),h('b',{},veces(x.veces)))}))]:[h('p',{className:'nota'},'Sin trabajos confirmados.')]),
+        ...(g.r.tareas.length?[h('ul',{},...g.r.tareas.map(x=>{const t=E.tareas.find(y=>y.id===x.tarea);return h('li',{},t?svg(icono(t.icono)):h('span'),h('span',{},x.nombre),h('b',{},t&&t.veces<7&&t.personas.includes(g.p.id)?`${x.veces} de ${t.veces}`:veces(x.veces)))}))]:[h('p',{className:'nota'},'Sin trabajos confirmados.')]),
         ...(g.r.relatos.length?[h('h4',{},'Cómo le salió'),...g.r.relatos.slice(-5).reverse().map(x=>h('p',{className:'relato'},x.nombre+' ('+corta(x.dia)+'). '+relato(x)))]:[]));
       o.style.setProperty('--c',COLOR[g.p.color]);return o}))));
 }
@@ -556,8 +562,8 @@ function pintarPanel(){
   $('panel').replaceChildren(
     sec('Por confirmar',...(E.espera.length?E.espera.map(x=>h('div',{className:'fila'},h('span',{},`${nom(x.persona)}: ${x.nombre} (${fch(x.dia)})${relato(x)?'. '+relato(x):''}`),h('button',{'aria-label':'Confirmar: '+x.nombre,onclick:()=>confirmar(x.id)},'Confirmar'),h('button',{className:'simple','aria-label':'Todavía no: '+x.nombre,onclick:()=>hacer(()=>L.quitarEspera(E,x.id))},'Todavía no'))):[h('p',{className:'nota'},'No hay tareas esperando.')])),
     sec('Personas',...E.gente.map(p=>h('div',{className:'fila g'},texto('Nombre de '+p.nombre,p.nombre,20,cambiar('gente',p.id,'nombre')),opciones('Color de '+p.nombre,p.color,[['carmin','Carmín'],['indigo','Índigo'],['hoja','Verde hoja']],cambiar('gente',p.id,'color'))))),
-    sec('Tareas',h('p',{className:'nota'},'Tocá los nombres para elegir quién hace cada tarea: una persona, dos o todas. Cada quien marca la suya y gana sus estrellas.'),...E.tareas.filter(t=>L.vigente(t,dia)).flatMap(t=>[h('div',{className:'fila t'},texto('Nombre de la tarea',t.nombre,60,cambiar('tareas',t.id,'nombre')),dibujo('tareas',t),opciones('Estrellas',t.estrellas,[1,2,3,4,5].map(n=>[n,n]),v=>cambiar('tareas',t.id,'estrellas')(+v)),borrar('tareas',t),quienes(t)),...(t.de?[h('p',{className:'nota'},`Arriba: lo pidió ${nom(t.de)}, ${t.solo?'solo por hoy':'para todos los días'}.`)]:[])]),
-      h('div',{className:'botones'},h('button',{onclick:()=>E.tareas.length>=200?decir('Hay demasiadas tareas.'):hacer(()=>E.tareas.push({id:L.id(),personas:[yo],nombre:'Tarea nueva',icono:'planta',estrellas:1,de:'',solo:''}))},'Agregar tarea'))),
+    sec('Tareas',h('p',{className:'nota'},'Tocá los nombres para elegir quién hace cada tarea: una persona, dos o todas. Cada quien marca la suya y gana sus estrellas. También podés elegir cuántas veces por semana le toca a cada quien; se cuenta de lunes a domingo.'),...E.tareas.filter(t=>L.vigente(t,dia)).flatMap(t=>[h('div',{className:'fila t'},texto('Nombre de la tarea',t.nombre,60,cambiar('tareas',t.id,'nombre')),dibujo('tareas',t),opciones('Estrellas',t.estrellas,[1,2,3,4,5].map(n=>[n,n]),v=>cambiar('tareas',t.id,'estrellas')(+v)),borrar('tareas',t),quienes(t),...(t.solo?[]:[opciones('Cuántas veces: '+t.nombre,t.veces,[[7,'Todos los días'],...[1,2,3,4,5,6].map(n=>[n,n===1?'1 vez por semana':n+' veces por semana'])],v=>cambiar('tareas',t.id,'veces')(+v))])),...(t.de?[h('p',{className:'nota'},`Arriba: lo pidió ${nom(t.de)}, ${t.solo?'solo por hoy':'para todos los días'}.`)]:[])]),
+      h('div',{className:'botones'},h('button',{onclick:()=>E.tareas.length>=200?decir('Hay demasiadas tareas.'):hacer(()=>E.tareas.push({id:L.id(),personas:[yo],nombre:'Tarea nueva',icono:'planta',estrellas:1,veces:7,de:'',solo:''}))},'Agregar tarea'))),
     sec('Premios',...E.premios.map(p=>h('div',{className:'fila p'},texto('Nombre del premio',p.nombre,60,cambiar('premios',p.id,'nombre')),dibujo('premios',p),h('input',{type:'number',min:1,max:100,value:p.cuesta,'aria-label':'Cuántas estrellas cuesta',onchange:e=>{const v=Number(e.target.value);if(Number.isInteger(v)&&v>=1&&v<=100)cambiar('premios',p.id,'cuesta')(v);else e.target.value=p.cuesta}}),borrar('premios',p))),
       h('div',{className:'botones'},h('button',{onclick:()=>E.premios.length>=30?decir('Hay demasiados premios.'):hacer(()=>E.premios.push({id:L.id(),nombre:'Premio nuevo',icono:'arbol',cuesta:10}))},'Agregar premio'))),
     sec('Últimos movimientos',...(E.historial.length?E.historial.slice(-12).reverse().map(m=>h('div',{className:'fila'},h('span',{},`${fch(m.dia)} ${nom(m.persona)}: ${m.nombre} (${m.tipo==='gana'?'+':'−'}${m.estrellas})`),h('button',{'aria-label':'Anular: '+m.nombre,onclick:()=>{if(!hacer(()=>L.anular(E,m.id)))alert('No se puede anular: esas estrellas ya se usaron en un premio.')}},'Anular'))):[h('p',{className:'nota'},'Todavía no hay movimientos.')])),
