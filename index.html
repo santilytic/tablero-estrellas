@@ -30,7 +30,7 @@ button:active{transform:scale(.98)}
 .oculto{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
 [hidden]{display:none!important}
 
-main{max-width:1280px;margin:auto;padding:14px 28px 36px;display:grid;gap:22px 44px;grid-template-columns:minmax(300px,5fr) minmax(0,8fr);grid-template-areas:"gente gente" "ventana tareas" "ventana premios";grid-template-rows:auto auto 1fr;align-items:start}
+main{max-width:1280px;margin:auto;padding:14px 28px 36px;display:grid;gap:22px 44px;grid-template-columns:minmax(300px,5fr) minmax(0,8fr);grid-template-areas:"gente gente" "ventana tareas" "canjes tareas" "premios premios";grid-template-rows:auto auto 1fr auto;align-items:start}
 .gente{grid-area:gente;display:flex;align-items:flex-end;justify-content:space-between;gap:16px;border-bottom:7px solid var(--abedul)}
 .munecos{display:flex;gap:14px;align-items:flex-end;min-height:128px}
 .muneco,.muneco:hover{border-radius:14px;background:none;box-shadow:none;padding:0 8px;display:grid;justify-items:center;gap:4px;line-height:1.1}
@@ -41,7 +41,7 @@ main{max-width:1280px;margin:auto;padding:14px 28px 36px;display:grid;gap:22px 4
 .muneco[aria-pressed=true] span{background:var(--tinta);color:#fff}
 #abrirAdultos{margin-bottom:14px;flex:none}
 
-.ventana{grid-area:ventana;text-align:center;position:sticky;top:16px}
+.ventana{grid-area:ventana;text-align:center}
 .vidrio{clip-path:var(--bisel);background:var(--luz);padding:26px 18px 16px}
 .estrella{display:block;width:100%;max-height:46vh;overflow:visible}
 .papel{mix-blend-mode:multiply;fill-opacity:.66}
@@ -68,7 +68,19 @@ main{max-width:1280px;margin:auto;padding:14px 28px 36px;display:grid;gap:22px 4
 @keyframes festejo{from{transform:scale(.6) rotate(-70deg)}}
 .repisas{display:grid;gap:26px;margin-top:14px}.repisas h3{font-size:1.1rem;font-weight:600;margin-bottom:10px}
 .repisa{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:20px 0;overflow-x:clip;padding-top:8px}
-.premios .repisa{margin-top:10px}
+.canjes{grid-area:canjes}.canjes h2{font-size:1.35rem}.canjes .sigue{margin:6px 0 0;max-width:none}
+.canjes .repisa{grid-template-columns:repeat(auto-fill,minmax(118px,1fr));margin-top:4px}.canjes .objeto>svg{width:66px;height:66px}.canjes .nombre{font-size:1rem}
+.premios{container-type:inline-size}
+.toldo{--t:calc((100cqw + 16px)/25);height:64px;margin:0 -8px;background:repeating-linear-gradient(90deg,var(--c) 0 var(--t),var(--luz) var(--t) calc(var(--t)*2));-webkit-mask:linear-gradient(#000 0 0) 0 0/100% 41px no-repeat,radial-gradient(circle calc(var(--t)/2) at 50% 0,#000 97%,#0000) 0 40px/var(--t) calc(var(--t)/2) repeat-x;mask:linear-gradient(#000 0 0) 0 0/100% 41px no-repeat,radial-gradient(circle calc(var(--t)/2) at 50% 0,#000 97%,#0000) 0 40px/var(--t) calc(var(--t)/2) repeat-x;position:relative;z-index:1}
+.puesto{background:var(--luz);margin-top:-24px;padding:44px 24px 22px;border:solid var(--abedul);border-width:0 9px}
+.monedero{background:var(--c);color:#fff;font-weight:700;font-size:1.15rem;border-radius:99px;padding:8px 20px}
+.puesto .repisa{grid-template-columns:repeat(auto-fill,minmax(164px,1fr));margin-top:6px}
+.puesto .objeto{padding-bottom:10px}.puesto .objeto:not(.alcanza)>svg{opacity:.5}
+.precio{background:#fbe7ae;border-radius:8px;padding:3px 12px;font-weight:600}
+.puesto .objeto[aria-pressed=true]{background:linear-gradient(var(--pared),var(--pared)) 0 100px/100% 100% no-repeat}.puesto .objeto[aria-pressed=true]>svg{transform:translateY(-10px) scale(1.12)}
+.mostrador{position:sticky;bottom:0;z-index:1;background:var(--abedul);border-radius:0 0 14px 14px;padding:14px 26px;min-height:104px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.mostrador>svg{width:76px;height:76px;flex:none}.mostrador p{flex:1 1 220px;font-size:1.1rem}
+.mostrador #canjear{background:var(--c);color:#fff;font-size:1.15rem;padding:10px 28px}.mostrador .simple{color:var(--tinta)}
 .objeto,button.objeto:hover{display:flex;flex-direction:column;align-items:center;gap:6px;padding:0;border-radius:0;background:none;box-shadow:none;text-align:center;font-weight:400;line-height:1.2;justify-content:flex-start}
 .objeto>svg{width:92px;height:92px;margin-bottom:-6px;transition:transform .2s;transform-origin:50% 100%}
 button.objeto:hover>svg{transform:scale(1.08)}button.objeto:active{transform:none}button.objeto:active>svg{transform:scale(.93)}
@@ -179,13 +191,15 @@ dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;backgr
 .archivo:focus-within{outline:3px solid var(--tinta);outline-offset:3px}
 
 @media(max-width:820px){
-  main{grid-template-columns:minmax(0,1fr);grid-template-areas:"gente" "ventana" "tareas" "premios";grid-template-rows:none;padding:10px 14px 28px;gap:20px}
+  main{grid-template-columns:minmax(0,1fr);grid-template-areas:"gente" "ventana" "tareas" "premios" "canjes";grid-template-rows:none;padding:10px 14px 28px;gap:20px}
   .gente{flex-wrap:wrap-reverse;justify-content:flex-end}
   #abrirAdultos{margin:0}
   .munecos{width:100%;justify-content:space-around;gap:0;min-height:108px}.muneco,.muneco:hover{padding:0 2px}
   .muneco svg{height:74px}.muneco.peque svg{height:58px}.muneco[aria-pressed=false] svg{height:58px}.muneco.peque[aria-pressed=false] svg{height:46px}
   .muneco span{padding:4px 8px;font-size:1rem}
   .ventana{position:static;max-width:420px;justify-self:center;width:100%}.estrella{max-height:34vh}
+  .toldo{--t:calc((100cqw + 16px)/9)}.puesto{padding:44px 6px 16px}.puesto .cabeza{padding:0 10px}.puesto .repisa{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}
+  .mostrador{padding:10px 16px;gap:6px 14px;min-height:76px}.mostrador>svg{width:52px;height:52px}.mostrador p{flex-basis:180px;font-size:1rem}
   .medidas,.almanaque{grid-template-columns:minmax(0,1fr)}
   .hoja{padding:14px 8px}.hoja .nota{padding:0 6px}.grilla{gap:2px}.nombres i{display:none}.dia{padding:4px 1px 6px}
   .perfiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.perfil .vidrio{padding:6px}.perfil .estrella{height:auto}.perfil h3{font-size:1.05rem}.perfil .cuenta{font-size:1.05rem}.perfil .sigue{font-size:.9rem}
@@ -205,7 +219,8 @@ dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;backgr
     <p class="cuenta" id="cuenta"></p><p class="sigue" id="sigue"></p>
   </section>
   <section class="tareas" aria-labelledby="tTareas"><div class="cabeza"><h2 id="tTareas"></h2><button id="abrirPedido">Pedirle algo a un adulto</button></div><div class="camino" id="camino"></div><div class="repisas" id="tareas"></div></section>
-  <section class="premios" aria-labelledby="tPremios"><h2 id="tPremios">Para disfrutar juntos</h2><div class="repisa" id="premios"></div></section>
+  <section class="canjes" id="canjes" aria-labelledby="tCanjes"></section>
+  <section class="premios" aria-labelledby="tPremios"><div class="toldo" aria-hidden="true"></div><div class="puesto"><div class="cabeza"><h2 id="tPremios">Para disfrutar juntos</h2><p class="monedero" id="monedero"></p></div><div class="repisa" id="premios"></div></div><div class="mostrador" id="mostrador" aria-live="polite"></div></section>
   <p class="aviso error" id="errorGuardar" role="alert"></p>
   <p class="aviso" id="aviso" aria-live="polite"></p>
 </main>
@@ -369,7 +384,9 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
   function limpiar(e,dia){const corte=mover(dia,-14);e.tareas=e.tareas.filter(t=>!t.solo||t.solo>=corte)}
   function quitarEspera(e,eid){const i=e.espera.findIndex(x=>x.id===eid);if(i<0)return false;e.espera.splice(i,1);return true}
   function confirmar(e,eid){const x=e.espera.find(y=>y.id===eid);if(!x)return null;quitarEspera(e,eid);if(estado(e,x.tarea,x.persona,x.dia)==='lista')return null;const m={id:id(),tipo:'gana',tarea:x.tarea,persona:x.persona,nombre:x.nombre,estrellas:x.estrellas,dia:x.dia,como:x.como,nota:x.nota};e.historial.push(m);return m}
-  function canjear(e,pid,persona,dia){const p=e.premios.find(x=>x.id===pid);if(!p||saldo(e,persona)<p.cuesta)return null;const m={id:id(),tipo:'canje',tarea:'',persona,nombre:p.nombre,estrellas:p.cuesta,dia};e.historial.push(m);return m}
+  function canjear(e,pid,persona,dia){const p=e.premios.find(x=>x.id===pid);if(!p||saldo(e,persona)<p.cuesta)return null;const m={id:id(),tipo:'canje',tarea:'',persona,nombre:p.nombre,estrellas:p.cuesta,dia,icono:p.icono};e.historial.push(m);return m}
+  // Lo canjeado, de lo último a lo primero. Los canjes viejos no guardaban el dibujo.
+  const canjes=(e,persona)=>e.historial.filter(m=>m.tipo==='canje'&&m.persona===persona).reverse().map(m=>({id:m.id,nombre:m.nombre,estrellas:m.estrellas,dia:m.dia,icono:m.icono||e.premios.find(p=>p.nombre===m.nombre)?.icono||'regalo'}));
   function anular(e,mid){const i=e.historial.findIndex(x=>x.id===mid);if(i<0)return false;const m=e.historial[i];if(m.tipo==='gana'&&saldo(e,m.persona)<m.estrellas)return false;e.historial.splice(i,1);return true}
   const mover=(dia,n)=>{const[a,m,d]=dia.split('-').map(Number);return fecha(new Date(a,m-1,d+n,12))};
   function semana(dia){const[a,m,d]=dia.split('-').map(Number);const lunes=mover(dia,-((new Date(a,m-1,d,12).getDay()+6)%7));return Array.from({length:7},(_,i)=>mover(lunes,i))}
@@ -402,10 +419,10 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
       tareas:lista(o.tareas,300,t=>({id:ide(t.id),personas:quienes(t),nombre:txt(t.nombre),icono:de(t.icono,ICONOS),estrellas:num(t.estrellas,1,5),veces:t.veces===undefined?7:num(t.veces,1,7),de:t.de?de(t.de,ids):'',solo:t.solo?dia(t.solo):''})),
       premios:lista(o.premios,30,p=>({id:ide(p.id),nombre:txt(p.nombre),icono:de(p.icono,ICONOS),cuesta:num(p.cuesta,1,100)})),
       espera:lista(o.espera,2000,x=>({id:ide(x.id),tarea:ide(x.tarea),persona:de(x.persona,ids),nombre:txt(x.nombre),estrellas:num(x.estrellas,1,5),dia:dia(x.dia),...extra(x)})),
-      historial:lista(o.historial,50000,m=>({id:ide(m.id),tipo:de(m.tipo,['gana','canje']),tarea:m.tipo==='gana'?ide(m.tarea):'',persona:de(m.persona,ids),nombre:txt(m.nombre),estrellas:num(m.estrellas,1,100),dia:dia(m.dia),...(m.tipo==='gana'?extra(m):{})}))};
+      historial:lista(o.historial,50000,m=>({id:ide(m.id),tipo:de(m.tipo,['gana','canje']),tarea:m.tipo==='gana'?ide(m.tarea):'',persona:de(m.persona,ids),nombre:txt(m.nombre),estrellas:num(m.estrellas,1,100),dia:dia(m.dia),...(m.tipo==='gana'?extra(m):{icono:m.icono?de(m.icono,ICONOS):''})}))};
     if(ids.some(p=>saldo(r,p)<0))mal();
     return r}
-  return{huella,tocaHoy,camino,enSemana,DIBUJOS,ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
+  return{canjes,huella,tocaHoy,camino,enSemana,DIBUJOS,ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
 })();
 </script>
 <script>
@@ -435,7 +452,7 @@ function h(tag,a={},...hijos){const e=document.createElement(tag);for(const[k,v]
 const svg=s=>h('div',{svg:s}).firstChild;
 const pl=n=>n===1?'1 estrella':n+' estrellas';
 
-let E,yo,dia=L.fecha(),visto={},familia=false,lunes=null,mesVisto=null,diaVisto=null,mesPintado=null,quieto=false,cae='',paso={};
+let E,yo,dia=L.fecha(),visto={},familia=false,lunes=null,mesVisto=null,diaVisto=null,mesPintado=null,quieto=false,cae='',paso={},enMano={};
 const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const COMO={facil:'😄 Me salió fácil',ayuda:'🤗 Con ayuda',costo:'😅 Me costó'};
 const relato=x=>[COMO[x.como],x.nota&&`“${x.nota}”`].filter(Boolean).join(': ');
@@ -453,7 +470,7 @@ function pintar(){
   $('gente').replaceChildren(...E.gente.map(x=>h('button',{id:'g-'+x.id,className:'muneco'+(x.peque?' peque':''),'aria-pressed':String(!familia&&x.id===yo),onclick:()=>{yo=x.id;familia=false;pintar()}},svg(muneco(x)),h('span',{},x.nombre))),h('button',{id:'verFamilia',className:'muneco','aria-pressed':String(familia),onclick:()=>{familia=true;lunes=mesVisto=diaVisto=mesPintado=null;pintar()}},svg(munecosJuntos()),h('span',{},'La familia')));
   document.body.dataset.tono=familia?'familia':p.color;
   $('abrirAdultos').textContent=E.espera.length?`Adultos (${E.espera.length})`:'Adultos';$('abrirAdultos').setAttribute('aria-label',E.espera.length?`Adultos (${E.espera.length}), tareas por confirmar`:'Adultos');
-  if(!familia)mesPintado=null;$('familia').hidden=!familia;for(const c of['.ventana','.tareas','.premios'])document.querySelector(c).hidden=familia;if(familia)pintarFamilia();
+  if(!familia)mesPintado=null;$('familia').hidden=!familia;for(const c of['.ventana','.tareas','.premios','.canjes'])document.querySelector(c).hidden=familia;if(familia)pintarFamilia();
   const completas=Math.floor(s/10),resto=s%10,entera=s>0&&resto===0,sueltas=entera?completas-1:completas;
   const llenas=entera?10:resto,desde=s>antes?Math.max(0,llenas-(s-antes)):10;
   $('estrella').innerHTML=estrella(llenas,COLOR[p.color],desde);
@@ -483,8 +500,13 @@ function pintar(){
   const estante=(titulo,l,clase='')=>l.length?[h('div',{},h('h3',{},titulo),h('div',{className:'repisa '+clase},...l.map(objeto)))]:[];
   $('tareas').replaceChildren(...(ts.length?[...estante('Para hoy: tocá la que hiciste',deHoy),...estante('Cualquier día de esta semana',cuando),...estante('Ya hechas',hechas,'hechas')]:[h('p',{className:'vacio'},'Todavía no hay tareas acá. Se agregan desde Adultos.')]));
   cae='';
-  $('premios').replaceChildren(...(E.premios.length?[...E.premios].sort((a,b)=>a.cuesta-b.cuesta).map(z=>h('div',{className:'objeto'},svg(icono(z.icono)),h('span',{className:'tabla'}),h('span',{className:'nombre'},z.nombre),perlas(z.cuesta,s),
-    s>=z.cuesta?h('button',{id:'z-'+z.id,'aria-label':'Canjear: '+z.nombre,onclick:()=>conAdulto(`Canjear ${pl(z.cuesta)}: ${z.nombre}`,()=>{const m=hacer(()=>L.canjear(E,z.id,p.id,L.fecha()));decir(m?`${p.nombre} canjeó: ${z.nombre}.`:'No alcanzan las estrellas.')})},'Canjear'):h('span',{className:'pedido'},(z.cuesta-s===1?'Falta ':'Faltan ')+(z.cuesta-s)))):[h('p',{className:'vacio'},'Todavía no hay premios. Se agregan desde Adultos.')]));
+  $('monedero').textContent='Tenés '+pl(s);
+  const sel=enMano.de===yo?E.premios.find(z=>z.id===enMano.id):null,soltar=()=>{enMano={};pintar()};
+  $('premios').replaceChildren(...(E.premios.length?[...E.premios].sort((a,b)=>a.cuesta-b.cuesta).map(z=>h('button',{id:'z-'+z.id,className:'objeto'+(s>=z.cuesta?' alcanza':''),'aria-pressed':String(z===sel),onclick:()=>{if(z===sel)soltar();else{enMano={de:yo,id:z.id};decir('');pintar()}}},svg(icono(z.icono)),h('span',{className:'tabla'}),h('span',{className:'nombre'},z.nombre),h('span',{className:'precio'},pl(z.cuesta)),perlas(z.cuesta,s),h('span',{className:'pedido'},s>=z.cuesta?'Te alcanza':(z.cuesta-s===1?'Falta ':'Faltan ')+(z.cuesta-s)))):[h('p',{className:'vacio'},'Todavía no hay premios. Se agregan desde Adultos.')]));
+  $('mostrador').replaceChildren(...(!sel?[h('p',{},E.premios.length?'Elegí un premio y ponelo en el mostrador.':'')]:[svg(icono(sel.icono)),h('p',{},h('b',{},sel.nombre),h('br'),s>=sel.cuesta?`Usás ${sel.cuesta} de tus ${pl(s)}. Te ${s-sel.cuesta===1?'queda':'quedan'} ${s-sel.cuesta}.`:`Cuesta ${pl(sel.cuesta)}. Te ${sel.cuesta-s===1?'falta 1':'faltan '+(sel.cuesta-s)}.`),h('div',{className:'botones'},
+    ...(s>=sel.cuesta?[h('button',{id:'canjear','aria-label':'Canjear: '+sel.nombre,onclick:()=>conAdulto(`Canjear ${pl(sel.cuesta)}: ${sel.nombre}`,()=>{enMano={};const m=hacer(()=>L.canjear(E,sel.id,p.id,L.fecha()));decir(m?`${p.nombre} canjeó: ${sel.nombre}. Se ${m.estrellas===1?'usó 1 estrella':'usaron '+m.estrellas+' estrellas'}.`:'No alcanzan las estrellas.');if(m){const o=$('k-'+m.id);o?.classList.add('cae');$('canjes').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}})},'Canjear')]:[]),h('button',{id:'soltar',className:'simple',onclick:()=>{soltar();$('z-'+sel.id)?.focus({preventScroll:true})}},'Dejarlo'))]));
+  const ks=L.canjes(E,yo),MAX=12;
+  $('canjes').replaceChildren(h('h2',{id:'tCanjes'},'Premios canjeados'),ks.length?h('div',{className:'repisa'},...ks.slice(0,MAX).map(k=>h('div',{id:'k-'+k.id,className:'objeto'},svg(icono(k.icono)),h('span',{className:'tabla'}),h('span',{className:'nombre'},k.nombre),h('span',{className:'pedido'},corta(k.dia)+', '+pl(k.estrellas))))):h('p',{className:'sigue'},'Acá se guardan los premios que canjees.'),...(ks.length>MAX?[h('p',{className:'nota'},`Y ${ks.length-MAX} más de antes.`)]:[]));
   if(foco&&$(foco)&&!document.querySelector('dialog[open]'))$(foco).focus({preventScroll:true});
 }
 const radio=(grupo,valor,cont,etiqueta)=>h('label',{},h('input',{type:'radio',name:grupo,value:valor,...(etiqueta?{'aria-label':etiqueta}:{})}),h('span',{},cont));
