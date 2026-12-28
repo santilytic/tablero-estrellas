@@ -77,6 +77,7 @@ main{max-width:1280px;margin:auto;padding:14px 28px 36px;display:grid;gap:22px 4
 .monedero{background:var(--c);color:#fff;font-weight:700;font-size:1.15rem;border-radius:99px;padding:8px 20px}
 .puesto .repisa{grid-template-columns:repeat(auto-fill,minmax(164px,1fr));margin-top:6px}
 .puesto .objeto{padding-bottom:10px}.puesto .objeto:not(.alcanza)>svg{opacity:.5}
+.avance{width:137px;height:14px;border-radius:99px;background:linear-gradient(var(--perla),var(--perla)) 0/var(--a) 100% no-repeat #26223821}
 .precio{background:#fbe7ae;border-radius:8px;padding:3px 12px;font-weight:600}
 .puesto .objeto[aria-pressed=true]{background:linear-gradient(var(--pared),var(--pared)) 0 100px/100% 100% no-repeat}.puesto .objeto[aria-pressed=true]>svg{transform:translateY(-10px) scale(1.12)}
 .mostrador:has(button){position:sticky;bottom:0;z-index:1}
@@ -350,7 +351,7 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
   ].map(([tema,l])=>({tema,lista:l.split('\n').map(r=>{const[clave,emoji,nombre,pedido]=r.split('|');return{clave,emoji,nombre,pedido}})}));
   const ICONOS=DIBUJOS.flatMap(g=>g.lista.map(x=>x.clave));
   const COLORES=['carmin','indigo','hoja'];
-  const DIEZ=10,COMO=['','facil','ayuda','costo'];
+  const DIEZ=10,TOPE=200,COMO=['','facil','ayuda','costo'];
   let n=0;
   const id=()=>Date.now().toString(36)+(n++).toString(36)+Math.random().toString(36).slice(2,7);
   const fecha=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -421,12 +422,12 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
     const quienes=t=>{const a=t.personas===undefined?[t.persona]:t.personas;if(!Array.isArray(a)||!a.length)mal();a.forEach(x=>de(x,ids));return ids.filter(x=>a.includes(x))};
     const r={v:1,gente,
       tareas:lista(o.tareas,300,t=>({id:ide(t.id),personas:quienes(t),nombre:txt(t.nombre),icono:de(t.icono,ICONOS),estrellas:num(t.estrellas,1,5),veces:t.veces===undefined?7:num(t.veces,1,7),de:t.de?de(t.de,ids):'',solo:t.solo?dia(t.solo):''})),
-      premios:lista(o.premios,30,p=>({id:ide(p.id),nombre:txt(p.nombre),icono:de(p.icono,ICONOS),cuesta:num(p.cuesta,1,100)})),
+      premios:lista(o.premios,30,p=>({id:ide(p.id),nombre:txt(p.nombre),icono:de(p.icono,ICONOS),cuesta:num(p.cuesta,1,TOPE)})),
       espera:lista(o.espera,2000,x=>({id:ide(x.id),tarea:ide(x.tarea),persona:de(x.persona,ids),nombre:txt(x.nombre),estrellas:num(x.estrellas,1,5),dia:dia(x.dia),...extra(x)})),
-      historial:lista(o.historial,50000,m=>({id:ide(m.id),tipo:de(m.tipo,['gana','canje']),tarea:m.tipo==='gana'?ide(m.tarea):'',persona:de(m.persona,ids),nombre:txt(m.nombre),estrellas:num(m.estrellas,1,100),dia:dia(m.dia),...(m.tipo==='gana'?extra(m):{icono:m.icono?de(m.icono,ICONOS):'',usado:m.usado?dia(m.usado):''})}))};
+      historial:lista(o.historial,50000,m=>({id:ide(m.id),tipo:de(m.tipo,['gana','canje']),tarea:m.tipo==='gana'?ide(m.tarea):'',persona:de(m.persona,ids),nombre:txt(m.nombre),estrellas:num(m.estrellas,1,TOPE),dia:dia(m.dia),...(m.tipo==='gana'?extra(m):{icono:m.icono?de(m.icono,ICONOS):'',usado:m.usado?dia(m.usado):''})}))};
     if(ids.some(p=>saldo(r,p)<0))mal();
     return r}
-  return{disfrutar,canjes,huella,tocaHoy,camino,enSemana,DIBUJOS,ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
+  return{TOPE,disfrutar,canjes,huella,tocaHoy,camino,enSemana,DIBUJOS,ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
 })();
 </script>
 <script>
@@ -506,7 +507,7 @@ function pintar(){
   cae='';
   $('monedero').textContent='Tenés '+pl(s);
   const sel=enMano.de===yo?E.premios.find(z=>z.id===enMano.id):null,soltar=()=>{enMano={};pintar()};
-  $('premios').replaceChildren(...(E.premios.length?[...E.premios].sort((a,b)=>a.cuesta-b.cuesta).map(z=>h('button',{id:'z-'+z.id,className:'objeto'+(s>=z.cuesta?' alcanza':''),'aria-pressed':String(z===sel),onclick:()=>{if(z===sel)soltar();else{enMano={de:yo,id:z.id};decir('');pintar()}}},svg(icono(z.icono)),h('span',{className:'tabla'}),h('span',{className:'nombre'},z.nombre),h('span',{className:'precio'},pl(z.cuesta)),perlas(z.cuesta,s),h('span',{className:'pedido'},s>=z.cuesta?'Te alcanza':(z.cuesta-s===1?'Falta ':'Faltan ')+(z.cuesta-s)))):[h('p',{className:'vacio'},'Todavía no hay premios. Se agregan desde Adultos.')]));
+  $('premios').replaceChildren(...(E.premios.length?[...E.premios].sort((a,b)=>a.cuesta-b.cuesta).map(z=>h('button',{id:'z-'+z.id,className:'objeto'+(s>=z.cuesta?' alcanza':''),'aria-pressed':String(z===sel),onclick:()=>{if(z===sel)soltar();else{enMano={de:yo,id:z.id};decir('');pintar()}}},svg(icono(z.icono)),h('span',{className:'tabla'}),h('span',{className:'nombre'},z.nombre),h('span',{className:'precio'},pl(z.cuesta)),z.cuesta>50?h('span',{className:'avance',role:'img','aria-label':`Tenés ${Math.min(s,z.cuesta)} de ${pl(z.cuesta)}`,style:`--a:${Math.min(1,s/z.cuesta)*100}%`}):perlas(z.cuesta,s),h('span',{className:'pedido'},s>=z.cuesta?'Te alcanza':(z.cuesta-s===1?'Falta ':'Faltan ')+(z.cuesta-s)))):[h('p',{className:'vacio'},'Todavía no hay premios. Se agregan desde Adultos.')]));
   $('mostrador').replaceChildren(...(!sel?[h('p',{},E.premios.length?'Elegí un premio y ponelo en el mostrador.':'')]:[svg(icono(sel.icono)),h('p',{},h('b',{},sel.nombre),h('br'),s>=sel.cuesta?`Usás ${sel.cuesta} de tus ${pl(s)}. Te ${s-sel.cuesta===1?'queda':'quedan'} ${s-sel.cuesta}.`:`Cuesta ${pl(sel.cuesta)}. Te ${sel.cuesta-s===1?'falta 1':'faltan '+(sel.cuesta-s)}.`),h('div',{className:'botones'},
     ...(s>=sel.cuesta?[h('button',{id:'canjear','aria-label':'Canjear: '+sel.nombre,onclick:()=>conAdulto(`Canjear ${pl(sel.cuesta)}: ${sel.nombre}`,()=>{enMano={};const m=hacer(()=>L.canjear(E,sel.id,p.id,L.fecha()));decir(m?`${p.nombre} canjeó: ${sel.nombre}. Se ${m.estrellas===1?'usó 1 estrella':'usaron '+m.estrellas+' estrellas'}.`:'No alcanzan las estrellas.');if(m){const o=$('k-'+m.id);o?.classList.add('cae');$('canjes').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}})},'Canjear')]:[]),h('button',{id:'soltar',className:'simple',onclick:()=>{soltar();$('z-'+sel.id)?.focus({preventScroll:true})}},'Dejarlo'))]));
   const ks=L.canjes(E,yo),MAX=12,porUsar=ks.filter(k=>!k.usado),usados=ks.filter(k=>k.usado).sort((a,b)=>a.usado<b.usado?1:a.usado>b.usado?-1:0);
@@ -629,7 +630,7 @@ function pintarPanel(){
     sec('Personas',...E.gente.map(p=>h('div',{className:'fila g'},texto('Nombre de '+p.nombre,p.nombre,20,cambiar('gente',p.id,'nombre')),opciones('Color de '+p.nombre,p.color,[['carmin','Carmín'],['indigo','Índigo'],['hoja','Verde hoja']],cambiar('gente',p.id,'color'))))),
     sec('Tareas',h('p',{className:'nota'},'Tocá los nombres para elegir quién hace cada tarea: una persona, dos o todas. Cada quien marca la suya y gana sus estrellas. También podés elegir cuántas veces por semana le toca a cada quien; se cuenta de lunes a domingo.'),...E.tareas.filter(t=>L.vigente(t,dia)).flatMap(t=>[h('div',{className:'fila t'},texto('Nombre de la tarea',t.nombre,60,cambiar('tareas',t.id,'nombre')),dibujo('tareas',t),opciones('Estrellas',t.estrellas,[1,2,3,4,5].map(n=>[n,n]),v=>cambiar('tareas',t.id,'estrellas')(+v)),borrar('tareas',t),quienes(t),...(t.solo?[]:[opciones('Cuántas veces: '+t.nombre,t.veces,[[7,'Todos los días'],...[1,2,3,4,5,6].map(n=>[n,n===1?'1 vez por semana':n+' veces por semana'])],v=>cambiar('tareas',t.id,'veces')(+v))])),...(t.de?[h('p',{className:'nota'},`Arriba: lo pidió ${nom(t.de)}, ${t.solo?'solo por hoy':'para todos los días'}.`)]:[])]),
       h('div',{className:'botones'},h('button',{onclick:()=>E.tareas.length>=200?decir('Hay demasiadas tareas.'):hacer(()=>E.tareas.push({id:L.id(),personas:[yo],nombre:'Tarea nueva',icono:'planta',estrellas:1,veces:7,de:'',solo:''}))},'Agregar tarea'))),
-    sec('Premios',...E.premios.map(p=>h('div',{className:'fila p'},texto('Nombre del premio',p.nombre,60,cambiar('premios',p.id,'nombre')),dibujo('premios',p),h('input',{type:'number',min:1,max:100,value:p.cuesta,'aria-label':'Cuántas estrellas cuesta',onchange:e=>{const v=Number(e.target.value);if(Number.isInteger(v)&&v>=1&&v<=100)cambiar('premios',p.id,'cuesta')(v);else e.target.value=p.cuesta}}),borrar('premios',p))),
+    sec('Premios',...E.premios.map(p=>h('div',{className:'fila p'},texto('Nombre del premio',p.nombre,60,cambiar('premios',p.id,'nombre')),dibujo('premios',p),h('input',{type:'number',min:1,max:L.TOPE,value:p.cuesta,'aria-label':'Cuántas estrellas cuesta',onchange:e=>{const v=Number(e.target.value);if(Number.isInteger(v)&&v>=1&&v<=L.TOPE)cambiar('premios',p.id,'cuesta')(v);else{e.target.value=p.cuesta;alert(`El precio va de 1 a ${L.TOPE} estrellas.`)}}}),borrar('premios',p))),
       h('div',{className:'botones'},h('button',{onclick:()=>E.premios.length>=30?decir('Hay demasiados premios.'):hacer(()=>E.premios.push({id:L.id(),nombre:'Premio nuevo',icono:'arbol',cuesta:10}))},'Agregar premio'))),
     sec('Últimos movimientos',...(E.historial.length?E.historial.slice(-12).reverse().map(m=>h('div',{className:'fila'},h('span',{},`${fch(m.dia)} ${nom(m.persona)}: ${m.nombre} (${m.tipo==='gana'?'+':'−'}${m.estrellas})`),h('button',{'aria-label':'Anular: '+m.nombre,onclick:()=>{if(!hacer(()=>L.anular(E,m.id)))alert('No se puede anular: esas estrellas ya se usaron en un premio.')}},'Anular'))):[h('p',{className:'nota'},'Todavía no hay movimientos.')])),
     sec('Copia y PIN',h('p',{className:'nota'},'La copia sirve para pasar el tablero a otro aparato. No incluye el PIN.'),h('div',{className:'botones'},h('button',{onclick:descargar},'Descargar copia'),h('label',{className:'archivo'},'Cargar copia',h('input',{className:'oculto',type:'file',accept:'.json,application/json',onchange:cargar})),h('button',{onclick:()=>conAdulto('',()=>decir('PIN cambiado.'),true)},'Cambiar PIN'))));
