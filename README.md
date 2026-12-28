@@ -14,6 +14,14 @@ Hace falta que la carpeta esté en una dirección web con https. Abrirla una vez
 
 Se actualiza sola: al abrirla con internet trae la última versión. Si quedó abierta, revisa cada 10 minutos y al volver a la pantalla, y se recarga cuando nadie la está usando. Las tareas, estrellas y el PIN no se tocan.
 
+## Compartirlo entre varios aparatos
+
+Es opcional. En **Adultos > Varios aparatos** se comparte el tablero y se conectan los demás con un código QR o un enlace. Cada aparato sigue funcionando sin internet y junta los cambios al volver la conexión.
+
+- El tablero se guarda en Firestore (Firebase), cifrado en el aparato antes de salir. La clave va en el enlace de la familia y no se envía al servidor: quien tenga el enlace puede ver y cambiar el tablero.
+- El proyecto de Firebase es la constante `PROYECTO` de `index.html`. Vacía, la opción no aparece y no se usa internet. Las reglas de acceso están en `reglas-firestore.txt`.
+- Si se agregan datos nuevos al tablero, hay que subir `FORMATO`: así un aparato con la app vieja espera a actualizarse en lugar de borrar lo que no conoce.
+
 ## Cómo funciona
 
 - Las tareas están en repisas: las de hoy, las que pueden hacerse cualquier día de la semana y las ya hechas. Se toca la que se hizo y un adulto confirma con el PIN. Recién ahí suma.

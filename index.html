@@ -153,6 +153,8 @@ dialog form{display:grid;gap:14px}
 dialog button,.archivo{background:#26223812}
 dialog form button:not([type=button]){background:var(--c);color:#fff}
 dialog .simple{background:none}
+.qr{display:block;width:min(280px,100%);border-radius:12px;margin:10px 0}
+.fila.enlace{grid-template-columns:minmax(0,1fr) auto}
 input,select{min-height:48px;border:1.5px solid #26223873;border-radius:12px;background:#fff;padding:6px 12px;min-width:0;width:100%}
 .pin{font-size:1.7rem;letter-spacing:.5em;text-align:center;-webkit-text-security:disc}
 .falla{color:#8f1f33;min-height:1.35em}
@@ -373,7 +375,7 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
   // Una tarea puede ser de varias personas: cada una la marca y gana por su cuenta.
   const estado=(e,t,persona,dia)=>e.historial.some(m=>m.tipo==='gana'&&m.tarea===t&&m.persona===persona&&m.dia===dia)?'lista':e.espera.some(m=>m.tarea===t&&m.persona===persona&&m.dia===dia)?'espera':cumplida(e,t,persona,dia)?'semana':'libre';
   function marcar(e,tid,persona,dia){const t=e.tareas.find(x=>x.id===tid);if(!t||!t.personas.includes(persona)||!vigente(t,dia)||estado(e,tid,persona,dia)!=='libre')return false;const x={id:id(),tarea:tid,persona,nombre:t.nombre,estrellas:t.estrellas,dia,como:'',nota:''};e.espera.push(x);return x.id}
-  function contar(e,eid,como,nota){const x=e.espera.find(y=>y.id===eid);if(!x||!COMO.includes(como))return false;x.como=como;x.nota=String(nota).trim().slice(0,120);return true}
+  function contar(e,eid,como,nota){const x=e.espera.find(y=>y.id===eid)||e.historial.find(y=>y.id===eid&&y.tipo==='gana');if(!x||!COMO.includes(como))return false;x.como=como;x.nota=String(nota).trim().slice(0,120);return true}
   const vigente=(t,dia)=>!t.solo||t.solo===dia;
   // Devuelve false si la tarea quedaría sin nadie.
   function asignar(e,tid,persona,si){const t=e.tareas.find(x=>x.id===tid);if(!t)return false;const n=e.gente.map(p=>p.id).filter(p=>p===persona?si:t.personas.includes(p));if(!n.length)return false;t.personas=n;return true}
@@ -386,7 +388,7 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
     e.tareas.push({id:id(),personas:[persona],nombre:n,icono,estrellas:1,veces:7,de,solo:solo?dia:''});return'ok'}
   function limpiar(e,dia){const corte=mover(dia,-14);e.tareas=e.tareas.filter(t=>!t.solo||t.solo>=corte)}
   function quitarEspera(e,eid){const i=e.espera.findIndex(x=>x.id===eid);if(i<0)return false;e.espera.splice(i,1);return true}
-  function confirmar(e,eid){const x=e.espera.find(y=>y.id===eid);if(!x)return null;quitarEspera(e,eid);if(estado(e,x.tarea,x.persona,x.dia)==='lista')return null;const m={id:id(),tipo:'gana',tarea:x.tarea,persona:x.persona,nombre:x.nombre,estrellas:x.estrellas,dia:x.dia,como:x.como,nota:x.nota};e.historial.push(m);return m}
+  function confirmar(e,eid){const x=e.espera.find(y=>y.id===eid);if(!x)return null;quitarEspera(e,eid);if(estado(e,x.tarea,x.persona,x.dia)==='lista')return null;const m={id:x.id,tipo:'gana',tarea:x.tarea,persona:x.persona,nombre:x.nombre,estrellas:x.estrellas,dia:x.dia,como:x.como,nota:x.nota};e.historial.push(m);return m}
   function canjear(e,pid,persona,dia){const p=e.premios.find(x=>x.id===pid);if(!p||saldo(e,persona)<p.cuesta)return null;const m={id:id(),tipo:'canje',tarea:'',persona,nombre:p.nombre,estrellas:p.cuesta,dia,icono:p.icono,usado:''};e.historial.push(m);return m}
   // Lo canjeado, de lo último a lo primero. Los canjes viejos no guardaban el dibujo.
   const canjes=(e,persona)=>e.historial.filter(m=>m.tipo==='canje'&&m.persona===persona).reverse().map(m=>({id:m.id,nombre:m.nombre,estrellas:m.estrellas,dia:m.dia,usado:m.usado||'',icono:m.icono||e.premios.find(p=>p.nombre===m.nombre)?.icono||'regalo'}));
@@ -427,7 +429,59 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
       historial:lista(o.historial,50000,m=>({id:ide(m.id),tipo:de(m.tipo,['gana','canje']),tarea:m.tipo==='gana'?ide(m.tarea):'',persona:de(m.persona,ids),nombre:txt(m.nombre),estrellas:num(m.estrellas,1,TOPE),dia:dia(m.dia),...(m.tipo==='gana'?extra(m):{icono:m.icono?de(m.icono,ICONOS):'',usado:m.usado?dia(m.usado):''})}))};
     if(ids.some(p=>saldo(r,p)<0))mal();
     return r}
-  return{TOPE,disfrutar,canjes,huella,tocaHoy,camino,enSemana,DIBUJOS,ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
+  // Junta lo que cambió en este aparato con lo que ya está compartido. base es lo último que ambos tenían igual.
+  // Lo compartido llegó primero: lo de acá se suma encima y se descarta solo lo que se repite o no se puede pagar.
+  function mezclar(base,local,remoto){
+    const J=JSON.stringify,clave=m=>m.tarea+'|'+m.persona+'|'+m.dia,quitados=[];
+    if(J(local)===J(base)||J(local)===J(remoto))return{e:validar(remoto),quitados};
+    if(J(remoto)===J(base))return{e:validar(local),quitados};
+    const r={v:1};
+    for(const k of['gente','tareas','premios','espera','historial']){
+      const por=a=>new Map(a.map(x=>[x.id,x])),B=por(base[k]),A=por(local[k]),C=por(remoto[k]);
+      r[k]=remoto[k].filter(x=>A.has(x.id)||!B.has(x.id)).map(x=>{const a=A.get(x.id),b=B.get(x.id)||{};if(!a)return{...x};const o={...x};for(const c of Object.keys(a))if(J(a[c])!==J(b[c]))o[c]=a[c];return o});
+      r[k].push(...local[k].filter(x=>!C.has(x.id)&&!B.has(x.id)).map(x=>({...x})))}
+    const compartido=new Set(remoto.historial.map(m=>m.id)),ganadas=new Map();
+    for(const m of r.historial)if(m.tipo==='gana'&&!ganadas.has(clave(m)))ganadas.set(clave(m),m);
+    r.historial=r.historial.filter(m=>m.tipo!=='gana'||ganadas.get(clave(m))===m);
+    // Si se confirmó en otro aparato mientras acá contaban cómo salió, el relato se conserva.
+    for(const x of[...local.espera,...remoto.espera]){const m=ganadas.get(clave(x));if(m&&!m.como&&!m.nota){m.como=x.como;m.nota=x.nota}}
+    const vistas=new Set(ganadas.keys());
+    r.espera=r.espera.filter(x=>!vistas.has(clave(x))&&vistas.add(clave(x)));
+    const usadas=new Set([...r.espera,...r.historial].map(m=>m.persona));
+    for(const id of usadas)if(!r.gente.some(p=>p.id===id)){const p=[local,remoto,base].flatMap(e=>e.gente).find(p=>p.id===id);if(p)r.gente.push({...p})}
+    const ids=r.gente.map(p=>p.id);
+    r.tareas=r.tareas.map(t=>({...t,personas:t.personas.filter(p=>ids.includes(p)),de:ids.includes(t.de)?t.de:''})).filter(t=>t.personas.length);
+    for(const p of ids){
+      while(saldo(r,p)<0){const i=r.historial.findLastIndex(m=>m.tipo==='canje'&&m.persona===p&&!compartido.has(m.id));if(i<0)break;quitados.push(r.historial.splice(i,1)[0])}
+      for(const m of remoto.historial)if(saldo(r,p)<0&&m.tipo==='gana'&&m.persona===p&&!r.historial.some(x=>x.id===m.id||(x.tipo==='gana'&&clave(x)===clave(m))))r.historial.push({...m})}
+    return{e:validar(r),quitados}}
+  // Código QR (modo bytes, corrección M, versiones 1 a 10). Devuelve filas de booleanos.
+  function qr(texto){
+    const b=[...new TextEncoder().encode(texto)],TOT=[26,44,70,100,134,172,196,242,292,346],ECC=[10,16,26,18,24,16,18,22,22,26],BLO=[1,1,1,2,2,4,4,4,5,5];
+    const v=TOT.findIndex((t,i)=>b.length+(i>8?3:2)<=t-ECC[i]*BLO[i])+1;if(!v)throw new Error('largo');
+    const ec=ECC[v-1],nb=BLO[v-1],cap=TOT[v-1]-ec*nb,bits=[],pon=(x,n)=>{for(let i=n-1;i>=0;i--)bits.push(x>>>i&1)};
+    pon(4,4);pon(b.length,v>9?16:8);b.forEach(x=>pon(x,8));pon(0,Math.min(4,cap*8-bits.length));while(bits.length%8)bits.push(0);
+    const datos=[];for(let i=0;i<bits.length;i+=8)datos.push(parseInt(bits.slice(i,i+8).join(''),2));for(let i=0;datos.length<cap;i++)datos.push(i%2?17:236);
+    const mul=(x,y)=>{let z=0;for(let i=7;i>=0;i--){z=z<<1^(z>>>7)*285;z^=(y>>>i&1)*x}return z};
+    const gen=Array(ec).fill(0);gen[ec-1]=1;for(let i=0,raiz=1;i<ec;i++,raiz=mul(raiz,2))for(let j=0;j<ec;j++){gen[j]=mul(gen[j],raiz);if(j+1<ec)gen[j]^=gen[j+1]}
+    const resto=d=>{const r=Array(ec).fill(0);for(const x of d){const f=x^r.shift();r.push(0);gen.forEach((g,i)=>r[i]^=mul(g,f))}return r};
+    const corto=Math.floor(cap/nb),largos=cap%nb,bl=[];for(let i=0,k=0;i<nb;i++){const n=corto+(i>=nb-largos?1:0);bl.push(datos.slice(k,k+=n))}
+    const cor=bl.map(resto),todo=[];for(let i=0;i<=corto;i++)for(const d of bl)if(i<d.length)todo.push(d[i]);for(let i=0;i<ec;i++)for(const c of cor)todo.push(c[i]);
+    const n=17+4*v,M=Array.from({length:n},()=>Array(n).fill(false)),F=M.map(f=>f.slice()),fijo=(x,y,s)=>{if(x>=0&&y>=0&&x<n&&y<n){M[y][x]=!!s;F[y][x]=true}};
+    for(let i=0;i<n;i++){fijo(6,i,i%2===0);fijo(i,6,i%2===0)}
+    for(const[cx,cy]of[[3,3],[n-4,3],[3,n-4]])for(let y=-4;y<=4;y++)for(let x=-4;x<=4;x++){const d=Math.max(Math.abs(x),Math.abs(y));fijo(cx+x,cy+y,d!==2&&d!==4)}
+    const al=v<2?[]:v<7?[6,n-7]:[6,(n-1)/2,n-7];
+    for(const cx of al)for(const cy of al){if((cx===6&&cy===6)||(cx===6&&cy===n-7)||(cx===n-7&&cy===6))continue;for(let y=-2;y<=2;y++)for(let x=-2;x<=2;x++)fijo(cx+x,cy+y,Math.max(Math.abs(x),Math.abs(y))!==1)}
+    const formato=m=>{let r=m;for(let i=0;i<10;i++)r=r<<1^(r>>>9)*1335;const f=(m<<10|r)^21522,t=i=>f>>>i&1;for(let i=0;i<6;i++)fijo(8,i,t(i));fijo(8,7,t(6));fijo(8,8,t(7));fijo(7,8,t(8));for(let i=9;i<15;i++)fijo(14-i,8,t(i));for(let i=0;i<8;i++)fijo(n-1-i,8,t(i));for(let i=8;i<15;i++)fijo(8,n-15+i,t(i));fijo(8,n-8,1)};formato(0);
+    if(v>6){let r=v;for(let i=0;i<12;i++)r=r<<1^(r>>>11)*7973;const f=v<<12|r;for(let i=0;i<18;i++){const a=n-11+i%3,c=Math.floor(i/3);fijo(a,c,f>>>i&1);fijo(c,a,f>>>i&1)}}
+    let k=0;for(let der=n-1;der>=1;der-=2){if(der===6)der=5;for(let w=0;w<n;w++)for(let j=0;j<2;j++){const x=der-j,y=(der+1&2)===0?n-1-w:w;if(!F[y][x]&&k<todo.length*8){M[y][x]=!!(todo[k>>>3]>>>(7-k%8)&1);k++}}}
+    const MAS=[(x,y)=>(x+y)%2,(x,y)=>y%2,x=>x%3,(x,y)=>(x+y)%3,(x,y)=>(Math.floor(x/3)+Math.floor(y/2))%2,(x,y)=>x*y%2+x*y%3,(x,y)=>(x*y%2+x*y%3)%2,(x,y)=>((x+y)%2+x*y%3)%2];
+    const pasar=m=>{for(let y=0;y<n;y++)for(let x=0;x<n;x++)if(!F[y][x]&&MAS[m](x,y)===0)M[y][x]=!M[y][x]};
+    const nota=()=>{let p=0,osc=0;for(const g of[(x,y)=>M[y][x],(x,y)=>M[x][y]])for(let y=0;y<n;y++){let l='';for(let x=0;x<n;x++)l+=g(x,y)?1:0;for(const t of l.match(/0{5,}|1{5,}/g)||[])p+=t.length-2;p+=40*(l.match(/(?=10111010000|00001011101)/g)||[]).length}
+      for(let y=0;y<n;y++)for(let x=0;x<n;x++){osc+=M[y][x];if(x&&y&&M[y][x]===M[y-1][x]&&M[y][x]===M[y][x-1]&&M[y][x]===M[y-1][x-1])p+=3}return p+10*Math.floor(Math.abs(osc*20-n*n*10)/(n*n))};
+    let mejor=0,min=Infinity;for(let m=0;m<8;m++){pasar(m);formato(m);const p=nota();if(p<min){min=p;mejor=m}pasar(m)}
+    pasar(mejor);formato(mejor);return M}
+  return{mezclar,qr,TOPE,disfrutar,canjes,huella,tocaHoy,camino,enSemana,DIBUJOS,ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
 })();
 </script>
 <script>
@@ -462,7 +516,8 @@ const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'
 const COMO={facil:'😄 Me salió fácil',ayuda:'🤗 Con ayuda',costo:'😅 Me costó'};
 const relato=x=>[COMO[x.como],x.nota&&`“${x.nota}”`].filter(Boolean).join(': ');
 function leer(){let crudo=null;try{crudo=localStorage.getItem(CLAVE);if(crudo)return L.validar(JSON.parse(crudo))}catch{if(crudo){try{localStorage.setItem(CLAVE+'-danado-'+Date.now(),crudo)}catch{}$('errorGuardar').textContent='No se pudieron leer los datos guardados. Se apartó una copia y se empezó de nuevo.'}}return L.inicial()}
-function guardar(){try{localStorage.setItem(CLAVE,JSON.stringify(E));return true}catch{$('errorGuardar').textContent='Este navegador no está guardando los datos. Descargá una copia antes de cerrar.';return false}}
+let alGuardar=()=>{};
+function guardar(){try{localStorage.setItem(CLAVE,JSON.stringify(E));alGuardar();return true}catch{$('errorGuardar').textContent='Este navegador no está guardando los datos. Descargá una copia antes de cerrar.';return false}}
 let tAviso;function decir(t){$('aviso').textContent=t;clearTimeout(tAviso);tAviso=setTimeout(()=>$('aviso').textContent='',6000)}
 function hacer(f){sincronizar();const r=f();guardar();pintar();if($('dlgPanel').open)pintarPanel();return r}
 function sincronizar(){let c;try{c=localStorage.getItem(CLAVE)}catch{}if(c)try{E=L.validar(JSON.parse(c))}catch{}}
@@ -599,7 +654,7 @@ function conAdulto(texto,f,nuevo=false){alEntrar=f;creando=nuevo||!pinGuardado()
 $('formPin').onsubmit=ev=>{ev.preventDefault();const a=$('pin1').value,falla=t=>{$('pinFalla').textContent=t;$('pin1').value=$('pin2').value='';$('pin1').focus()};
   if(Date.now()<espera)return falla(`Esperá ${Math.ceil((espera-Date.now())/1000)} segundos.`);
   if(!/^\d{4}$/.test(a))return falla('Escribí 4 números.');
-  if(creando){if(a!==$('pin2').value)return falla('Los dos PIN no coinciden.');try{localStorage.setItem(CPIN,cifrar(a))}catch{return falla('Este navegador no permite guardar el PIN.')}}
+  if(creando){if(a!==$('pin2').value)return falla('Los dos PIN no coinciden.');try{localStorage.setItem(CPIN,cifrar(a));alGuardar()}catch{return falla('Este navegador no permite guardar el PIN.')}}
   else if(cifrar(a)!==pinGuardado()){if(++fallos>=5){fallos=0;espera=Date.now()+30000}return falla('Ese PIN no es correcto.')}
   fallos=0;const f=alEntrar;$('dlgPin').close();f?.()};
 $('pinNo').onclick=()=>$('dlgPin').close();
@@ -633,11 +688,111 @@ function pintarPanel(){
     sec('Premios',...E.premios.map(p=>h('div',{className:'fila p'},texto('Nombre del premio',p.nombre,60,cambiar('premios',p.id,'nombre')),dibujo('premios',p),h('input',{type:'number',min:1,max:L.TOPE,value:p.cuesta,'aria-label':'Cuántas estrellas cuesta',onchange:e=>{const v=Number(e.target.value);if(Number.isInteger(v)&&v>=1&&v<=L.TOPE)cambiar('premios',p.id,'cuesta')(v);else{e.target.value=p.cuesta;alert(`El precio va de 1 a ${L.TOPE} estrellas.`)}}}),borrar('premios',p))),
       h('div',{className:'botones'},h('button',{onclick:()=>E.premios.length>=30?decir('Hay demasiados premios.'):hacer(()=>E.premios.push({id:L.id(),nombre:'Premio nuevo',icono:'arbol',cuesta:10}))},'Agregar premio'))),
     sec('Últimos movimientos',...(E.historial.length?E.historial.slice(-12).reverse().map(m=>h('div',{className:'fila'},h('span',{},`${fch(m.dia)} ${nom(m.persona)}: ${m.nombre} (${m.tipo==='gana'?'+':'−'}${m.estrellas})`),h('button',{'aria-label':'Anular: '+m.nombre,onclick:()=>{if(!hacer(()=>L.anular(E,m.id)))alert('No se puede anular: esas estrellas ya se usaron en un premio.')}},'Anular'))):[h('p',{className:'nota'},'Todavía no hay movimientos.')])),
+    ...(NUBE?[seccionNube(sec)]:[]),
     sec('Copia y PIN',h('p',{className:'nota'},'La copia sirve para pasar el tablero a otro aparato. No incluye el PIN.'),h('div',{className:'botones'},h('button',{onclick:descargar},'Descargar copia'),h('label',{className:'archivo'},'Cargar copia',h('input',{className:'oculto',type:'file',accept:'.json,application/json',onchange:cargar})),h('button',{onclick:()=>conAdulto('',()=>decir('PIN cambiado.'),true)},'Cambiar PIN'))));
-  if(foco?.startsWith('q-'))$(foco)?.focus({preventScroll:true});
+  if(foco?.startsWith('q-')||foco?.startsWith('nube'))$(foco)?.focus({preventScroll:true});
 }
 function descargar(){const u=URL.createObjectURL(new Blob([JSON.stringify(E,null,2)],{type:'application/json'}));h('a',{href:u,download:`tablero-estrellas-${L.fecha()}.json`}).click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 async function cargar(e){const f=e.target.files[0];e.target.value='';if(!f)return;let n;try{if(f.size>2e7)throw 0;n=L.validar(JSON.parse(await f.text()))}catch{alert('Ese archivo no es una copia válida del tablero. No se cambió nada.');return}if(!confirm('La copia va a reemplazar todo lo que hay en este tablero. ¿Seguir?'))return;E=n;visto={};guardar();pintar();pintarPanel()}
+
+// Varios aparatos con el mismo tablero. PROYECTO es el de Firebase; vacío, cada aparato va por su cuenta.
+// Lo compartido viaja cifrado: la clave sale del enlace de la familia y nunca se envía.
+const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=1,CADA=10000;
+let nube=null,estadoNube='',verQR=false,panelViejo=false,tNube,llaves=null;
+const b64=b=>{let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t)},deb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+const b64enlace=b=>b64(b).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
+const leerNube=()=>{try{const n=JSON.parse(localStorage.getItem(CNUBE));return n&&/^[\w-]{43}$/.test(n.secreto)?n:null}catch{return null}};
+const enlace=()=>location.origin+location.pathname+'#familia='+nube.secreto;
+async function llavesDe(secreto){
+  if(llaves?.secreto===secreto)return llaves;
+  const k=await crypto.subtle.importKey('raw',deb64(secreto.replaceAll('-','+').replaceAll('_','/')+'='),'HKDF',false,['deriveBits','deriveKey']),de=t=>({name:'HKDF',hash:'SHA-256',salt:new Uint8Array(),info:new TextEncoder().encode('tablero-estrellas '+t)});
+  return llaves={secreto,doc:b64enlace(new Uint8Array(await crypto.subtle.deriveBits(de('lugar'),k,256))),aes:await crypto.subtle.deriveKey(de('clave'),k,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])}}
+const pasarPor=async(b,t)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(t)).arrayBuffer());
+async function cerrar(ll,o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(ll.doc)},ll.aes,await pasarPor(JSON.stringify(o),new CompressionStream('gzip')))),r=new Uint8Array(12+c.length);r.set(iv);r.set(c,12);return b64(r)}
+async function abrir(ll,t){const b=deb64(t),c=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:new TextEncoder().encode(ll.doc)},ll.aes,b.subarray(12));return JSON.parse(new TextDecoder().decode(await pasarPor(c,new DecompressionStream('gzip'))))}
+const falloNube=t=>Object.assign(new Error(t),{nube:t});
+// Devuelve null si no existe y 'cambio' si otro aparato escribió antes.
+async function pedirNube(ll,consulta,cuerpo){
+  const r=await fetch('https://firestore.googleapis.com/v1/projects/'+NUBE+'/databases/(default)/documents/tableros/'+ll.doc+consulta,{method:cuerpo?'PATCH':'GET',body:cuerpo&&JSON.stringify(cuerpo),headers:cuerpo?{'content-type':'application/json'}:{},cache:'no-store',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(15000)});
+  if(r.ok)return r.json();
+  if(r.status===404&&!cuerpo)return null;
+  const e=(await r.json().catch(()=>({}))).error?.status;
+  if(cuerpo&&['FAILED_PRECONDITION','ABORTED','ALREADY_EXISTS','NOT_FOUND'].includes(e))return'cambio';
+  throw falloNube(r.status===429?'Se llegó al límite gratis de hoy. Los cambios quedan acá y se comparten después.':'Firebase no aceptó el pedido ('+r.status+'). Los cambios quedan en este aparato.')}
+async function traerNube(ll){
+  const d=await pedirNube(ll,'');if(!d)return null;
+  let o;try{o=await abrir(ll,d.fields.d.bytesValue)}catch{throw falloNube('No se pudo leer el tablero compartido. No se cambió nada.')}
+  if(o.f>FORMATO)throw falloNube('La app de este aparato es vieja. Cerrala y abrila con internet para actualizarla.');
+  return{marca:d.updateTime,e:L.validar(o.e),pin:typeof o.pin==='string'?o.pin:''}}
+const subirNube=(ll,marca,cuerpo)=>pedirNube(ll,'?mask.fieldPaths=v&currentDocument.'+(marca?'updateTime='+encodeURIComponent(marca):'exists=false'),cuerpo);
+function mostrarNube(){pintar();if($('dlgPanel').open){if($('panel').contains(document.activeElement)&&document.activeElement.matches('input,select'))panelViejo=true;else pintarPanel()}}
+$('panel').addEventListener('focusout',()=>setTimeout(()=>{if(panelViejo&&$('dlgPanel').open&&!document.activeElement?.matches('input,select')){panelViejo=false;pintarPanel()}}));
+function ponerEstado(t){estadoNube=t;if($('nubeEstado'))$('nubeEstado').textContent=t}
+const guardarNube=n=>{localStorage.setItem(CNUBE,JSON.stringify(n));nube=n};
+// Una vuelta: mira si hay algo nuevo, lo junta con lo de acá y sube el resultado.
+async function vuelta(){
+  for(let i=0;i<5;i++){
+    nube=leerNube();if(!nube)return;
+    const ll=await llavesDe(nube.secreto),cab=await pedirNube(ll,'?mask.fieldPaths=v');
+    let rem=null;if(cab&&cab.updateTime!==nube.marca){rem=await traerNube(ll);if(!rem)continue}
+    // Desde acá hasta guardar no hay esperas: nadie puede cambiar el tablero en el medio.
+    const act=leerNube();if(act?.secreto!==ll.secreto)return;
+    sincronizar();const base=act.base?L.validar(act.base):E,r=rem||{marca:cab?.updateTime||'',e:base,pin:act.pin||''},pinAca=pinGuardado()||'';
+    if(!rem&&cab&&act.base&&JSON.stringify(E)===JSON.stringify(base)&&pinAca===(act.pin||''))return;
+    let m;try{m=L.mezclar(base,E,r.e)}catch{localStorage.setItem(CLAVE+'-antes',JSON.stringify(E));m={e:r.e,quitados:[]}}
+    const pin=pinAca&&pinAca!==(act.pin||'')?pinAca:r.pin||pinAca,nuevo=JSON.stringify(m.e),cambia=nuevo!==JSON.stringify(E);
+    if(cambia)localStorage.setItem(CLAVE,nuevo);
+    if(pin!==pinAca)localStorage.setItem(CPIN,pin);
+    guardarNube({secreto:ll.secreto,marca:r.marca,base:r.e,pin:r.pin});
+    if(cambia){E=m.e;mostrarNube()}
+    if(m.quitados.length)decir('No alcanzaron las estrellas para '+m.quitados.map(x=>x.nombre).join(' y ')+': ya se habían usado en otro aparato.');
+    if(cab&&nuevo===JSON.stringify(r.e)&&pin===r.pin)return;
+    const d=await cerrar(ll,{f:FORMATO,e:m.e,pin}),s=await subirNube(ll,r.marca,{fields:{v:{integerValue:String(FORMATO)},d:{bytesValue:d}}});
+    if(s==='cambio'){await new Promise(x=>setTimeout(x,200+Math.random()*800));continue}
+    if(leerNube()?.secreto===ll.secreto)guardarNube({secreto:ll.secreto,marca:s.updateTime,base:m.e,pin});
+    return}
+  throw falloNube('Hay muchos cambios a la vez. Se vuelve a probar en unos segundos.')}
+let enCurso=null,otra=false;
+function compartir(){
+  if(!NUBE||!nube)return Promise.resolve();
+  if(enCurso){otra=true;return enCurso}
+  return enCurso=navigator.locks.request(CNUBE,vuelta).then(()=>{if(nube)ponerEstado('Al día. Última revisión: '+new Date().toTimeString().slice(0,5)+'.');return true},e=>{ponerEstado(e.nube||(navigator.onLine===false||e.name==='TypeError'||e.name==='TimeoutError'?'Sin conexión. Los cambios quedan acá y se comparten al volver.':'No se pudo compartir. Se vuelve a probar solo.'));return false}).finally(()=>{enCurso=null;if(otra){otra=false;pronto()}})}
+const pronto=()=>{clearTimeout(tNube);tNube=setTimeout(compartir,600)};
+async function crearFamilia(){
+  if(!confirm('El tablero de este aparato va a ser el de toda la familia. ¿Seguir?'))return;
+  guardarNube({secreto:b64enlace(crypto.getRandomValues(new Uint8Array(32))),marca:'',base:null,pin:''});verQR=true;ponerEstado('Compartiendo…');pintarPanel();
+  if(!await compartir()){localStorage.removeItem(CNUBE);nube=null;verQR=false;pintarPanel();alert('No se pudo compartir. Revisá la conexión y probá de nuevo.')}else pintarPanel()}
+async function unirse(t){
+  const secreto=String(t).trim().match(/(?:#familia=|^)([\w-]{43})$/)?.[1];
+  if(!secreto){alert('Ese no es un enlace de la familia. Copialo entero desde el otro aparato.');return}
+  if(leerNube()?.secreto===secreto){decir('Este aparato ya comparte el tablero de la familia.');return}
+  let r;try{const ll=await llavesDe(secreto);r=await traerNube(ll)}catch(e){alert(e.nube||'No se pudo abrir el tablero de la familia. Revisá la conexión y probá de nuevo.');return}
+  if(!r){alert('Ese enlace no corresponde a ningún tablero compartido.');return}
+  if(!confirm('Este aparato va a mostrar el tablero de la familia, en lugar del que tiene ahora. Antes se descarga una copia. ¿Seguir?'))return;
+  sincronizar();descargar();
+  await navigator.locks.request(CNUBE,()=>{localStorage.setItem(CLAVE+'-antes',JSON.stringify(E));localStorage.setItem(CLAVE,JSON.stringify(r.e));if(r.pin)localStorage.setItem(CPIN,r.pin);guardarNube({secreto,marca:r.marca,base:r.e,pin:r.pin})});
+  E=r.e;visto={};mostrarNube();decir('Listo: este aparato comparte el tablero de la familia.');compartir()}
+function soltar(){if(!confirm('Este aparato deja de compartir. Conserva el tablero como está ahora y los demás siguen igual. ¿Seguir?'))return;localStorage.removeItem(CNUBE);nube=null;verQR=false;estadoNube='';pintarPanel()}
+function dibujoQR(t){const m=L.qr(t),n=m.length+8;return '<svg class="qr" viewBox="0 0 '+n+' '+n+'" role="img" aria-label="Código QR para conectar otro aparato"><path fill="#fff" d="M0 0h'+n+'v'+n+'H0z"/><path fill="#000" shape-rendering="crispEdges" d="'+m.flatMap((f,y)=>f.map((x,i)=>x?'M'+(i+4)+' '+(y+4)+'h1v1h-1z':'')).join('')+'"/></svg>'}
+function seccionNube(sec){
+  if(!nube)return sec('Varios aparatos',h('p',{className:'nota'},'Para que la tablet, el celular y la computadora muestren lo mismo. Empezá en el aparato que tiene el tablero bueno.'),
+    h('div',{className:'botones'},h('button',{id:'nubeCrear',onclick:crearFamilia},'Compartir este tablero')),
+    h('p',{className:'nota'},'¿Ya lo compartiste desde otro aparato? Escaneá su código con la cámara o pegá acá el enlace.'),
+    h('div',{className:'fila enlace'},h('input',{id:'nubeEnlace','aria-label':'Enlace de la familia',autocomplete:'off',placeholder:'Enlace de la familia'}),h('button',{id:'nubeUnir',onclick:()=>unirse($('nubeEnlace').value)},'Conectar')));
+  return sec('Varios aparatos',h('p',{id:'nubeEstado',className:'nota',role:'status'},estadoNube||'Conectando…'),
+    ...(verQR?[svg(dibujoQR(enlace())),h('p',{className:'nota'},'Escaneá el código con la cámara del otro aparato, o copiá el enlace y abrilo ahí. Quien lo tenga puede ver y cambiar el tablero: que no salga de la familia.')]:[]),
+    h('div',{className:'botones'},h('button',{id:'nubeVer',onclick:()=>{verQR=!verQR;pintarPanel()}},verQR?'Ocultar código':'Conectar otro aparato'),
+      ...(verQR?[h('button',{id:'nubeCopiar',onclick:()=>navigator.clipboard.writeText(enlace()).then(()=>{$('nubeCopiar').textContent='Enlace copiado'},()=>prompt('Copiá el enlace:',enlace()))},'Copiar enlace')]:[]),
+      h('button',{id:'nubeSoltar',className:'simple',onclick:soltar},'Dejar de compartir')))}
+$('dlgPanel').addEventListener('close',()=>{verQR=false;panelViejo=false});
+function mirarEnlace(){
+  if(!location.hash.startsWith('#familia='))return;const t=location.hash;history.replaceState(null,'',location.pathname);
+  if(!NUBE)return;if(pinGuardado())conAdulto('Para conectar este aparato con el tablero de la familia.',()=>unirse(t));else unirse(t)}
+function prenderNube(){
+  mirarEnlace();addEventListener('hashchange',mirarEnlace);if(!NUBE)return;
+  nube=leerNube();alGuardar=()=>{if(nube)pronto()};const mirar=()=>{if(!document.hidden)compartir()};
+  setInterval(mirar,CADA);document.addEventListener('visibilitychange',mirar);addEventListener('online',mirar);
+  addEventListener('storage',e=>{if(e.key===CNUBE){nube=leerNube();if($('dlgPanel').open)mostrarNube()}});mirar()}
 
 const nuevoDia=()=>{if(L.fecha()!==dia){dia=L.fecha();hacer(()=>L.limpiar(E,dia))}};
 setInterval(nuevoDia,30000);document.addEventListener('visibilitychange',nuevoDia);
@@ -655,6 +810,7 @@ if(location.protocol!=='file:'&&'serviceWorker'in navigator){
 E=leer();L.limpiar(E,dia);yo=E.gente[0].id;
 const volvia=sessionStorage.getItem('avisar');if(volvia){sessionStorage.removeItem('avisar');yo=volvia}
 guardar();pintar();if(volvia)decir('La app se actualizó.');
+prenderNube();
 if(location.hash==='#nuevo-pin'){history.replaceState(null,'',location.pathname);conAdulto('',()=>decir('PIN cambiado.'),true)}
 </script>
 </body>

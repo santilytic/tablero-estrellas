@@ -1,0 +1,15 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{base}/documents {
+    // Cada tablero se guarda cifrado en un lugar que solo se conoce con el enlace de la familia.
+    // Se puede leer o escribir un tablero si se sabe su lugar; no se pueden listar ni borrar.
+    match /tableros/{lugar} {
+      allow get: if lugar.matches('^[A-Za-z0-9_-]{43}$');
+      allow create, update: if lugar.matches('^[A-Za-z0-9_-]{43}$')
+        && request.resource.data.keys().hasOnly(['v', 'd'])
+        && request.resource.data.v is int
+        && request.resource.data.d is bytes
+        && request.resource.data.d.size() < 900000;
+    }
+  }
+}
