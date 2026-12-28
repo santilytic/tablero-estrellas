@@ -642,8 +642,19 @@ async function cargar(e){const f=e.target.files[0];e.target.value='';if(!f)retur
 const nuevoDia=()=>{if(L.fecha()!==dia){dia=L.fecha();hacer(()=>L.limpiar(E,dia))}};
 setInterval(nuevoDia,30000);document.addEventListener('visibilitychange',nuevoDia);
 addEventListener('storage',e=>{if(e.key===CLAVE){sincronizar();pintar();if($('dlgPanel').open)pintarPanel()}});
-if(location.protocol!=='file:'&&'serviceWorker'in navigator){navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
-E=leer();L.limpiar(E,dia);yo=E.gente[0].id;guardar();pintar();
+// Se actualiza sola: si hay una versión nueva, recarga cuando nadie la está usando.
+if(location.protocol!=='file:'&&'serviceWorker'in navigator){
+  const sw=navigator.serviceWorker,QUIETA=15000,REVISAR=600000;let nueva=false,toque=Date.now(),habia=!!sw.controller;
+  for(const e of['pointerdown','keydown','input'])addEventListener(e,()=>toque=Date.now(),true);
+  sw.addEventListener('message',e=>{if(e.data==='nueva')nueva=true});
+  sw.addEventListener('controllerchange',()=>{if(habia)nueva=true;habia=true});
+  const revisar=()=>{if(!document.hidden)sw.controller?.postMessage('revisar')};
+  setInterval(revisar,REVISAR);document.addEventListener('visibilitychange',revisar);addEventListener('online',revisar);
+  setInterval(()=>{const ultima=+sessionStorage.getItem('actualizada')||0;if(nueva&&Date.now()-toque>QUIETA&&Date.now()-ultima>120000&&!document.querySelector('dialog[open]')){sessionStorage.setItem('actualizada',Date.now());sessionStorage.setItem('avisar',yo);location.reload()}},3000);
+  sw.register('sw.js',{updateViaCache:'none'}).catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}
+E=leer();L.limpiar(E,dia);yo=E.gente[0].id;
+const volvia=sessionStorage.getItem('avisar');if(volvia){sessionStorage.removeItem('avisar');yo=volvia}
+guardar();pintar();if(volvia)decir('La app se actualizó.');
 if(location.hash==='#nuevo-pin'){history.replaceState(null,'',location.pathname);conAdulto('',()=>decir('PIN cambiado.'),true)}
 </script>
 </body>

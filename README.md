@@ -12,7 +12,7 @@ La primera vez que se confirma una tarea, o al tocar **Adultos**, se elige un PI
 
 Hace falta que la carpeta esté en una dirección web con https. Abrirla una vez en Chrome y elegir **Agregar a pantalla principal > Instalar**. Después funciona sin internet y los datos quedan en la tablet. `manifest.webmanifest`, `sw.js` y los íconos son para esto.
 
-Si se publica una versión nueva, se ve la segunda vez que se abre con internet.
+Se actualiza sola: al abrirla con internet trae la última versión. Si quedó abierta, revisa cada 10 minutos y al volver a la pantalla, y se recarga cuando nadie la está usando. Las tareas, estrellas y el PIN no se tocan.
 
 ## Cómo funciona
 
