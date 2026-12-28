@@ -96,6 +96,24 @@ main{max-width:1280px;margin:auto;padding:14px 28px 36px;display:grid;gap:22px 4
 .obra li b{font-weight:600}
 .obra h4{margin:14px 0 4px;font-size:1rem}.obra .relato{padding:4px 0}
 
+.almanaque{display:grid;grid-template-columns:minmax(0,3fr) minmax(250px,1fr);gap:18px;margin-top:12px;align-items:start}
+.hoja,.detalle{background:#fff;border-radius:20px;padding:18px 20px}
+.grilla{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.nombres{margin-bottom:8px;text-align:center;font-weight:600;color:var(--suave)}.nombres i{font-style:normal}
+.dia{min-height:0;padding:6px 4px 8px;border-radius:14px;background:none;display:grid;justify-items:center;align-content:start;gap:2px;font-weight:600}
+.dia svg{width:100%;max-width:62px;aspect-ratio:1;display:block}
+.dia .num{min-width:30px;line-height:30px;border-radius:99px;text-align:center}
+.dia.futuro{color:var(--suave);font-weight:400}
+.dia.hoy .num{background:var(--tinta);color:#fff}
+.dia[aria-pressed=true]{background:var(--pared)}
+.brota{animation:brotar .5s cubic-bezier(.2,.8,.3,1.3) backwards;transform-origin:0 0}
+@keyframes brotar{from{transform:scale(0)}}
+.hoja .nota{margin-top:12px}
+.detalle{display:grid;gap:14px}.detalle h3{font-size:1.2rem}
+.quien{display:grid;grid-template-columns:36px minmax(0,1fr);gap:12px;align-items:start}.quien svg{width:36px}
+.quien h4{margin:0;font-size:1.05rem;color:var(--c)}.quien ul{margin:2px 0 0;padding:0;list-style:none;overflow-wrap:anywhere}
+.junta{font-weight:600;background:#fbe7ae;border-radius:14px;padding:10px 14px}
+
 dialog{border:0;border-radius:26px;background:var(--luz);color:inherit;padding:26px;width:min(780px,calc(100vw - 20px));max-height:calc(100vh - 24px)}
 dialog::backdrop{background:#262238a6}
 #dlgPin,#dlgComo{width:min(400px,calc(100vw - 20px))}
@@ -142,7 +160,8 @@ input,select{min-height:48px;border:1.5px solid #26223873;border-radius:12px;bac
   .ventana{position:static;max-width:420px;justify-self:center;width:100%}.estrella{max-height:34vh}
   .estante{grid-template-columns:repeat(auto-fit,minmax(138px,1fr));gap:10px}
   .bandeja{padding:14px 10px 10px}
-  .medidas{grid-template-columns:minmax(0,1fr)}
+  .medidas,.almanaque{grid-template-columns:minmax(0,1fr)}
+  .hoja{padding:14px 8px}.hoja .nota{padding:0 6px}.grilla{gap:2px}.nombres i{display:none}.dia{padding:4px 1px 6px}
   .perfiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.perfil .vidrio{padding:6px}.perfil .estrella{height:auto}.perfil h3{font-size:1.05rem}.perfil .cuenta{font-size:1.05rem}.perfil .sigue{font-size:.9rem}
   .fila.t,.fila.p{grid-template-columns:1fr 1fr;border-bottom:1px solid var(--linea);padding-bottom:12px}
   .fila.t>:first-child,.fila.p>:first-child{grid-column:1/-1}
@@ -224,6 +243,12 @@ const L=(()=>{
   function anular(e,mid){const i=e.historial.findIndex(x=>x.id===mid);if(i<0)return false;const m=e.historial[i];if(m.tipo==='gana'&&saldo(e,m.persona)<m.estrellas)return false;e.historial.splice(i,1);return true}
   const mover=(dia,n)=>{const[a,m,d]=dia.split('-').map(Number);return fecha(new Date(a,m-1,d+n,12))};
   function semana(dia){const[a,m,d]=dia.split('-').map(Number);const lunes=mover(dia,-((new Date(a,m-1,d,12).getDay()+6)%7));return Array.from({length:7},(_,i)=>mover(lunes,i))}
+  // Los días del mes de lunes a domingo, con '' en los huecos del principio.
+  function mes(dia){const[a,m]=dia.split('-').map(Number),n=new Date(a,m,0,12).getDate(),hueco=(new Date(a,m-1,1,12).getDay()+6)%7;return[...Array(hueco).fill(''),...Array.from({length:n},(_,i)=>fecha(new Date(a,m-1,i+1,12)))]}
+  const otroMes=(dia,n)=>{const[a,m]=dia.split('-').map(Number);return fecha(new Date(a,m-1+n,1,12))};
+  // Lo hecho en un día, agrupado por persona; lista es false si falta confirmar.
+  const delDia=(e,dia)=>e.gente.flatMap(p=>[...e.historial.filter(m=>m.tipo==='gana'&&m.persona===p.id&&m.dia===dia).map(m=>({persona:p.id,tarea:m.tarea,nombre:m.nombre,lista:true})),...e.espera.filter(m=>m.persona===p.id&&m.dia===dia).map(m=>({persona:p.id,tarea:m.tarea,nombre:m.nombre,lista:false}))]);
+  const todos=(e,hechas)=>e.gente.length>1&&e.gente.every(p=>hechas.some(x=>x.lista&&x.persona===p.id));
   function resumen(e,persona,dias){
     const ms=e.historial.filter(m=>m.tipo==='gana'&&m.persona===persona&&dias.includes(m.dia)).sort((a,b)=>a.dia<b.dia?-1:a.dia>b.dia?1:0),por=new Map();
     for(const m of ms){const x=por.get(m.tarea)||{tarea:m.tarea,veces:0};x.nombre=m.nombre;x.veces++;por.set(m.tarea,x)}
@@ -250,7 +275,7 @@ const L=(()=>{
       historial:lista(o.historial,50000,m=>({id:ide(m.id),tipo:de(m.tipo,['gana','canje']),tarea:m.tipo==='gana'?ide(m.tarea):'',persona:de(m.persona,ids),nombre:txt(m.nombre),estrellas:num(m.estrellas,1,100),dia:dia(m.dia),...(m.tipo==='gana'?extra(m):{})}))};
     if(ids.some(p=>saldo(r,p)<0))mal();
     return r}
-  return{ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,resumen,quitarEspera,confirmar,canjear,anular,validar}
+  return{ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
 })();
 </script>
 <script>
@@ -280,7 +305,8 @@ function h(tag,a={},...hijos){const e=document.createElement(tag);for(const[k,v]
 const svg=s=>h('div',{svg:s}).firstChild;
 const pl=n=>n===1?'1 estrella':n+' estrellas';
 
-let E,yo,dia=L.fecha(),visto={},familia=false,lunes=null;
+let E,yo,dia=L.fecha(),visto={},familia=false,lunes=null,mesVisto=null,diaVisto=null,mesPintado=null;
+const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const COMO={facil:'Me salió fácil',ayuda:'Con ayuda',costo:'Me costó'};
 const SUGERIDO={cama:'Hacer una casita con mantas',juguetes:'Construir algo conmigo',plato:'Desayunar conmigo',olla:'Cocinar algo que me guste',vela:'Cenar todos juntos',libro:'Leerme un cuento',pelota:'Jugar conmigo',sopa:'Hacer una sopa conmigo',luna:'Contarme algo antes de dormir',arbol:'Salir a caminar conmigo',planta:'Regar las plantas conmigo',escoba:'Ayudarme a ordenar'};
 const relato=x=>[COMO[x.como],x.nota&&`“${x.nota}”`].filter(Boolean).join(': ');
@@ -295,10 +321,10 @@ function pintar(){
   const foco=document.activeElement?.id;
   if(!E.gente.some(p=>p.id===yo))yo=E.gente[0].id;
   const p=E.gente.find(x=>x.id===yo),s=L.saldo(E,yo),antes=visto[yo]??s;visto[yo]=s;
-  $('gente').replaceChildren(...E.gente.map(x=>h('button',{id:'g-'+x.id,className:'muneco'+(x.peque?' peque':''),'aria-pressed':String(!familia&&x.id===yo),onclick:()=>{yo=x.id;familia=false;pintar()}},svg(muneco(x)),h('span',{},x.nombre))),h('button',{id:'verFamilia',className:'muneco','aria-pressed':String(familia),onclick:()=>{familia=true;lunes=null;pintar()}},svg(munecosJuntos()),h('span',{},'La familia')));
+  $('gente').replaceChildren(...E.gente.map(x=>h('button',{id:'g-'+x.id,className:'muneco'+(x.peque?' peque':''),'aria-pressed':String(!familia&&x.id===yo),onclick:()=>{yo=x.id;familia=false;pintar()}},svg(muneco(x)),h('span',{},x.nombre))),h('button',{id:'verFamilia',className:'muneco','aria-pressed':String(familia),onclick:()=>{familia=true;lunes=mesVisto=diaVisto=mesPintado=null;pintar()}},svg(munecosJuntos()),h('span',{},'La familia')));
   document.body.dataset.tono=familia?'familia':p.color;
   $('abrirAdultos').textContent=E.espera.length?`Adultos (${E.espera.length})`:'Adultos';$('abrirAdultos').setAttribute('aria-label',E.espera.length?`Adultos (${E.espera.length}), tareas por confirmar`:'Adultos');
-  $('familia').hidden=!familia;for(const c of['.ventana','.tareas','.premios'])document.querySelector(c).hidden=familia;if(familia)pintarFamilia();
+  if(!familia)mesPintado=null;$('familia').hidden=!familia;for(const c of['.ventana','.tareas','.premios'])document.querySelector(c).hidden=familia;if(familia)pintarFamilia();
   const completas=Math.floor(s/10),resto=s%10,entera=s>0&&resto===0,sueltas=entera?completas-1:completas;
   const llenas=entera?10:resto,desde=s>antes?Math.max(0,llenas-(s-antes)):10;
   $('estrella').innerHTML=estrella(llenas,COLOR[p.color],desde);
@@ -345,6 +371,33 @@ function preguntar(eid,t,p){$('formComo').reset();$('comoTarea').textContent=t.n
 $('comoNo').onclick=()=>$('dlgComo').close();
 const corta=d=>d.split('-').reverse().slice(0,2).join('/');
 function ventanita(g){const v=h('div',{className:'vidrio',svg:estrella(g.s>0&&g.s%10===0?10:g.s%10,COLOR[g.p.color],10)});v.style.setProperty('--c',COLOR[g.p.color]);return v}
+// Cada tarea del día es un pétalo del color de quien la hizo. Si ayudaron todos, el centro es dorado.
+function flor(hechas,demora){
+  const n=Math.max(8,hechas.length),w=Math.min(12,130/n);
+  if(!hechas.length)return'<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="5" fill="#26223830"/></svg>';
+  return'<svg viewBox="-50 -50 100 100" aria-hidden="true">'+hechas.map((x,i)=>{const c=COLOR[E.gente.find(p=>p.id===x.persona).color];return`<g transform="rotate(${i*360/n})"><path class="petalo${demora===null?'':' brota'}" style="animation-delay:${demora+i*40}ms" d="M0-7C${-w*1.3}-18 ${-w*1.3}-40 0-48 ${w*1.3}-40 ${w*1.3}-18 0-7z" fill="${c}" fill-opacity="${x.lista?.85:.12}" stroke="${c}" stroke-width="${x.lista?0:2.5}"/></g>`}).join('')+`<circle r="${L.todos(E,hechas)?14:9}" fill="${L.todos(E,hechas)?'#f0b429':'#fffdf6'}" stroke="#262238" stroke-opacity=".25" stroke-width="1.5"/></svg>`}
+const fechaLarga=d=>{const[a,m,n]=d.split('-').map(Number);return DIAS[(new Date(a,m-1,n,12).getDay()+6)%7]+' '+n+' de '+MESES[m-1]};
+function calendario(){
+  const base=mesVisto||L.otroMes(dia,0),actual=base===L.otroMes(dia,0),[anio,m]=base.split('-').map(Number),animar=mesPintado!==base;mesPintado=base;
+  const elegido=diaVisto||(actual?dia:''),tar=n=>n===1?'1 tarea':n+' tareas';
+  const ir=n=>()=>{mesVisto=L.otroMes(base,n);diaVisto=null;pintar()};
+  let total=0,juntos=0;
+  const celdas=L.mes(base).map(d=>{
+    if(!d)return h('div',{'aria-hidden':'true'});
+    const num=h('span',{className:'num'},String(+d.slice(8)));
+    if(d>dia)return h('div',{className:'dia futuro'},num);
+    const x=L.delDia(E,d);total+=x.filter(y=>y.lista).length;if(L.todos(E,x))juntos++;
+    return h('button',{id:'dia-'+d,className:'dia'+(d===dia?' hoy':''),'aria-pressed':String(d===elegido),'aria-label':(d===dia?'Hoy, ':'')+fechaLarga(d)+': '+(x.length?tar(x.length):'sin tareas'),onclick:()=>{diaVisto=d;pintar()}},num,svg(flor(x,animar?+d.slice(8)*35:null)))});
+  const hechas=elegido?L.delDia(E,elegido):[];
+  const detalle=h('div',{className:'detalle','aria-live':'polite'},h('h3',{},elegido?(elegido===dia?'Hoy, ':'')+(elegido===dia?fechaLarga(elegido).toLowerCase():fechaLarga(elegido)):'Tocá un día'),
+    ...(!elegido?[h('p',{className:'nota'},'Vas a ver qué hizo cada uno.')]:!hechas.length?[h('p',{className:'nota'},elegido===dia?'Todavía no hay tareas marcadas. La flor crece con la primera.':'Ese día no hubo tareas marcadas.')]:
+      E.gente.filter(p=>hechas.some(x=>x.persona===p.id)).map(p=>{const o=h('div',{className:'quien'},svg(muneco(p)),h('div',{},h('h4',{},p.nombre),h('ul',{},...hechas.filter(x=>x.persona===p.id).map(x=>h('li',{},x.nombre+(x.lista?'':' (por confirmar)'))))));o.style.setProperty('--c',COLOR[p.color]);return o})),
+    ...(L.todos(E,hechas)?[h('p',{className:'junta'},(elegido===dia?'Hoy':'Ese día')+' ayudaron todos.')]:[]));
+  return h('section',{'aria-labelledby':'tMes'},
+    h('div',{className:'cabeza'},h('div',{},h('h2',{id:'tMes'},MESES[m-1][0].toUpperCase()+MESES[m-1].slice(1)+' '+anio),h('p',{},total?tar(total)+(total===1?' hecha':' hechas')+(juntos?' y '+(juntos===1?'1 día':juntos+' días')+' en que ayudaron todos.':'.'):'Todavía no hay tareas confirmadas en este mes.')),
+      h('div',{className:'botones'},h('button',{id:'mesAntes',onclick:ir(-1)},'Mes anterior'),...(actual?[]:[h('button',{id:'mesSigue',onclick:ir(1)},'Mes siguiente')]))),
+    h('div',{className:'almanaque'},h('div',{className:'hoja'},h('div',{className:'grilla nombres','aria-hidden':'true'},...DIAS.map(d=>h('span',{},d.slice(0,3),h('i',{},d.slice(3))))),h('div',{className:'grilla'},...celdas),
+      h('p',{className:'nota'},'Cada pétalo es una tarea, con el color de quien la hizo; si está vacío, falta confirmarla. Cuando ayudan todos, el centro se pone dorado.')),detalle))}
 function pintarFamilia(){
   const actual=L.semana(dia),dias=lunes?L.semana(lunes):actual,previa=L.semana(L.mover(dias[0],-7)),esta=dias[0]===actual[0];
   const G=E.gente.map(p=>({p,s:L.saldo(E,p.id),r:L.resumen(E,p.id,dias),a:L.resumen(E,p.id,previa)}));
@@ -352,6 +405,7 @@ function pintarFamilia(){
   const medida=(t,k)=>h('article',{className:'medida'},h('h3',{},t),...G.map(g=>{const f=h('div',{className:'renglon'},h('span',{},g.p.nombre),perlas(g.r[k],-1),h('b',{},String(g.r[k])));f.style.setProperty('--c',COLOR[g.p.color]);f.children[1].setAttribute('aria-hidden','true');return f}));
   $('familia').replaceChildren(
     h('div',{className:'tres perfiles'},...G.map(g=>h('article',{className:'perfil'},h('h3',{},g.p.nombre),ventanita(g),h('p',{className:'cuenta'},pl(g.s)),h('p',{className:'sigue'},'para usar en premios')))),
+    calendario(),
     h('div',{},h('div',{className:'cabeza'},h('div',{},h('h2',{id:'tFamilia'},esta?'Esta semana, lado a lado':'Semana del '+corta(dias[0])+' al '+corta(dias[6])),h('p',{},total?'Entre todos hicieron '+trab(total)+'.':'Todavía no hay trabajos confirmados en esta semana.')),
       h('div',{className:'botones'},h('button',{id:'semAntes',onclick:()=>{lunes=previa[0];pintar()}},'Semana anterior'),...(esta?[]:[h('button',{id:'semSigue',onclick:()=>{lunes=L.mover(dias[0],7);pintar()}},'Semana siguiente')]))),
       h('div',{className:'medidas'},medida('Trabajos hechos','trabajos'),medida('Días en que ayudó','dias'),medida('Estrellas ganadas','estrellas'))),
