@@ -58,6 +58,7 @@ main{max-width:1280px;margin:auto;padding:14px 28px 36px;display:grid;gap:22px 4
 .cabeza{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:48px}
 .cuando{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;position:relative}.cuando [aria-pressed=true]{background:var(--c);color:#fff}
 #diaFecha{position:absolute;left:0;bottom:0;width:1px;height:48px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
+.appvieja:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:12px 14px 0}.appvieja p{flex:1 1 220px}
 .otroaviso{margin-top:12px;background:#fbe7ae;border-radius:14px;padding:12px 18px;font-weight:600}
 .camino{margin-top:12px}.camino p{font-size:1.25rem;font-weight:700}
 @media(min-width:821px){.camino{position:sticky;top:0;z-index:1;background:var(--pared);padding:8px 0 6px;transition:background-color .45s}}
@@ -218,6 +219,7 @@ dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;backgr
 </style>
 </head>
 <body>
+<div id="appVieja" class="otroaviso appvieja" role="status" hidden><p>Hay una versión nueva de la app. Hasta actualizarla, este aparato no muestra los cambios de los demás.</p><button id="actualizar">Actualizar</button></div>
 <main>
   <h1 class="oculto">Tablero de estrellas de la familia</h1>
   <div class="gente"><div class="munecos" id="gente" role="group" aria-label="Elegir a quién ver"></div><button id="abrirAdultos"></button></div>
@@ -715,7 +717,7 @@ async function cargar(e){const f=e.target.files[0];e.target.value='';if(!f)retur
 // Varios aparatos con el mismo tablero. PROYECTO es el de Firebase; vacío, cada aparato va por su cuenta.
 // Lo compartido viaja cifrado: la clave sale del enlace de la familia y nunca se envía.
 const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=2,CADA=10000;
-let nube=null,estadoNube='',verQR=false,panelViejo=false,tNube,llaves=null;
+let nube=null,estadoNube='',verQR=false,panelViejo=false,tNube,llaves=null,buscarVersion=()=>{};
 const b64=b=>{let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t)},deb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const b64enlace=b=>b64(b).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
 const leerNube=()=>{try{const n=JSON.parse(localStorage.getItem(CNUBE));return n&&/^[\w-]{43}$/.test(n.secreto)?n:null}catch{return null}};
@@ -739,6 +741,8 @@ async function pedirNube(ll,consulta,cuerpo){
 async function traerNube(ll){
   const d=await pedirNube(ll,'');if(!d)return null;
   let o;try{o=await abrir(ll,d.fields.d.bytesValue)}catch{throw falloNube('No se pudo leer el tablero compartido. No se cambió nada.')}
+  $('appVieja').hidden=!(o.f>FORMATO);
+  if(o.f>FORMATO)buscarVersion();
   if(o.f>FORMATO)throw falloNube('La app de este aparato es vieja. Cerrala y abrila con internet para actualizarla.');
   return{marca:d.updateTime,e:L.validar(o.e),pin:typeof o.pin==='string'?o.pin:''}}
 const subirNube=(ll,marca,cuerpo)=>pedirNube(ll,'?mask.fieldPaths=v&currentDocument.'+(marca?'updateTime='+encodeURIComponent(marca):'exists=false'),cuerpo);
@@ -801,6 +805,7 @@ function seccionNube(sec){
     h('div',{className:'botones'},h('button',{id:'nubeVer',onclick:()=>{verQR=!verQR;pintarPanel()}},verQR?'Ocultar código':'Conectar otro aparato'),
       ...(verQR?[h('button',{id:'nubeCopiar',onclick:()=>navigator.clipboard.writeText(enlace()).then(()=>{$('nubeCopiar').textContent='Enlace copiado'},()=>prompt('Copiá el enlace:',enlace()))},'Copiar enlace')]:[]),
       h('button',{id:'nubeSoltar',className:'simple',onclick:soltar},'Dejar de compartir')))}
+$('actualizar').onclick=()=>location.reload();
 $('dlgPanel').addEventListener('close',()=>{verQR=false;panelViejo=false});
 function mirarEnlace(){
   if(!location.hash.startsWith('#familia='))return;const t=location.hash;history.replaceState(null,'',location.pathname);
@@ -820,7 +825,9 @@ if(location.protocol!=='file:'&&'serviceWorker'in navigator){
   for(const e of['pointerdown','keydown','input'])addEventListener(e,()=>toque=Date.now(),true);
   sw.addEventListener('message',e=>{if(e.data==='nueva')nueva=true});
   sw.addEventListener('controllerchange',()=>{if(habia)nueva=true;habia=true});
-  const revisar=()=>{if(!document.hidden)sw.controller?.postMessage('revisar')};
+  // Manda la fecha de esta página: otra ventana pudo haber bajado ya la versión nueva sin que esta se entere.
+  // Registra de nuevo cada vez, por si la primera falló o la página quedó suelta.
+  const revisar=()=>{if(!document.hidden)sw.register('sw.js',{updateViaCache:'none'}).then(r=>r.active?.postMessage({revisar:Date.parse(document.lastModified)||0})).catch(()=>{})};buscarVersion=revisar;
   setInterval(revisar,REVISAR);document.addEventListener('visibilitychange',revisar);addEventListener('online',revisar);
   setInterval(()=>{const ultima=+sessionStorage.getItem('actualizada')||0;if(nueva&&Date.now()-toque>QUIETA&&Date.now()-ultima>120000&&!document.querySelector('dialog[open]')){sessionStorage.setItem('actualizada',Date.now());sessionStorage.setItem('avisar',yo);location.reload()}},3000);
   sw.register('sw.js',{updateViaCache:'none'}).catch(()=>{});navigator.storage?.persist?.().catch(()=>{})}

@@ -20,9 +20,14 @@ async function traer(){
   const cambio=!g||await g.text()!==texto;
   if(cambio)await c.put(inicio(),r.clone());
   return{r,cambio}}
-async function avisar(){for(const c of await self.clients.matchAll({type:'window'}))c.postMessage('nueva')}
+async function avisar(){for(const c of await self.clients.matchAll({type:'window',includeUncontrolled:true}))c.postMessage('nueva')}
 
-self.addEventListener('message',e=>{if(e.data==='revisar')e.waitUntil(traer().then(x=>x.cambio&&avisar()).catch(()=>{}))});
+// La página manda su fecha. Aunque no haya nada nuevo en internet, puede estar más atrasada que la copia guardada.
+self.addEventListener('message',e=>{const suya=e.data?.revisar;if(e.data!=='revisar'&&!suya)return;
+  e.waitUntil(traer().catch(()=>({cambio:false})).then(async x=>{
+    if(x.cambio)return avisar();
+    const g=await(await caches.open(CACHE)).match(inicio());
+    if(suya&&Date.parse(g?.headers.get('last-modified'))>suya)e.source?.postMessage('nueva')}))});
 self.addEventListener('fetch',e=>{
   if(e.request.method!=='GET')return;
   const url=new URL(e.request.url),clave=url.origin+url.pathname;
