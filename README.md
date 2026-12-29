@@ -25,6 +25,7 @@ Es opcional. En **Adultos > Varios aparatos** se comparte el tablero y se conect
 ## Cómo funciona
 
 - Las tareas están en repisas: las de hoy, las que pueden hacerse cualquier día de la semana y las ya hechas. Se toca la que se hizo y un adulto confirma con el PIN. Recién ahí suma.
+- Para anotar algo de otro día se elige **Ayer** u **Otro día** antes de tocar la tarea. No se pueden elegir días futuros, y vuelve solo a hoy tras 3 minutos sin tocar la pantalla.
 - El muñeco avanza hacia la estrella del día con cada tarea marcada. Esa estrella es solo la meta de hoy, no suma puntos.
 - Una tarea semanal pasa a las de hoy cuando ya no quedan días de margen para llegar a la meta.
 - Cada estrella ganada enciende una punta de la estrella de papel. Diez la completan.

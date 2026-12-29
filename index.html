@@ -56,6 +56,9 @@ main{max-width:1280px;margin:auto;padding:14px 28px 36px;display:grid;gap:22px 4
 
 .tareas{grid-area:tareas}.premios{grid-area:premios}
 .cabeza{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;min-height:48px}
+.cuando{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;position:relative}.cuando [aria-pressed=true]{background:var(--c);color:#fff}
+#diaFecha{position:absolute;left:0;bottom:0;width:1px;height:48px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
+.otroaviso{margin-top:12px;background:#fbe7ae;border-radius:14px;padding:12px 18px;font-weight:600}
 .camino{margin-top:12px}.camino p{font-size:1.25rem;font-weight:700}
 @media(min-width:821px){.camino{position:sticky;top:0;z-index:1;background:var(--pared);padding:8px 0 6px;transition:background-color .45s}}
 .senda{position:relative;height:104px;margin:0 52px 0 26px}
@@ -223,7 +226,7 @@ dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;backgr
     <div class="vidrio"><div id="estrella"></div><div class="completas" id="completas"></div></div>
     <p class="cuenta" id="cuenta"></p><p class="sigue" id="sigue"></p>
   </section>
-  <section class="tareas" aria-labelledby="tTareas"><div class="cabeza"><h2 id="tTareas"></h2><button id="abrirPedido">Pedirle algo a un adulto</button></div><div class="camino" id="camino"></div><div class="repisas" id="tareas"></div></section>
+  <section class="tareas" aria-labelledby="tTareas"><div class="cabeza"><h2 id="tTareas"></h2><button id="abrirPedido">Pedirle algo a un adulto</button></div><div class="cuando" role="group" aria-label="Qué día se hizo"><button id="diaHoy">Hoy</button><button id="diaAyer">Ayer</button><button id="diaOtro">Otro día</button><input type="date" id="diaFecha" min="2020-01-01" tabindex="-1" aria-hidden="true"></div><p id="otroAviso" class="otroaviso" hidden></p><div class="camino" id="camino"></div><div class="repisas" id="tareas"></div></section>
   <section class="canjes" id="canjes" aria-labelledby="tCanjes"></section>
   <section class="premios" aria-labelledby="tPremios"><div class="toldo" aria-hidden="true"></div><div class="puesto"><div class="cabeza"><h2 id="tPremios">Para disfrutar juntos</h2><p class="monedero" id="monedero"></p></div><div class="repisa" id="premios"></div></div><div class="mostrador" id="mostrador" aria-live="polite"></div></section>
   <p class="aviso error" id="errorGuardar" role="alert"></p>
@@ -511,7 +514,7 @@ function h(tag,a={},...hijos){const e=document.createElement(tag);for(const[k,v]
 const svg=s=>h('div',{svg:s}).firstChild;
 const pl=n=>n===1?'1 estrella':n+' estrellas';
 
-let E,yo,dia=L.fecha(),visto={},familia=false,lunes=null,mesVisto=null,diaVisto=null,mesPintado=null,quieto=false,cae='',paso={},enMano={};
+let E,yo,dia=L.fecha(),visto={},familia=false,lunes=null,mesVisto=null,diaVisto=null,mesPintado=null,quieto=false,cae='',paso={},enMano={},otroDia='';
 const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const COMO={facil:'😄 Me salió fácil',ayuda:'🤗 Con ayuda',costo:'😅 Me costó'};
 const relato=x=>[COMO[x.como],x.nota&&`“${x.nota}”`].filter(Boolean).join(': ');
@@ -539,26 +542,30 @@ function pintar(){
   $('cuenta').textContent=pl(s);
   const prox=E.premios.filter(x=>x.cuesta>s).sort((a,b)=>a.cuesta-b.cuesta)[0];
   $('sigue').textContent=prox?`${prox.cuesta-s===1?'Falta 1':'Faltan '+(prox.cuesta-s)} para: ${prox.nombre.toLowerCase()}`:'Cada diez se completa una estrella de papel.';
-  $('tTareas').textContent='Hoy, '+p.nombre;
-  const ts=E.tareas.filter(t=>t.personas.includes(yo)&&L.vigente(t,dia)),nombreDe=i=>E.gente.find(g=>g.id===i)?.nombre;
-  $('abrirPedido').hidden=!p.peque||!E.gente.some(g=>!g.peque);
-  const c=L.camino(E,yo,dia),va=c.total?c.hechas/c.total:0,de=quieto?paso[yo]??va:va,antesDe=quieto?de:paso[yo]??va;if(!quieto)paso[yo]=va;
-  $('camino').hidden=!ts.length;$('camino').classList.toggle('llego',!quieto&&c.total>0&&va===1);
+  // q es el día que se está marcando: hoy, salvo que se elija uno anterior.
+  const q=otroDia||dia,ayer=L.mover(dia,-1),sem=L.semana(dia).includes(q)?'esta semana':'esa semana';
+  $('tTareas').textContent=(!otroDia?'Hoy':q===ayer?'Ayer':fechaLarga(q))+', '+p.nombre;
+  for(const[i,x]of[['diaHoy',!otroDia],['diaAyer',q===ayer],['diaOtro',!!otroDia&&q!==ayer]])$(i).setAttribute('aria-pressed',String(x));
+  $('otroAviso').hidden=!otroDia;$('otroAviso').textContent=otroDia?`Lo que marques queda con fecha del ${fechaLarga(q).toLowerCase()}.`:'';
+  const ts=E.tareas.filter(t=>t.personas.includes(yo)&&L.vigente(t,q)),nombreDe=i=>E.gente.find(g=>g.id===i)?.nombre;
+  $('abrirPedido').hidden=!!otroDia||!p.peque||!E.gente.some(g=>!g.peque);
+  const c=L.camino(E,yo,dia),va=c.total?c.hechas/c.total:0,de=quieto?paso[yo]??va:va,antesDe=quieto?de:paso[yo]??va;if(!quieto&&!otroDia)paso[yo]=va;
+  $('camino').hidden=!!otroDia||!ts.length;$('camino').classList.toggle('llego',!quieto&&c.total>0&&va===1);
   $('camino').replaceChildren(h('p',{},!c.total?'Hoy no hay nada obligatorio. Podés elegir una.':va===1?'¡Llegaste a la estrella de hoy!':`Hiciste ${c.hechas} de ${c.total}`),
     h('div',{className:'senda','aria-hidden':'true'},h('div',{className:'andado'}),...Array.from({length:Math.max(0,c.total-1)},(_,i)=>{const m=h('i');m.style.left=(i+1)/c.total*100+'%';return m}),h('div',{className:'quienva',svg:muneco(p)}),h('div',{className:'meta',svg:'<svg viewBox="0 0 60 60"><path d="M30 3l8 18 20 2-15 13 5 20-18-11-18 11 5-20L2 23l20-2z"/></svg>'})));
   $('camino').style.setProperty('--va',antesDe);if(antesDe!==de){$('camino').offsetWidth;$('camino').style.setProperty('--va',de)}
   const objeto=t=>{
-    const st=L.estado(E,t.id,yo,dia),x=E.espera.find(y=>y.tarea===t.id&&y.persona===yo&&y.dia===dia),hoy=L.semana(dia).indexOf(dia),hu=L.huella(E,t.id,yo,dia);
+    const st=L.estado(E,t.id,yo,q),x=E.espera.find(y=>y.tarea===t.id&&y.persona===yo&&y.dia===q),hoy=L.semana(q).indexOf(q),hu=L.huella(E,t.id,yo,q);
     const hechos=hu.flatMap((d,i)=>d?[DIAS[i].toLowerCase()]:[]);
     const dentro=[svg(icono(t.icono)),h('span',{className:'tabla'}),h('span',{className:'nombre'},t.nombre),...(t.de?[h('span',{className:'pedido'},'Lo pidió '+nombreDe(t.de))]:[]),perlas(t.estrellas,-1),
-      ...(t.solo?[]:[h('span',{className:'dias7',role:'img','aria-label':hechos.length?'Esta semana: '+hechos.join(', '):'Esta semana todavía no'},...hu.map((d,i)=>h('i',{className:d+(i===hoy?' hoy':'')},DIAS[i][0]))),...(t.veces<7?[h('span',{className:'pedido'},st==='semana'?'Completa esta semana':`${L.enSemana(E,t.id,yo,dia)} de ${t.veces} esta semana`)]:[])])];
-    if(st==='libre')return h('button',{id:'m-'+t.id,className:'objeto','aria-label':'La hice: '+t.nombre,onclick:()=>{quieto=true;const eid=hacer(()=>L.marcar(E,t.id,p.id,dia));if(eid)preguntar(eid,t,p);else{quieto=false;pintar()}}},...dentro);
+      ...(t.solo?[]:[h('span',{className:'dias7',role:'img','aria-label':hechos.length?'Hecha '+sem+': '+hechos.join(', '):'Todavía no se hizo '+sem},...hu.map((d,i)=>h('i',{className:d+(i===hoy?' hoy':'')},DIAS[i][0]))),...(t.veces<7?[h('span',{className:'pedido'},st==='semana'?'Completa '+sem:`${L.enSemana(E,t.id,yo,q)} de ${t.veces} ${sem}`)]:[])])];
+    if(st==='libre')return h('button',{id:'m-'+t.id,className:'objeto','aria-label':'La hice: '+t.nombre,onclick:()=>{quieto=true;const eid=hacer(()=>L.marcar(E,t.id,p.id,q));if(eid)preguntar(eid,t,p);else{quieto=false;pintar()}}},...dentro);
     return h('div',{className:'objeto '+st+(cae===t.id?' cae':'')},...dentro,...(st==='espera'?[h('div',{className:'pares'},
-      h('button',{id:'c-'+t.id,'aria-label':'Confirmar: '+t.nombre,onclick:()=>conAdulto('Confirmar: '+t.nombre,()=>confirmar(x.id))},'Confirmar'),
+      h('button',{id:'c-'+t.id,'aria-label':'Confirmar: '+t.nombre,onclick:()=>conAdulto('Confirmar: '+t.nombre+(otroDia?' ('+corta(q)+')':''),()=>confirmar(x.id))},'Confirmar'),
       h('button',{id:'d-'+t.id,className:'simple','aria-label':'Deshacer: '+t.nombre,onclick:()=>{hacer(()=>L.quitarEspera(E,x.id));decir('');$('m-'+t.id)?.focus({preventScroll:true})}},'Deshacer'))]:[]))};
-  const libres=ts.filter(t=>L.estado(E,t.id,yo,dia)==='libre'),deHoy=libres.filter(t=>L.tocaHoy(E,t,yo,dia)),cuando=libres.filter(t=>!deHoy.includes(t)),hechas=ts.filter(t=>!libres.includes(t));
+  const libres=ts.filter(t=>L.estado(E,t.id,yo,q)==='libre'),deHoy=otroDia?libres:libres.filter(t=>L.tocaHoy(E,t,yo,dia)),cuando=libres.filter(t=>!deHoy.includes(t)),hechas=ts.filter(t=>!libres.includes(t));
   const estante=(titulo,l,clase='')=>l.length?[h('div',{},h('h3',{},titulo),h('div',{className:'repisa '+clase},...l.map(objeto)))]:[];
-  $('tareas').replaceChildren(...(ts.length?[...estante('Para hoy: tocá la que hiciste',deHoy),...estante('Cualquier día de esta semana',cuando),...estante('Ya hechas',hechas,'hechas')]:[h('p',{className:'vacio'},'Todavía no hay tareas acá. Se agregan desde Adultos.')]));
+  $('tareas').replaceChildren(...(ts.length?[...estante(otroDia?'Tocá la que hiciste ese día':'Para hoy: tocá la que hiciste',deHoy),...estante('Cualquier día de esta semana',cuando),...estante('Ya hechas',hechas,'hechas')]:[h('p',{className:'vacio'},'Todavía no hay tareas acá. Se agregan desde Adultos.')]));
   cae='';
   $('monedero').textContent='Tenés '+pl(s);
   const sel=enMano.de===yo?E.premios.find(z=>z.id===enMano.id):null,soltar=()=>{enMano={};pintar()};
@@ -577,6 +584,13 @@ function pintar(){
 }
 const radio=(grupo,valor,cont,etiqueta)=>h('label',{},h('input',{type:'radio',name:grupo,value:valor,...(etiqueta?{'aria-label':etiqueta}:{})}),h('span',{},cont));
 let sugerido='';
+// Marcar algo de un día anterior. Vuelve solo a hoy si nadie toca la pantalla, para no fechar mal lo siguiente.
+let tDia;const esperarDia=()=>{clearTimeout(tDia);if(otroDia)tDia=setTimeout(()=>{if(document.querySelector('dialog[open]'))return esperarDia();otroDia='';pintar()},180000)};
+function elegirDia(d){if(d>dia){decir('Ese día todavía no llegó. Elegí hoy o uno anterior.');return}otroDia=d===dia?'':d;decir('');pintar();esperarDia()}
+for(const e of['pointerdown','keydown'])addEventListener(e,esperarDia,true);
+$('diaHoy').onclick=()=>elegirDia(dia);$('diaAyer').onclick=()=>elegirDia(L.mover(dia,-1));
+$('diaOtro').onclick=()=>{const f=$('diaFecha');f.max=dia;f.value=otroDia||'';try{f.showPicker()}catch{f.focus();f.click()}};
+$('diaFecha').onchange=e=>{if(/^20\d\d-\d\d-\d\d$/.test(e.target.value))elegirDia(e.target.value)};
 $('abrirPedido').onclick=()=>{$('formPedido').reset();sugerido='';$('pedFalla').textContent='';
   const adultos=E.gente.filter(g=>!g.peque);
   $('pedQuien').replaceChildren(...adultos.map(g=>radio('pedQuien',g.id,g.nombre)));
@@ -593,7 +607,7 @@ $('formPedido').onsubmit=ev=>{ev.preventDefault();const v=n=>document.querySelec
   if(res!=='ok')return falla('No se pudo agregar. Probá de nuevo.');
   $('dlgPedido').close();decir('Listo, ya está en las tareas de '+nom+'.')};
 $('pedNo').onclick=()=>$('dlgPedido').close();
-function preguntar(eid,t,p){$('formComo').reset();$('comoTarea').textContent=t.nombre;
+function preguntar(eid,t,p){$('formComo').reset();$('comoTarea').textContent=t.nombre+(otroDia?', '+fechaLarga(otroDia).toLowerCase():'');
   $('formComo').onsubmit=ev=>{ev.preventDefault();const c=document.querySelector('[name=como]:checked')?.value||'',n=$('nota').value;hacer(()=>L.contar(E,eid,c,n));$('dlgComo').close()};
   let atras=false;$('comoAtras').onclick=()=>{atras=true;$('dlgComo').close()};
   $('dlgComo').onclose=()=>{quieto=false;if(atras){hacer(()=>L.quitarEspera(E,eid));$('m-'+t.id)?.focus({preventScroll:true});return}cae=t.id;pintar();decir('Ahora la confirma '+(p.peque?'un adulto.':'el otro adulto.'));$('c-'+t.id)?.focus({preventScroll:true})};$('dlgComo').showModal()}
@@ -794,7 +808,7 @@ function prenderNube(){
   setInterval(mirar,CADA);document.addEventListener('visibilitychange',mirar);addEventListener('online',mirar);
   addEventListener('storage',e=>{if(e.key===CNUBE){nube=leerNube();if($('dlgPanel').open)mostrarNube()}});mirar()}
 
-const nuevoDia=()=>{if(L.fecha()!==dia){dia=L.fecha();hacer(()=>L.limpiar(E,dia))}};
+const nuevoDia=()=>{if(L.fecha()!==dia){dia=L.fecha();otroDia='';hacer(()=>L.limpiar(E,dia))}};
 setInterval(nuevoDia,30000);document.addEventListener('visibilitychange',nuevoDia);
 addEventListener('storage',e=>{if(e.key===CLAVE){sincronizar();pintar();if($('dlgPanel').open)pintarPanel()}});
 // Se actualiza sola: si hay una versión nueva, recarga cuando nadie la está usando.
