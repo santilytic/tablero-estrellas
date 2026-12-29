@@ -794,6 +794,10 @@ async function unirse(t){
   await navigator.locks.request(CNUBE,()=>{localStorage.setItem(CLAVE+'-antes',JSON.stringify(E));localStorage.setItem(CLAVE,JSON.stringify(r.e));if(r.pin)localStorage.setItem(CPIN,r.pin);guardarNube({secreto,marca:r.marca,base:r.e,pin:r.pin})});
   E=r.e;visto={};mostrarNube();decir('Listo: este aparato comparte el tablero de la familia.');compartir()}
 function soltar(){if(!confirm('Este aparato deja de compartir. Conserva el tablero como está ahora y los demás siguen igual. ¿Seguir?'))return;localStorage.removeItem(CNUBE);nube=null;verQR=false;estadoNube='';pintarPanel()}
+// Hay navegadores que no dejan copiar: ahí se muestra el enlace ya seleccionado para copiarlo a mano.
+async function copiarEnlace(){
+  try{await navigator.clipboard.writeText(enlace());$('nubeCopiar').textContent='Enlace copiado'}
+  catch{if(!$('nubeTexto'))$('nubeCopiar').parentElement.before(h('label',{className:'nota'},'No se pudo copiar solo. Mantené apretado el enlace, o usá Ctrl+C, para copiarlo.',h('input',{id:'nubeTexto',readOnly:true,style:'width:100%;margin-top:6px',value:enlace(),onfocus:e=>e.target.select()})));$('nubeTexto').focus();$('nubeTexto').select()}}
 function dibujoQR(t){const m=L.qr(t),n=m.length+8;return '<svg class="qr" viewBox="0 0 '+n+' '+n+'" role="img" aria-label="Código QR para conectar otro aparato"><path fill="#fff" d="M0 0h'+n+'v'+n+'H0z"/><path fill="#000" shape-rendering="crispEdges" d="'+m.flatMap((f,y)=>f.map((x,i)=>x?'M'+(i+4)+' '+(y+4)+'h1v1h-1z':'')).join('')+'"/></svg>'}
 function seccionNube(sec){
   if(!nube)return sec('Varios aparatos',h('p',{className:'nota'},'Para que la tablet, el celular y la computadora muestren lo mismo. Empezá en el aparato que tiene el tablero bueno.'),
@@ -803,7 +807,7 @@ function seccionNube(sec){
   return sec('Varios aparatos',h('p',{id:'nubeEstado',className:'nota',role:'status'},estadoNube||'Conectando…'),
     ...(verQR?[svg(dibujoQR(enlace())),h('p',{className:'nota'},'Escaneá el código con la cámara del otro aparato, o copiá el enlace y abrilo ahí. Quien lo tenga puede ver y cambiar el tablero: que no salga de la familia.')]:[]),
     h('div',{className:'botones'},h('button',{id:'nubeVer',onclick:()=>{verQR=!verQR;pintarPanel()}},verQR?'Ocultar código':'Conectar otro aparato'),
-      ...(verQR?[h('button',{id:'nubeCopiar',onclick:()=>navigator.clipboard.writeText(enlace()).then(()=>{$('nubeCopiar').textContent='Enlace copiado'},()=>prompt('Copiá el enlace:',enlace()))},'Copiar enlace')]:[]),
+      ...(verQR?[h('button',{id:'nubeCopiar',onclick:copiarEnlace},'Copiar enlace')]:[]),
       h('button',{id:'nubeSoltar',className:'simple',onclick:soltar},'Dejar de compartir')))}
 $('actualizar').onclick=()=>location.reload();
 $('dlgPanel').addEventListener('close',()=>{verQR=false;panelViejo=false});
