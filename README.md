@@ -30,7 +30,7 @@ Es opcional. En **Adultos > Varios aparatos** se comparte el tablero y se conect
 - En **Adultos > Historial** están todas las tareas y canjes, por persona y por día. Un adulto puede borrar cualquier entrada; si esas estrellas ya se usaron, primero hay que borrar el canje.
 - El muñeco avanza hacia la estrella del día con cada tarea marcada. Esa estrella es solo la meta de hoy, no suma puntos.
 - Una tarea semanal pasa a las de hoy cuando ya no quedan días de margen para llegar a la meta.
-- Cada estrella ganada enciende una punta de la estrella de papel. Diez la completan.
+- La estrella de papel se llena según las estrellas disponibles: completa equivale al próximo premio. En La familia todos usan la misma medida, para poder compararlos.
 - Al marcar una tarea se puede contar cómo salió. Es opcional.
 - El chico puede pedirle tareas a los adultos, por hoy o para todos los días. Valen 1 estrella, hay hasta 3 por adulto a la vez y se cambian o quitan en **Adultos**.
 - **La familia** muestra los tres perfiles, compara la semana (trabajos, días y estrellas ganadas) y lista lo que hizo cada uno. Solo cuenta tareas confirmadas.

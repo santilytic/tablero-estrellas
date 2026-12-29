@@ -49,8 +49,7 @@ main{max-width:1280px;margin:auto;padding:14px 28px 36px;display:grid;gap:22px 4
 .pliegue{stroke:#fff;stroke-opacity:.6;stroke-width:1}
 .nueva{animation:plegar .8s cubic-bezier(.2,.8,.3,1.2) backwards;animation-delay:calc(var(--i)*.16s);transform-origin:0 0}
 @keyframes plegar{from{transform:scale(0) rotate(-50deg);opacity:0}}
-.completas{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:6px;min-height:48px}
-.completas svg{width:48px;height:48px}
+.alcanza{font-weight:600;text-align:center}.medida-comun{text-align:center;margin-bottom:-8px}
 .cuenta{font-size:2.5rem;font-weight:700;letter-spacing:-.03em;margin-top:14px;line-height:1.1}
 .sigue{color:var(--suave);max-width:28ch;margin:4px auto 0}
 
@@ -227,8 +226,8 @@ dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;backgr
   <div class="gente"><div class="munecos" id="gente" role="group" aria-label="Elegir a quién ver"></div><button id="abrirAdultos"></button></div>
   <section class="familia" id="familia" aria-labelledby="tFamilia" hidden></section>
   <section class="ventana" aria-labelledby="cuenta">
-    <div class="vidrio"><div id="estrella"></div><div class="completas" id="completas"></div></div>
-    <p class="cuenta" id="cuenta"></p><p class="sigue" id="sigue"></p>
+    <div class="vidrio"><div id="estrella"></div></div>
+    <p class="cuenta" id="cuenta"></p><p class="alcanza" id="alcanza" hidden></p><p class="sigue" id="sigue"></p>
   </section>
   <section class="tareas" aria-labelledby="tTareas"><div class="cabeza"><h2 id="tTareas"></h2><button id="abrirPedido">Pedirle algo a un adulto</button></div><div class="cuando" role="group" aria-label="Qué día se hizo"><button id="diaHoy">Hoy</button><button id="diaAyer">Ayer</button><button id="diaOtro">Otro día</button><input type="date" id="diaFecha" min="2020-01-01" tabindex="-1" aria-hidden="true"></div><p id="otroAviso" class="otroaviso" hidden></p><div class="camino" id="camino"></div><div class="repisas" id="tareas"></div></section>
   <section class="canjes" id="canjes" aria-labelledby="tCanjes"></section>
@@ -488,7 +487,10 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
       for(let y=0;y<n;y++)for(let x=0;x<n;x++){osc+=M[y][x];if(x&&y&&M[y][x]===M[y-1][x]&&M[y][x]===M[y][x-1]&&M[y][x]===M[y-1][x-1])p+=3}return p+10*Math.floor(Math.abs(osc*20-n*n*10)/(n*n))};
     let mejor=0,min=Infinity;for(let m=0;m<8;m++){pasar(m);formato(m);const p=nota();if(p<min){min=p;mejor=m}pasar(m)}
     pasar(mejor);formato(mejor);return M}
-  return{mezclar,qr,TOPE,disfrutar,canjes,huella,tocaHoy,camino,enSemana,DIBUJOS,ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
+  // Cuánto se llena la estrella: completa equivale al premio más barato que falta alcanzar (o justo alcanzado).
+  const meta=(e,s)=>{const c=e.premios.map(p=>p.cuesta).sort((a,b)=>a-b);return c.find(x=>x>=s)||c.at(-1)||DIEZ};
+  const puntas=(s,m)=>Math.min(DIEZ,s/m*DIEZ);
+  return{meta,puntas,mezclar,qr,TOPE,disfrutar,canjes,huella,tocaHoy,camino,enSemana,DIBUJOS,ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
 })();
 </script>
 <script>
@@ -513,7 +515,7 @@ const cuerpo=p=>{const c=COLOR[p.color];return `<path d="M19 50Q8 70 8 100h44q0-
 const muneco=p=>`<svg viewBox="0 0 60 100" aria-hidden="true">${cuerpo(p)}</svg>`;
 // Los adultos atrás y los chicos adelante, en el medio.
 const munecosJuntos=()=>{const A=E.gente.filter(p=>!p.peque),C=E.gente.filter(p=>p.peque),paso=62,ancho=Math.max(60+paso*(A.length-1),60+40*(C.length-1));const x0=(ancho-60-paso*(A.length-1))/2,y0=(ancho-46-40*(C.length-1))/2;return `<svg viewBox="0 0 ${ancho} 100" aria-hidden="true">`+A.map((p,i)=>`<g transform="translate(${x0+i*paso})">${cuerpo(p)}</g>`).join('')+C.map((p,i)=>`<g transform="translate(${y0+i*40} 24) scale(.76)">${cuerpo(p)}</g>`).join('')+'</svg>'};
-function estrella(llenas,color,desde){let s='';for(let i=0;i<L.DIEZ;i++)s+=`<g transform="rotate(${i*36})">`+(i<llenas?`<g class="${i>=desde?'nueva':''}" style="--i:${i-desde}"><path class="papel" fill="${color}" d="M0 10-27-42 0-98 27-42z"/><path class="pliegue" d="M0 0V-96"/></g>`:'<path class="hueco" d="M0 0-14-46 0-96 14-46z"/>')+'</g>';return `<svg class="estrella" viewBox="-104 -104 208 208" aria-hidden="true">${s}</svg>`}
+function estrella(llenas,color,desde){let s='';for(let i=0;i<L.DIEZ;i++){const f=Math.max(0,Math.min(1,llenas-i));s+=`<g transform="rotate(${i*36})"><path class="hueco" d="M0 0-14-46 0-96 14-46z"/>`+(f?`<g transform="scale(${f.toFixed(3)})"><g class="${i>=desde?'nueva':''}" style="--i:${i-desde}"><path class="papel" fill="${color}" d="M0 10-27-42 0-98 27-42z"/><path class="pliegue" d="M0 0V-96"/></g></g>`:'')+'</g>'}return `<svg class="estrella" viewBox="-104 -104 208 208" aria-hidden="true">${s}</svg>`}
 function h(tag,a={},...hijos){const e=document.createElement(tag);for(const[k,v]of Object.entries(a)){if(k==='svg')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k in e&&k!=='list')e[k]=v;else e.setAttribute(k,v)}e.append(...hijos);return e}
 const svg=s=>h('div',{svg:s}).firstChild;
 const pl=n=>n===1?'1 estrella':n+' estrellas';
@@ -541,14 +543,12 @@ function pintar(){
   document.body.dataset.tono=familia?'familia':p.color;
   $('abrirAdultos').textContent=E.espera.length?`Adultos (${E.espera.length})`:'Adultos';$('abrirAdultos').setAttribute('aria-label',E.espera.length?`Adultos (${E.espera.length}), tareas por confirmar`:'Adultos');
   if(!familia)mesPintado=null;$('familia').hidden=!familia;for(const c of['.ventana','.tareas','.premios','.canjes'])document.querySelector(c).hidden=familia;if(familia)pintarFamilia();
-  const completas=Math.floor(s/10),resto=s%10,entera=s>0&&resto===0,sueltas=entera?completas-1:completas;
-  const llenas=entera?10:resto,desde=s>antes?Math.max(0,llenas-(s-antes)):10;
+  const m=L.meta(E,s),llenas=L.puntas(s,m),desde=s>antes?Math.floor(L.puntas(antes,m)):10,alcanza=E.premios.filter(x=>x.cuesta<=s).length;
   $('estrella').innerHTML=estrella(llenas,COLOR[p.color],desde);
-  $('completas').innerHTML=estrella(10,COLOR[p.color],10).repeat(Math.min(sueltas,6));
-  if(sueltas>6)$('completas').append(`y ${sueltas-6} más`);
+  $('alcanza').textContent=alcanza?`Ya te alcanza para ${alcanza===1?'1 premio':alcanza+' premios'}`:'';$('alcanza').hidden=!alcanza;
   $('cuenta').textContent=pl(s);
   const prox=E.premios.filter(x=>x.cuesta>s).sort((a,b)=>a.cuesta-b.cuesta)[0];
-  $('sigue').textContent=prox?`${prox.cuesta-s===1?'Falta 1':'Faltan '+(prox.cuesta-s)} para: ${prox.nombre.toLowerCase()}`:'Cada diez se completa una estrella de papel.';
+  $('sigue').textContent=prox?`${prox.cuesta-s===1?'Falta 1':'Faltan '+(prox.cuesta-s)} para: ${prox.nombre.toLowerCase()}`:E.premios.length?'':'Agregá un premio para tener una meta.';
   // q es el día que se está marcando: hoy, salvo que se elija uno anterior.
   const q=otroDia||dia,ayer=L.mover(dia,-1),sem=L.semana(dia).includes(q)?'esta semana':'esa semana';
   $('tTareas').textContent=(!otroDia?'Hoy':q===ayer?'Ayer':fechaLarga(q))+', '+p.nombre;
@@ -620,7 +620,7 @@ function preguntar(eid,t,p){$('formComo').reset();$('comoTarea').textContent=t.n
   $('dlgComo').onclose=()=>{quieto=false;if(atras){hacer(()=>L.quitarEspera(E,eid));$('m-'+t.id)?.focus({preventScroll:true});return}cae=t.id;pintar();decir('Ahora la confirma '+(p.peque?'un adulto.':'el otro adulto.'));$('c-'+t.id)?.focus({preventScroll:true})};$('dlgComo').showModal()}
 $('comoNo').onclick=()=>$('dlgComo').close();
 const corta=d=>d.split('-').reverse().slice(0,2).join('/');
-function ventanita(g){const v=h('div',{className:'vidrio',svg:estrella(g.s>0&&g.s%10===0?10:g.s%10,COLOR[g.p.color],10)});v.style.setProperty('--c',COLOR[g.p.color]);return v}
+function ventanita(g,m){const v=h('div',{className:'vidrio',svg:estrella(L.puntas(g.s,m),COLOR[g.p.color],10)});v.style.setProperty('--c',COLOR[g.p.color]);return v}
 // Cada tarea del día es un pétalo del color de quien la hizo. Si ayudaron todos, el centro es dorado.
 function flor(hechas,demora){
   const n=Math.max(8,hechas.length),w=Math.min(12,130/n);
@@ -651,10 +651,12 @@ function calendario(){
 function pintarFamilia(){
   const actual=L.semana(dia),dias=lunes?L.semana(lunes):actual,previa=L.semana(L.mover(dias[0],-7)),esta=dias[0]===actual[0];
   const G=E.gente.map(p=>({p,s:L.saldo(E,p.id),r:L.resumen(E,p.id,dias),a:L.resumen(E,p.id,previa)}));
+  const comun=L.meta(E,Math.max(...G.map(g=>g.s)));
   const total=G.reduce((n,g)=>n+g.r.trabajos,0),veces=n=>n===1?'1 vez':n+' veces',trab=n=>n===1?'1 trabajo':n+' trabajos';
   const medida=(t,k)=>h('article',{className:'medida'},h('h3',{},t),...G.map(g=>{const f=h('div',{className:'renglon'},h('span',{},g.p.nombre),perlas(g.r[k],-1),h('b',{},String(g.r[k])));f.style.setProperty('--c',COLOR[g.p.color]);f.children[1].setAttribute('aria-hidden','true');return f}));
   $('familia').replaceChildren(
-    h('div',{className:'tres perfiles'},...G.map(g=>h('article',{className:'perfil'},h('h3',{},g.p.nombre),ventanita(g),h('p',{className:'cuenta'},pl(g.s)),h('p',{className:'sigue'},'para usar en premios')))),
+    h('p',{className:'nota medida-comun'},'La estrella completa son '+comun+' estrellas, igual para toda la familia.'),
+    h('div',{className:'tres perfiles'},...G.map(g=>h('article',{className:'perfil'},h('h3',{},g.p.nombre),ventanita(g,comun),h('p',{className:'cuenta'},pl(g.s)),h('p',{className:'sigue'},'para usar en premios')))),
     calendario(),
     h('div',{},h('div',{className:'cabeza'},h('div',{},h('h2',{id:'tFamilia'},esta?'Esta semana, lado a lado':'Semana del '+corta(dias[0])+' al '+corta(dias[6])),h('p',{},total?'Entre todos hicieron '+trab(total)+'.':'Todavía no hay trabajos confirmados en esta semana.')),
       h('div',{className:'botones'},h('button',{id:'semAntes',onclick:()=>{lunes=previa[0];pintar()}},'Semana anterior'),...(esta?[]:[h('button',{id:'semSigue',onclick:()=>{lunes=L.mover(dias[0],7);pintar()}},'Semana siguiente')]))),
@@ -733,7 +735,7 @@ async function cargar(e){const f=e.target.files[0];e.target.value='';if(!f)retur
 
 // Varios aparatos con el mismo tablero. PROYECTO es el de Firebase; vacío, cada aparato va por su cuenta.
 // Lo compartido viaja cifrado: la clave sale del enlace de la familia y nunca se envía.
-const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=2,CADA=10000,VERSION=2,LATIDO=300000,CAPARATO=CLAVE+'-aparato';
+const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=2,CADA=10000,VERSION=3,LATIDO=300000,CAPARATO=CLAVE+'-aparato';
 let nube=null,estadoNube='',verQR=false,panelViejo=false,tNube,llaves=null,buscarVersion=()=>{};
 const b64=b=>{let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t)},deb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const b64enlace=b=>b64(b).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
