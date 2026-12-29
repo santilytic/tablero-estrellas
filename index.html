@@ -59,6 +59,7 @@ main{max-width:1280px;margin:auto;padding:14px 28px 36px;display:grid;gap:22px 4
 .cuando{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;position:relative}.cuando [aria-pressed=true]{background:var(--c);color:#fff}
 #diaFecha{position:absolute;left:0;bottom:0;width:1px;height:48px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
 .appvieja:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:12px 14px 0}.appvieja p{flex:1 1 220px}
+.aparatos{list-style:none;margin:12px 0;padding:0;border-top:1px solid var(--linea)}.aparatos li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--linea)}.aparatos b,.aparatos .nota{display:block}.nombreaparato{display:block;max-width:360px;margin-top:12px}.nombreaparato input{width:100%;margin-top:4px}
 .otroaviso{margin-top:12px;background:#fbe7ae;border-radius:14px;padding:12px 18px;font-weight:600}
 .camino{margin-top:12px}.camino p{font-size:1.25rem;font-weight:700}
 @media(min-width:821px){.camino{position:sticky;top:0;z-index:1;background:var(--pared);padding:8px 0 6px;transition:background-color .45s}}
@@ -691,7 +692,8 @@ function elegirDibujo(x,f){
   $('dibujos').replaceChildren(...L.DIBUJOS.map(g=>h('section',{},h('h3',{},g.tema),h('div',{className:'muestrario'},...g.lista.map(d=>h('button',{className:'elige',title:d.nombre,'aria-label':d.nombre,'aria-pressed':String(d.clave===x.icono),onclick:()=>{$('dlgDibujo').close();f(d.clave)}},svg(icono(d.clave))))))));
   $('dlgDibujo').showModal();$('dlgDibujo').scrollTop=0;$('dlgDibujo').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'center'})}
 $('dibNo').onclick=()=>$('dlgDibujo').close();
-function pintarPanel(){
+function pintarPanel(){armarPanel();pintarAparatos()}
+function armarPanel(){
   const foco=document.activeElement?.id;
   const nom=i=>E.gente.find(p=>p.id===i)?.nombre,fch=d=>d.split('-').reverse().slice(0,2).join('/');
   const cambiar=(tipo,i,k)=>v=>hacer(()=>{const x=E[tipo].find(y=>y.id===i);if(x)x[k]=v});
@@ -716,7 +718,7 @@ async function cargar(e){const f=e.target.files[0];e.target.value='';if(!f)retur
 
 // Varios aparatos con el mismo tablero. PROYECTO es el de Firebase; vacío, cada aparato va por su cuenta.
 // Lo compartido viaja cifrado: la clave sale del enlace de la familia y nunca se envía.
-const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=2,CADA=10000;
+const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=2,CADA=10000,VERSION=1,LATIDO=300000,CAPARATO=CLAVE+'-aparato';
 let nube=null,estadoNube='',verQR=false,panelViejo=false,tNube,llaves=null,buscarVersion=()=>{};
 const b64=b=>{let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t)},deb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const b64enlace=b=>b64(b).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
@@ -729,6 +731,24 @@ async function llavesDe(secreto){
 const pasarPor=async(b,t)=>new Uint8Array(await new Response(new Blob([b]).stream().pipeThrough(t)).arrayBuffer());
 async function cerrar(ll,o){const iv=crypto.getRandomValues(new Uint8Array(12)),c=new Uint8Array(await crypto.subtle.encrypt({name:'AES-GCM',iv,additionalData:new TextEncoder().encode(ll.doc)},ll.aes,await pasarPor(JSON.stringify(o),new CompressionStream('gzip')))),r=new Uint8Array(12+c.length);r.set(iv);r.set(c,12);return b64(r)}
 async function abrir(ll,t){const b=deb64(t),c=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.subarray(0,12),additionalData:new TextEncoder().encode(ll.doc)},ll.aes,b.subarray(12));return JSON.parse(new TextDecoder().decode(await pasarPor(c,new DecompressionStream('gzip'))))}
+// Lista de aparatos: cada uno anota su nombre, cuándo se usó y qué versión tiene. Viaja cifrada con el tablero.
+// VERSION se sube en cada publicación, para saber quién quedó con la app anterior.
+function tipoAparato(){const u=navigator.userAgent;return /iPhone/.test(u)||/Android.*Mobile/.test(u)?'Celular':/Android|iPad/.test(u)||navigator.maxTouchPoints>1&&/Linux|Macintosh/.test(u)?'Tablet':'Computadora'}
+function esteAparato(ap={}){
+  let a=null;try{a=JSON.parse(localStorage.getItem(CAPARATO))}catch{}
+  if(a&&/^[\w-]{11}$/.test(a.id)&&typeof a.n==='string'&&a.n)return a;
+  const base=tipoAparato(),usados=Object.values(ap).map(x=>x.n);let n=base;for(let i=2;usados.includes(n);i++)n=base+' '+i;
+  a={id:b64enlace(crypto.getRandomValues(new Uint8Array(8))),n};localStorage.setItem(CAPARATO,JSON.stringify(a));return a}
+const validarAparatos=ap=>Object.fromEntries(Object.entries(ap&&typeof ap==='object'?ap:{}).filter(([id,x])=>/^[\w-]{11}$/.test(id)&&x&&typeof x.n==='string'&&Number.isFinite(x.t)&&Number.isFinite(x.v)).slice(0,30).map(([id,x])=>[id,{n:x.n.slice(0,30),t:x.t,v:x.v}]));
+const sacar=new Set();
+function faltaAnotar(ap){const a=esteAparato(ap),x=ap[a.id];return !x||x.n!==a.n||x.v!==VERSION||Math.abs(Date.now()-x.t)>LATIDO||[...sacar].some(i=>ap[i])}
+function anotar(ap){const a=esteAparato(ap),r={...ap,[a.id]:{n:a.n,t:Date.now(),v:VERSION}};for(const i of sacar)if(i!==a.id)delete r[i];return r}
+function haceCuanto(t){const m=Math.floor(Math.max(0,Date.now()-t)/60000),x=(n,p)=>'hace '+n+' '+p+(n===1?'':'s');return m<1?'recién':m<60?x(m,'minuto'):m<1440?x(Math.floor(m/60),'hora'):x(Math.floor(m/1440),'día')}
+function pintarAparatos(){
+  const c=$('aparatos');if(!c||!nube)return;const ap=nube.ap||{},yoId=esteAparato(ap).id,ultima=Math.max(VERSION,...Object.values(ap).map(x=>x.v)),firma=JSON.stringify(Object.entries(ap).map(([i,x])=>[i,x.n,x.v,haceCuanto(x.t)]));
+  if(c.dataset.firma===firma)return;c.dataset.firma=firma;
+  c.replaceChildren(...Object.entries(ap).sort((a,b)=>(b[0]===yoId)-(a[0]===yoId)||b[1].t-a[1].t).map(([id,x])=>h('li',{},h('span',{},h('b',{},x.n),h('span',{className:'nota'},(id===yoId?'Este aparato':'Visto '+haceCuanto(x.t))+(x.v<ultima?', con la app anterior':', app al día'))),
+    ...(id===yoId?[]:[h('button',{className:'simple',ariaLabel:'Quitar '+x.n+' de la lista',onclick:()=>{sacar.add(id);delete nube.ap[id];pintarAparatos();compartir()}},'Quitar')]))))}
 const falloNube=t=>Object.assign(new Error(t),{nube:t});
 // Devuelve null si no existe y 'cambio' si otro aparato escribió antes.
 async function pedirNube(ll,consulta,cuerpo){
@@ -744,11 +764,11 @@ async function traerNube(ll){
   $('appVieja').hidden=!(o.f>FORMATO);
   if(o.f>FORMATO)buscarVersion();
   if(o.f>FORMATO)throw falloNube('La app de este aparato es vieja. Cerrala y abrila con internet para actualizarla.');
-  return{marca:d.updateTime,e:L.validar(o.e),pin:typeof o.pin==='string'?o.pin:''}}
+  return{marca:d.updateTime,ap:validarAparatos(o.ap),e:L.validar(o.e),pin:typeof o.pin==='string'?o.pin:''}}
 const subirNube=(ll,marca,cuerpo)=>pedirNube(ll,'?mask.fieldPaths=v&currentDocument.'+(marca?'updateTime='+encodeURIComponent(marca):'exists=false'),cuerpo);
 function mostrarNube(){pintar();if($('dlgPanel').open){if($('panel').contains(document.activeElement)&&document.activeElement.matches('input,select'))panelViejo=true;else pintarPanel()}}
 $('panel').addEventListener('focusout',()=>setTimeout(()=>{if(panelViejo&&$('dlgPanel').open&&!document.activeElement?.matches('input,select')){panelViejo=false;pintarPanel()}}));
-function ponerEstado(t){estadoNube=t;if($('nubeEstado'))$('nubeEstado').textContent=t}
+function ponerEstado(t){estadoNube=t;pintarAparatos();if($('nubeEstado'))$('nubeEstado').textContent=t}
 const guardarNube=n=>{localStorage.setItem(CNUBE,JSON.stringify(n));nube=n};
 // Una vuelta: mira si hay algo nuevo, lo junta con lo de acá y sube el resultado.
 async function vuelta(){
@@ -758,19 +778,20 @@ async function vuelta(){
     let rem=null;if(cab&&cab.updateTime!==nube.marca){rem=await traerNube(ll);if(!rem)continue}
     // Desde acá hasta guardar no hay esperas: nadie puede cambiar el tablero en el medio.
     const act=leerNube();if(act?.secreto!==ll.secreto)return;
-    sincronizar();const base=act.base?L.validar(act.base):E,r=rem||{marca:cab?.updateTime||'',e:base,pin:act.pin||''},pinAca=pinGuardado()||'';
-    if(!rem&&cab&&act.base&&JSON.stringify(E)===JSON.stringify(base)&&pinAca===(act.pin||''))return;
+    sincronizar();const base=act.base?L.validar(act.base):E,r=rem||{marca:cab?.updateTime||'',e:base,pin:act.pin||'',ap:validarAparatos(act.ap)},pinAca=pinGuardado()||'';
+    if(!rem&&cab&&act.base&&JSON.stringify(E)===JSON.stringify(base)&&pinAca===(act.pin||'')&&!faltaAnotar(r.ap))return;
     let m;try{m=L.mezclar(base,E,r.e)}catch{localStorage.setItem(CLAVE+'-antes',JSON.stringify(E));m={e:r.e,quitados:[]}}
     const pin=pinAca&&pinAca!==(act.pin||'')?pinAca:r.pin||pinAca,nuevo=JSON.stringify(m.e),cambia=nuevo!==JSON.stringify(E);
     if(cambia)localStorage.setItem(CLAVE,nuevo);
     if(pin!==pinAca)localStorage.setItem(CPIN,pin);
-    guardarNube({secreto:ll.secreto,marca:r.marca,base:r.e,pin:r.pin});
+    guardarNube({secreto:ll.secreto,marca:r.marca,base:r.e,pin:r.pin,ap:r.ap});
     if(cambia){E=m.e;mostrarNube()}
     if(m.quitados.length)decir('No alcanzaron las estrellas para '+m.quitados.map(x=>x.nombre).join(' y ')+': ya se habían usado en otro aparato.');
-    if(cab&&nuevo===JSON.stringify(r.e)&&pin===r.pin)return;
-    const d=await cerrar(ll,{f:FORMATO,e:m.e,pin}),s=await subirNube(ll,r.marca,{fields:{v:{integerValue:String(FORMATO)},d:{bytesValue:d}}});
+    if(cab&&nuevo===JSON.stringify(r.e)&&pin===r.pin&&!faltaAnotar(r.ap))return;
+    const quitados=[...sacar],ap=anotar(r.ap),d=await cerrar(ll,{f:FORMATO,e:m.e,pin,ap}),s=await subirNube(ll,r.marca,{fields:{v:{integerValue:String(FORMATO)},d:{bytesValue:d}}});
     if(s==='cambio'){await new Promise(x=>setTimeout(x,200+Math.random()*800));continue}
-    if(leerNube()?.secreto===ll.secreto)guardarNube({secreto:ll.secreto,marca:s.updateTime,base:m.e,pin});
+    if(leerNube()?.secreto===ll.secreto)guardarNube({secreto:ll.secreto,marca:s.updateTime,base:m.e,pin,ap});
+    for(const i of quitados)sacar.delete(i);
     return}
   throw falloNube('Hay muchos cambios a la vez. Se vuelve a probar en unos segundos.')}
 let enCurso=null,otra=false;
@@ -791,9 +812,11 @@ async function unirse(t){
   if(!r){alert('Ese enlace no corresponde a ningún tablero compartido.');return}
   if(!confirm('Este aparato va a mostrar el tablero de la familia, en lugar del que tiene ahora. Antes se descarga una copia. ¿Seguir?'))return;
   sincronizar();descargar();
-  await navigator.locks.request(CNUBE,()=>{localStorage.setItem(CLAVE+'-antes',JSON.stringify(E));localStorage.setItem(CLAVE,JSON.stringify(r.e));if(r.pin)localStorage.setItem(CPIN,r.pin);guardarNube({secreto,marca:r.marca,base:r.e,pin:r.pin})});
+  await navigator.locks.request(CNUBE,()=>{localStorage.setItem(CLAVE+'-antes',JSON.stringify(E));localStorage.setItem(CLAVE,JSON.stringify(r.e));if(r.pin)localStorage.setItem(CPIN,r.pin);guardarNube({secreto,marca:r.marca,base:r.e,pin:r.pin,ap:r.ap})});
   E=r.e;visto={};mostrarNube();decir('Listo: este aparato comparte el tablero de la familia.');compartir()}
-function soltar(){if(!confirm('Este aparato deja de compartir. Conserva el tablero como está ahora y los demás siguen igual. ¿Seguir?'))return;localStorage.removeItem(CNUBE);nube=null;verQR=false;estadoNube='';pintarPanel()}
+// Al dejar de compartir se saca de la lista. Si no hay internet, se lo puede quitar desde otro aparato.
+async function borrarme(secreto){try{const ll=await llavesDe(secreto),r=await traerNube(ll),id=esteAparato().id;if(!r?.ap[id])return;delete r.ap[id];await subirNube(ll,r.marca,{fields:{v:{integerValue:String(FORMATO)},d:{bytesValue:await cerrar(ll,{f:FORMATO,e:r.e,pin:r.pin,ap:r.ap})}}})}catch{}}
+function soltar(){if(!confirm('Este aparato deja de compartir. Conserva el tablero como está ahora y los demás siguen igual. ¿Seguir?'))return;borrarme(nube.secreto);localStorage.removeItem(CNUBE);nube=null;verQR=false;estadoNube='';pintarPanel()}
 // Hay navegadores que no dejan copiar: ahí se muestra el enlace ya seleccionado para copiarlo a mano.
 async function copiarEnlace(){
   try{await navigator.clipboard.writeText(enlace());$('nubeCopiar').textContent='Enlace copiado'}
@@ -805,6 +828,9 @@ function seccionNube(sec){
     h('p',{className:'nota'},'¿Ya lo compartiste desde otro aparato? Escaneá su código con la cámara o pegá acá el enlace.'),
     h('div',{className:'fila enlace'},h('input',{id:'nubeEnlace','aria-label':'Enlace de la familia',autocomplete:'off',placeholder:'Enlace de la familia'}),h('button',{id:'nubeUnir',onclick:()=>unirse($('nubeEnlace').value)},'Conectar')));
   return sec('Varios aparatos',h('p',{id:'nubeEstado',className:'nota',role:'status'},estadoNube||'Conectando…'),
+    h('label',{className:'nota nombreaparato'},'Nombre de este aparato',h('input',{id:'miAparato',maxLength:30,autocomplete:'off',value:esteAparato(nube.ap).n,onchange:e=>{const n=e.target.value.trim(),a=esteAparato();if(!n){e.target.value=a.n;return}localStorage.setItem(CAPARATO,JSON.stringify({id:a.id,n}));compartir()}})),
+    h('ul',{id:'aparatos',className:'aparatos','aria-label':'Aparatos conectados'}),
+    h('p',{className:'nota'},'Un aparato con una app más vieja no aparece hasta que se actualice. Quitar solo lo saca de la lista: no le corta el acceso.'),
     ...(verQR?[svg(dibujoQR(enlace())),h('p',{className:'nota'},'Escaneá el código con la cámara del otro aparato, o copiá el enlace y abrilo ahí. Quien lo tenga puede ver y cambiar el tablero: que no salga de la familia.')]:[]),
     h('div',{className:'botones'},h('button',{id:'nubeVer',onclick:()=>{verQR=!verQR;pintarPanel()}},verQR?'Ocultar código':'Conectar otro aparato'),
       ...(verQR?[h('button',{id:'nubeCopiar',onclick:copiarEnlace},'Copiar enlace')]:[]),

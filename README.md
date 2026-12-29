@@ -21,6 +21,7 @@ Es opcional. En **Adultos > Varios aparatos** se comparte el tablero y se conect
 - El tablero se guarda en Firestore (Firebase), cifrado en el aparato antes de salir. La clave va en el enlace de la familia y no se envía al servidor: quien tenga el enlace puede ver y cambiar el tablero.
 - El proyecto de Firebase es la constante `PROYECTO` de `index.html`. Vacía, la opción no aparece y no se usa internet. Las reglas de acceso están en `reglas-firestore.txt`.
 - Si se agregan datos nuevos al tablero, hay que subir `FORMATO`: así un aparato con la app vieja espera a actualizarse en lugar de borrar lo que no conoce.
+- **Varios aparatos** muestra la lista de aparatos conectados, cuándo se usó cada uno y si tiene la app al día. Para eso hay que subir `VERSION` en cada publicación.
 
 ## Cómo funciona
 
