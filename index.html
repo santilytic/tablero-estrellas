@@ -59,6 +59,7 @@ main{max-width:1280px;margin:auto;padding:14px 28px 36px;display:grid;gap:22px 4
 .cuando{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px;position:relative}.cuando [aria-pressed=true]{background:var(--c);color:#fff}
 #diaFecha{position:absolute;left:0;bottom:0;width:1px;height:48px;min-height:0;padding:0;border:0;opacity:0;pointer-events:none}
 .appvieja:not([hidden]){display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin:12px 14px 0}.appvieja p{flex:1 1 220px}
+.filtros{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0}.filtros select{flex:1 1 170px;min-width:0}.filtros input{flex:0 1 170px}
 .aparatos{list-style:none;margin:12px 0;padding:0;border-top:1px solid var(--linea)}.aparatos li{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:60px;border-bottom:1px solid var(--linea)}.aparatos b,.aparatos .nota{display:block}.nombreaparato{display:block;max-width:360px;margin-top:12px}.nombreaparato input{width:100%;margin-top:4px}
 .otroaviso{margin-top:12px;background:#fbe7ae;border-radius:14px;padding:12px 18px;font-weight:600}
 .camino{margin-top:12px}.camino p{font-size:1.25rem;font-weight:700}
@@ -692,6 +693,20 @@ function elegirDibujo(x,f){
   $('dibujos').replaceChildren(...L.DIBUJOS.map(g=>h('section',{},h('h3',{},g.tema),h('div',{className:'muestrario'},...g.lista.map(d=>h('button',{className:'elige',title:d.nombre,'aria-label':d.nombre,'aria-pressed':String(d.clave===x.icono),onclick:()=>{$('dlgDibujo').close();f(d.clave)}},svg(icono(d.clave))))))));
   $('dlgDibujo').showModal();$('dlgDibujo').scrollTop=0;$('dlgDibujo').querySelector('[aria-pressed=true]')?.scrollIntoView({block:'center'})}
 $('dibNo').onclick=()=>$('dlgDibujo').close();
+// Todo lo ganado y canjeado, por persona y por día. Un adulto puede borrar cualquier entrada.
+let histo={p:'',d:'',n:12};
+function historial(sec,opciones){
+  const nom=i=>E.gente.find(p=>p.id===i)?.nombre,fch=d=>corta(d)+(d.slice(0,4)===dia.slice(0,4)?'':'/'+d.slice(0,4)),ver=x=>{histo={...histo,n:12,...x};pintarPanel()};
+  const todo=E.historial.map((m,i)=>({m,i})).filter(({m})=>(!histo.p||m.persona===histo.p)&&(!histo.d||m.dia===histo.d)).sort((a,b)=>b.m.dia.localeCompare(a.m.dia)||b.i-a.i).map(x=>x.m);
+  const borrar=m=>{const n=m.estrellas===1?'1 estrella':m.estrellas+' estrellas';
+    if(!confirm(m.tipo==='gana'?`¿Borrar "${m.nombre}" de ${nom(m.persona)}, ${fch(m.dia)}? Se le resta ${n}.`:`¿Borrar el canje "${m.nombre}" de ${nom(m.persona)}, ${fch(m.dia)}? Vuelve ${n}.`))return;
+    if(!hacer(()=>L.anular(E,m.id)))alert('No se puede borrar: '+nom(m.persona)+' ya usó esas estrellas en un premio. Borrá primero ese canje.')};
+  const persona=opciones('De quién',histo.p,[['','Toda la familia'],...E.gente.map(p=>[p.id,p.nombre])],v=>ver({p:v}));persona.id='q-histPersona';
+  return sec('Historial',h('p',{className:'nota'},'Para corregir algo de cualquier día, borrá la entrada. Si hace falta, volvé a marcar la tarea con su fecha.'),
+    h('div',{className:'filtros'},persona,h('input',{type:'date',id:'q-histDia','aria-label':'Ver solo este día',max:dia,value:histo.d,onchange:e=>ver({d:e.target.value})}),...(histo.p||histo.d?[h('button',{className:'simple',onclick:()=>ver({p:'',d:''})},'Ver todo')]:[])),
+    ...todo.slice(0,histo.n).map(m=>h('div',{className:'fila'},h('span',{},`${fch(m.dia)}, ${nom(m.persona)}: ${m.nombre} (${m.tipo==='gana'?'+':'−'}${m.estrellas})`),h('button',{'aria-label':'Borrar: '+m.nombre+' de '+nom(m.persona)+', '+fch(m.dia),onclick:()=>borrar(m)},'Borrar'))),
+    ...(todo.length?[]:[h('p',{className:'nota'},E.historial.length?'No hay nada con ese filtro.':'Todavía no hay movimientos.')]),
+    ...(todo.length>histo.n?[h('div',{className:'botones'},h('button',{id:'q-histMas',onclick:()=>{histo.n+=30;pintarPanel()}},'Ver más ('+(todo.length-histo.n)+')'))]:[]))}
 function pintarPanel(){armarPanel();pintarAparatos()}
 function armarPanel(){
   const foco=document.activeElement?.id;
@@ -708,7 +723,7 @@ function armarPanel(){
       h('div',{className:'botones'},h('button',{onclick:()=>E.tareas.length>=200?decir('Hay demasiadas tareas.'):hacer(()=>E.tareas.push({id:L.id(),personas:[yo],nombre:'Tarea nueva',icono:'planta',estrellas:1,veces:7,de:'',solo:''}))},'Agregar tarea'))),
     sec('Premios',...E.premios.map(p=>h('div',{className:'fila p'},texto('Nombre del premio',p.nombre,60,cambiar('premios',p.id,'nombre')),dibujo('premios',p),h('input',{type:'number',min:1,max:L.TOPE,value:p.cuesta,'aria-label':'Cuántas estrellas cuesta',onchange:e=>{const v=Number(e.target.value);if(Number.isInteger(v)&&v>=1&&v<=L.TOPE)cambiar('premios',p.id,'cuesta')(v);else{e.target.value=p.cuesta;alert(`El precio va de 1 a ${L.TOPE} estrellas.`)}}}),borrar('premios',p))),
       h('div',{className:'botones'},h('button',{onclick:()=>E.premios.length>=30?decir('Hay demasiados premios.'):hacer(()=>E.premios.push({id:L.id(),nombre:'Premio nuevo',icono:'arbol',cuesta:10}))},'Agregar premio'))),
-    sec('Últimos movimientos',...(E.historial.length?E.historial.slice(-12).reverse().map(m=>h('div',{className:'fila'},h('span',{},`${fch(m.dia)} ${nom(m.persona)}: ${m.nombre} (${m.tipo==='gana'?'+':'−'}${m.estrellas})`),h('button',{'aria-label':'Anular: '+m.nombre,onclick:()=>{if(!hacer(()=>L.anular(E,m.id)))alert('No se puede anular: esas estrellas ya se usaron en un premio.')}},'Anular'))):[h('p',{className:'nota'},'Todavía no hay movimientos.')])),
+    historial(sec,opciones),
     ...(NUBE?[seccionNube(sec)]:[]),
     sec('Copia y PIN',h('p',{className:'nota'},'La copia sirve para pasar el tablero a otro aparato. No incluye el PIN.'),h('div',{className:'botones'},h('button',{onclick:descargar},'Descargar copia'),h('label',{className:'archivo'},'Cargar copia',h('input',{className:'oculto',type:'file',accept:'.json,application/json',onchange:cargar})),h('button',{onclick:()=>conAdulto('',()=>decir('PIN cambiado.'),true)},'Cambiar PIN'))));
   if(foco?.startsWith('q-')||foco?.startsWith('nube'))$(foco)?.focus({preventScroll:true});
@@ -718,7 +733,7 @@ async function cargar(e){const f=e.target.files[0];e.target.value='';if(!f)retur
 
 // Varios aparatos con el mismo tablero. PROYECTO es el de Firebase; vacío, cada aparato va por su cuenta.
 // Lo compartido viaja cifrado: la clave sale del enlace de la familia y nunca se envía.
-const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=2,CADA=10000,VERSION=1,LATIDO=300000,CAPARATO=CLAVE+'-aparato';
+const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=2,CADA=10000,VERSION=2,LATIDO=300000,CAPARATO=CLAVE+'-aparato';
 let nube=null,estadoNube='',verQR=false,panelViejo=false,tNube,llaves=null,buscarVersion=()=>{};
 const b64=b=>{let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t)},deb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const b64enlace=b=>b64(b).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
@@ -771,11 +786,14 @@ $('panel').addEventListener('focusout',()=>setTimeout(()=>{if(panelViejo&&$('dlg
 function ponerEstado(t){estadoNube=t;pintarAparatos();if($('nubeEstado'))$('nubeEstado').textContent=t}
 const guardarNube=n=>{localStorage.setItem(CNUBE,JSON.stringify(n));nube=n};
 // Una vuelta: mira si hay algo nuevo, lo junta con lo de acá y sube el resultado.
-async function vuelta(){
+async function vuelta(corte){
+  // Después de cada espera: si la página ya se fue, no toca nada.
+  const sigue=x=>{corte.throwIfAborted();return x};
   for(let i=0;i<5;i++){
-    nube=leerNube();if(!nube)return;
-    const ll=await llavesDe(nube.secreto),cab=await pedirNube(ll,'?mask.fieldPaths=v');
+    sigue();nube=leerNube();if(!nube)return;
+    const ll=await llavesDe(nube.secreto),cab=sigue(await pedirNube(ll,'?mask.fieldPaths=v'));
     let rem=null;if(cab&&cab.updateTime!==nube.marca){rem=await traerNube(ll);if(!rem)continue}
+    sigue();
     // Desde acá hasta guardar no hay esperas: nadie puede cambiar el tablero en el medio.
     const act=leerNube();if(act?.secreto!==ll.secreto)return;
     sincronizar();const base=act.base?L.validar(act.base):E,r=rem||{marca:cab?.updateTime||'',e:base,pin:act.pin||'',ap:validarAparatos(act.ap)},pinAca=pinGuardado()||'';
@@ -788,17 +806,25 @@ async function vuelta(){
     if(cambia){E=m.e;mostrarNube()}
     if(m.quitados.length)decir('No alcanzaron las estrellas para '+m.quitados.map(x=>x.nombre).join(' y ')+': ya se habían usado en otro aparato.');
     if(cab&&nuevo===JSON.stringify(r.e)&&pin===r.pin&&!faltaAnotar(r.ap))return;
-    const quitados=[...sacar],ap=anotar(r.ap),d=await cerrar(ll,{f:FORMATO,e:m.e,pin,ap}),s=await subirNube(ll,r.marca,{fields:{v:{integerValue:String(FORMATO)},d:{bytesValue:d}}});
+    const quitados=[...sacar],ap=anotar(r.ap),d=await cerrar(ll,{f:FORMATO,e:m.e,pin,ap}),s=sigue(await subirNube(ll,r.marca,{fields:{v:{integerValue:String(FORMATO)},d:{bytesValue:sigue(d)}}}));
     if(s==='cambio'){await new Promise(x=>setTimeout(x,200+Math.random()*800));continue}
     if(leerNube()?.secreto===ll.secreto)guardarNube({secreto:ll.secreto,marca:s.updateTime,base:m.e,pin,ap});
     for(const i of quitados)sacar.delete(i);
     return}
   throw falloNube('Hay muchos cambios a la vez. Se vuelve a probar en unos segundos.')}
-let enCurso=null,otra=false;
+// Un turno por aparato, para que dos ventanas no sincronicen a la vez. Una página ya cerrada puede quedar con el turno tomado:
+// por eso se suelta al salir y, si igual no llega en TURNO ms, se toma. Quien lo pierde no guarda nada más.
+let enCurso=null,otra=false;const TURNO=5000,abiertos=new Set();
+async function conTurno(tarea){
+  const c=new AbortController(),espera=new AbortController(),t=setTimeout(()=>espera.abort(),TURNO);let dentro=false;abiertos.add(c);
+  const corre=()=>{dentro=true;clearTimeout(t);return Promise.race([tarea(c.signal),new Promise((_,no)=>c.signal.addEventListener('abort',()=>no(c.signal.reason),{once:true}))])};
+  try{return await navigator.locks.request(CNUBE,{signal:AbortSignal.any([c.signal,espera.signal])},corre).catch(e=>{if(dentro||c.signal.aborted)throw e;return navigator.locks.request(CNUBE,{steal:true},corre)})}
+  catch(e){c.abort();throw e}finally{clearTimeout(t);abiertos.delete(c)}}
+addEventListener('pagehide',()=>{for(const c of abiertos)c.abort()});addEventListener('pageshow',e=>{if(e.persisted&&nube)pronto()});
 function compartir(){
   if(!NUBE||!nube)return Promise.resolve();
   if(enCurso){otra=true;return enCurso}
-  return enCurso=navigator.locks.request(CNUBE,vuelta).then(()=>{if(nube)ponerEstado('Al día. Última revisión: '+new Date().toTimeString().slice(0,5)+'.');return true},e=>{ponerEstado(e.nube||(navigator.onLine===false||e.name==='TypeError'||e.name==='TimeoutError'?'Sin conexión. Los cambios quedan acá y se comparten al volver.':'No se pudo compartir. Se vuelve a probar solo.'));return false}).finally(()=>{enCurso=null;if(otra){otra=false;pronto()}})}
+  return enCurso=conTurno(vuelta).then(()=>{if(nube)ponerEstado('Al día. Última revisión: '+new Date().toTimeString().slice(0,5)+'.');return true},e=>{ponerEstado(e.nube||(navigator.onLine===false||e.name==='TypeError'||e.name==='TimeoutError'?'Sin conexión. Los cambios quedan acá y se comparten al volver.':'No se pudo compartir. Se vuelve a probar solo.'));return false}).finally(()=>{enCurso=null;if(otra){otra=false;pronto()}})}
 const pronto=()=>{clearTimeout(tNube);tNube=setTimeout(compartir,600)};
 async function crearFamilia(){
   if(!confirm('El tablero de este aparato va a ser el de toda la familia. ¿Seguir?'))return;
@@ -812,7 +838,7 @@ async function unirse(t){
   if(!r){alert('Ese enlace no corresponde a ningún tablero compartido.');return}
   if(!confirm('Este aparato va a mostrar el tablero de la familia, en lugar del que tiene ahora. Antes se descarga una copia. ¿Seguir?'))return;
   sincronizar();descargar();
-  await navigator.locks.request(CNUBE,()=>{localStorage.setItem(CLAVE+'-antes',JSON.stringify(E));localStorage.setItem(CLAVE,JSON.stringify(r.e));if(r.pin)localStorage.setItem(CPIN,r.pin);guardarNube({secreto,marca:r.marca,base:r.e,pin:r.pin,ap:r.ap})});
+  await conTurno(async()=>{localStorage.setItem(CLAVE+'-antes',JSON.stringify(E));localStorage.setItem(CLAVE,JSON.stringify(r.e));if(r.pin)localStorage.setItem(CPIN,r.pin);guardarNube({secreto,marca:r.marca,base:r.e,pin:r.pin,ap:r.ap})});
   E=r.e;visto={};mostrarNube();decir('Listo: este aparato comparte el tablero de la familia.');compartir()}
 // Al dejar de compartir se saca de la lista. Si no hay internet, se lo puede quitar desde otro aparato.
 async function borrarme(secreto){try{const ll=await llavesDe(secreto),r=await traerNube(ll),id=esteAparato().id;if(!r?.ap[id])return;delete r.ap[id];await subirNube(ll,r.marca,{fields:{v:{integerValue:String(FORMATO)},d:{bytesValue:await cerrar(ll,{f:FORMATO,e:r.e,pin:r.pin,ap:r.ap})}}})}catch{}}
@@ -836,7 +862,7 @@ function seccionNube(sec){
       ...(verQR?[h('button',{id:'nubeCopiar',onclick:copiarEnlace},'Copiar enlace')]:[]),
       h('button',{id:'nubeSoltar',className:'simple',onclick:soltar},'Dejar de compartir')))}
 $('actualizar').onclick=()=>location.reload();
-$('dlgPanel').addEventListener('close',()=>{verQR=false;panelViejo=false});
+$('dlgPanel').addEventListener('close',()=>{histo={p:'',d:'',n:12};verQR=false;panelViejo=false});
 function mirarEnlace(){
   if(!location.hash.startsWith('#familia='))return;const t=location.hash;history.replaceState(null,'',location.pathname);
   if(!NUBE)return;if(pinGuardado())conAdulto('Para conectar este aparato con el tablero de la familia.',()=>unirse(t));else unirse(t)}
