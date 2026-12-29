@@ -356,7 +356,7 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
   ].map(([tema,l])=>({tema,lista:l.split('\n').map(r=>{const[clave,emoji,nombre,pedido]=r.split('|');return{clave,emoji,nombre,pedido}})}));
   const ICONOS=DIBUJOS.flatMap(g=>g.lista.map(x=>x.clave));
   const COLORES=['carmin','indigo','hoja'];
-  const DIEZ=10,TOPE=200,COMO=['','facil','ayuda','costo'];
+  const DIEZ=10,TOPE=1000,COMO=['','facil','ayuda','costo'];
   let n=0;
   const id=()=>Date.now().toString(36)+(n++).toString(36)+Math.random().toString(36).slice(2,7);
   const fecha=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
@@ -518,7 +518,10 @@ let E,yo,dia=L.fecha(),visto={},familia=false,lunes=null,mesVisto=null,diaVisto=
 const DIAS=['Lunes','Martes','Miércoles','Jueves','Viernes','Sábado','Domingo'],MESES=['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
 const COMO={facil:'😄 Me salió fácil',ayuda:'🤗 Con ayuda',costo:'😅 Me costó'};
 const relato=x=>[COMO[x.como],x.nota&&`“${x.nota}”`].filter(Boolean).join(': ');
-function leer(){let crudo=null;try{crudo=localStorage.getItem(CLAVE);if(crudo)return L.validar(JSON.parse(crudo))}catch{if(crudo){try{localStorage.setItem(CLAVE+'-danado-'+Date.now(),crudo)}catch{}$('errorGuardar').textContent='No se pudieron leer los datos guardados. Se apartó una copia y se empezó de nuevo.'}}return L.inicial()}
+function leer(){let crudo=null;try{crudo=localStorage.getItem(CLAVE);if(crudo)return L.validar(JSON.parse(crudo))}catch{if(crudo){try{localStorage.setItem(CLAVE+'-danado-'+Date.now(),crudo)}catch{}$('errorGuardar').textContent='No se pudieron leer los datos guardados. Se apartó una copia y se empezó de nuevo.'}}return recuperar()}
+// Si este aparato comparte tablero y perdió el suyo, olvida lo último sincronizado para volver a tomar el de la familia.
+// Sin esto, un tablero vacío se leería como que alguien borró todo.
+function recuperar(){const n=leerNube();if(!n)return L.inicial();try{localStorage.setItem(CNUBE,JSON.stringify({secreto:n.secreto,marca:'',base:null,pin:n.pin||''}))}catch{}$('errorGuardar').textContent='';try{return L.validar(n.base)}catch{return L.inicial()}}
 let alGuardar=()=>{};
 function guardar(){try{localStorage.setItem(CLAVE,JSON.stringify(E));alGuardar();return true}catch{$('errorGuardar').textContent='Este navegador no está guardando los datos. Descargá una copia antes de cerrar.';return false}}
 let tAviso;function decir(t){$('aviso').textContent=t;clearTimeout(tAviso);tAviso=setTimeout(()=>$('aviso').textContent='',6000)}
@@ -711,7 +714,7 @@ async function cargar(e){const f=e.target.files[0];e.target.value='';if(!f)retur
 
 // Varios aparatos con el mismo tablero. PROYECTO es el de Firebase; vacío, cada aparato va por su cuenta.
 // Lo compartido viaja cifrado: la clave sale del enlace de la familia y nunca se envía.
-const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=1,CADA=10000;
+const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=2,CADA=10000;
 let nube=null,estadoNube='',verQR=false,panelViejo=false,tNube,llaves=null;
 const b64=b=>{let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t)},deb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const b64enlace=b=>b64(b).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
