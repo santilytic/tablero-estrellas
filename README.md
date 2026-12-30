@@ -25,7 +25,10 @@ Es opcional. En **Adultos > Varios aparatos** se comparte el tablero y se conect
 
 ## Cómo funciona
 
-- Las tareas están en repisas: las de hoy, las que pueden hacerse cualquier día de la semana y las ya hechas. Se toca la que se hizo y un adulto confirma con el PIN. Recién ahí suma.
+- Cada perfil abre en **la casa**, una maqueta en 3D. Se toca una tarea, el muñeco camina hasta el lugar, la hace y la casa queda ordenada. El lugar sale del dibujo de la tarea (`LUGAR` en `index.html`); las que no tienen uno van al pizarrón. Afuera crece una flor por cada tarea confirmada de la semana, hasta 42.
+- **Ver las repisas** cambia a la vista de siempre. Cada aparato recuerda la que eligió, y si no puede con el 3D muestra las repisas solo.
+- La casa se dibuja con WebGL, sin bibliotecas. Solo trabaja mientras algo se mueve y baja la definición si el aparato va lento.
+- En las repisas, las tareas están así: las de hoy, las que pueden hacerse cualquier día de la semana y las ya hechas. Se toca la que se hizo y un adulto confirma con el PIN. Recién ahí suma.
 - Para anotar algo de otro día se elige **Ayer** u **Otro día** antes de tocar la tarea. No se pueden elegir días futuros, y vuelve solo a hoy tras 3 minutos sin tocar la pantalla.
 - En **Adultos > Historial** están todas las tareas y canjes, por persona y por día. Un adulto puede borrar cualquier entrada; si esas estrellas ya se usaron, primero hay que borrar el canje.
 - El muñeco avanza hacia la estrella del día con cada tarea marcada. Esa estrella es solo la meta de hoy, no suma puntos.
