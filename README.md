@@ -26,7 +26,7 @@ Es opcional. En **Adultos > Varios aparatos** se comparte el tablero y se conect
 ## Cómo funciona
 
 - Cada perfil abre en **la casa**, una maqueta en 3D. Se toca una tarea, el muñeco camina hasta el lugar, la hace y la casa queda ordenada. El lugar sale del dibujo de la tarea (`LUGAR` en `index.html`); las que no tienen uno van al pizarrón. Afuera crece una flor por cada tarea confirmada de la semana, hasta 42.
-- **Todo está dentro de la casa.** Ocupa la pantalla entera y cada opción se abre desde un objeto: el puesto (premios), el cofre (premios canjeados), el buzón (pedirle algo a un adulto), el almanaque (elegir el día), el retrato (la familia) y la casita con candado (adultos). La cámara se acerca y la hoja se abre al costado, o abajo en el celular.
+- **Todo está dentro de la casa.** Ocupa la pantalla entera y cada opción se abre desde un objeto: el puesto (premios), el cofre (premios canjeados), el buzón (pedirle algo a un adulto), el almanaque (historial: qué se hizo y qué no cada día, y marcar en una fecha anterior), el retrato (la familia) y la casita con candado (adultos). La cámara se acerca y la hoja se abre al costado, o abajo en el celular.
 - **Ver las repisas**, en Adultos, cambia ese aparato a la vista sin 3D. Si un aparato no puede con el 3D, la muestra solo.
 - La casa se dibuja con WebGL, sin bibliotecas. Solo trabaja mientras algo se mueve y baja la definición si el aparato va lento.
 - En las repisas, las tareas están así: las de hoy, las que pueden hacerse cualquier día de la semana y las ya hechas. Se toca la que se hizo y un adulto confirma con el PIN. Recién ahí suma.

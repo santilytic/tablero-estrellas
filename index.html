@@ -107,9 +107,15 @@ main{max-width:1280px;margin:auto;padding:14px 28px 36px;display:grid;gap:22px 4
 #dlgHoja .vidrio{background:none;padding:0}#dlgHoja .ventana .estrella{max-height:44dvh}#dlgHoja .perfiles{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}#dlgHoja .perfil .estrella{height:auto}#dlgHoja .perfil .cuenta{font-size:1.15rem}#dlgHoja .perfil .sigue{font-size:.95rem}
 #dlgHoja .almanaque,#dlgHoja .medidas{grid-template-columns:minmax(0,1fr)}#dlgHoja .hoja{padding:10px 0;background:none}#dlgHoja .nombres i{display:none}
 #dlgHoja .medida,#dlgHoja .obra,#dlgHoja .detalle{background:#26223809}
-#dlgHoja .cuando{display:grid;gap:12px}#dlgHoja .cuando button{min-height:66px;font-size:1.2rem}#dlgHoja #diaFecha{bottom:0}
-#dlgHoja .toldo{--luz:#f6dfb4}
-.verMes{margin-top:18px}
+.elegirdia{display:flex;gap:8px}.elegirdia button{width:56px;padding:0;font-size:1.6rem;flex:none}.elegirdia input{flex:1;text-align:center;font-weight:600}
+.semana7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0 18px}.semana7 .dia{padding:6px 2px 8px}.semana7 .dia small{font-size:.9rem;font-weight:600;color:var(--suave)}
+.repaso h3{font-size:1.35rem}.repaso .deuno{border-top:1px solid var(--linea);margin-top:14px;padding-top:14px}
+.repaso h4{display:flex;align-items:center;gap:10px;margin:0;font-size:1.2rem}.repaso h4 svg{width:34px;height:56px}.repaso h4 small{font-size:1rem;font-weight:400;color:var(--suave)}
+.repaso ul{list-style:none;margin:8px 0 0;padding:0}.repaso li{display:grid;grid-template-columns:34px 44px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:54px;overflow-wrap:anywhere}.repaso li>svg{width:44px;height:44px}
+.repaso .sello{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-style:normal;background:#417a36;color:#fff}
+.repaso .espera .sello{background:#fbe7ae;color:var(--tinta)}.repaso .falta .sello{background:none;box-shadow:inset 0 0 0 2.5px #8f1f33;color:#8f1f33}.repaso li small{display:block;color:var(--suave);font-size:1rem}.repaso li em{font-style:normal;font-weight:600;white-space:nowrap}.repaso .falta em{color:#8f1f33}
+.repaso .resta .sello{background:none;box-shadow:inset 0 0 0 2.5px #26223859}.repaso .resta em{color:var(--suave);font-weight:400}.elegirdia button:disabled{opacity:.35}
+.repaso .marcaeste{margin-top:10px;background:var(--c);color:#fff}
 @media(max-aspect-ratio:1/1){
   .juego dialog,.juego #dlgLugar,.juego #dlgPedido,.juego #dlgComo{margin:auto auto 0;width:100%;max-width:760px;max-height:68dvh;border-radius:28px 28px 0 0}
   .juego #dlgPanel{max-height:88dvh}.juego dialog .aviso:not(.error){bottom:auto;top:12px;border-radius:22px}.juego #dlgPin{margin:auto;width:min(400px,calc(100vw - 20px))}.juego #dlgPedido{max-height:80dvh}
@@ -254,7 +260,7 @@ dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;backgr
   .munecos{width:100%;justify-content:space-around;gap:0;min-height:108px}.muneco,.muneco:hover{padding:0 2px}
   .muneco svg{height:74px}.muneco.peque svg{height:58px}.muneco[aria-pressed=false] svg{height:58px}.muneco.peque[aria-pressed=false] svg{height:46px}
   .muneco span{padding:4px 8px;font-size:1rem}
-  .cartel,.cartel:hover{max-width:130px;min-height:44px;padding:3px 9px 3px 4px;gap:4px}.cartel svg,.cartel.dibujo svg{display:block;width:34px;height:34px}.cartel:not(.afuera) b{display:none}.cartel.afuera b{font-size:.95rem}.cartel.cosa svg{width:28px;height:28px}.cartel small i{width:8px;height:8px}
+  .cartel,.cartel:hover{max-width:130px;min-height:44px;padding:3px 9px 3px 4px;gap:4px}.cartel svg,.cartel.dibujo svg{display:block;width:34px;height:34px}.cartel:not(.afuera) b{display:none}.cartel.afuera{max-width:170px}.cartel.afuera b{font-size:.95rem}.repaso li{grid-template-columns:32px 38px minmax(0,1fr) auto;gap:8px;padding:4px 0}.repaso li>svg{width:38px;height:38px}.repaso li em{white-space:normal;max-width:78px;text-align:right;line-height:1.15}.cartel.cosa svg{width:28px;height:28px}.cartel small i{width:8px;height:8px}
   .ventana{position:static;max-width:420px;justify-self:center;width:100%}.estrella{max-height:34vh}
   .toldo{--t:calc((100cqw + 16px)/9)}.puesto{padding:44px 6px 16px}.puesto .cabeza{padding:0 10px}.puesto .repisa{grid-template-columns:repeat(auto-fill,minmax(145px,1fr))}
   .mostrador{padding:10px 16px;gap:6px 14px;min-height:76px}.mostrador>svg{width:52px;height:52px}.mostrador p{flex-basis:180px;font-size:1rem}
@@ -277,7 +283,8 @@ dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;backgr
     <div class="vidrio"><div id="estrella"></div></div>
     <p class="cuenta" id="cuenta"></p><p class="alcanza" id="alcanza" hidden></p><p class="sigue" id="sigue"></p>
   </section>
-  <section class="tareas" aria-labelledby="tTareas"><div class="cabeza"><h2 id="tTareas"></h2><div class="botones"><button id="abrirPedido">Pedirle algo a un adulto</button><button id="cambiaVista"></button></div></div><div class="cuando" role="group" aria-label="Qué día se hizo"><button id="diaHoy">Hoy</button><button id="diaAyer">Ayer</button><button id="diaOtro">Otro día</button><input type="date" id="diaFecha" min="2020-01-01" tabindex="-1" aria-hidden="true"></div><p id="otroAviso" class="otroaviso" hidden></p><div class="camino" id="camino"></div><div class="casa" id="casa" role="group" aria-label="La casa: tocá la tarea que hiciste" hidden><div id="carteles"></div><button id="marcador"></button><button id="volverHoy" hidden></button><div class="giros"><button id="giraIzq" aria-label="Girar la casa a la izquierda">↺</button><button id="giraDer" aria-label="Girar la casa a la derecha">↻</button></div></div><div class="repisas" id="tareas"></div></section>
+  <section class="tareas" aria-labelledby="tTareas"><div class="cabeza"><h2 id="tTareas"></h2><div class="botones"><button id="abrirPedido">Pedirle algo a un adulto</button><button id="verHistorial">Historial</button><button id="cambiaVista"></button></div></div><div class="cuando" role="group" aria-label="Qué día se hizo"><button id="diaHoy">Hoy</button><button id="diaAyer">Ayer</button><button id="diaOtro">Otro día</button><input type="date" id="diaFecha" min="2020-01-01" tabindex="-1" aria-hidden="true"></div><p id="otroAviso" class="otroaviso" hidden></p><div class="camino" id="camino"></div><div class="casa" id="casa" role="group" aria-label="La casa: tocá la tarea que hiciste" hidden><div id="carteles"></div><button id="marcador"></button><button id="volverHoy" hidden></button><div class="giros"><button id="giraIzq" aria-label="Girar la casa a la izquierda">↺</button><button id="giraDer" aria-label="Girar la casa a la derecha">↻</button></div></div><div class="repisas" id="tareas"></div></section>
+  <section class="repaso" id="repaso" aria-label="Historial por día" hidden><div class="elegirdia"><button id="repAntes" aria-label="Semana anterior">‹</button><input type="date" id="repFecha" aria-label="Elegir un día" min="2020-01-01"><button id="repSigue" aria-label="Semana siguiente">›</button></div><div id="repasoCuerpo"></div></section>
   <section class="canjes" id="canjes" aria-labelledby="tCanjes"></section>
   <section class="premios" aria-labelledby="tPremios"><div class="toldo" aria-hidden="true"></div><div class="puesto"><div class="cabeza"><h2 id="tPremios">Para disfrutar juntos</h2><p class="monedero" id="monedero"></p></div><div class="repisa" id="premios"></div></div><div class="mostrador" id="mostrador" aria-live="polite"></div></section>
   <p class="aviso error" id="errorGuardar" role="alert"></p>
@@ -458,6 +465,13 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
   const otroMes=(dia,n)=>{const[a,m]=dia.split('-').map(Number);return fecha(new Date(a,m-1+n,1,12))};
   // Lo hecho en un día, agrupado por persona; lista es false si falta confirmar.
   const delDia=(e,dia)=>e.gente.flatMap(p=>[...e.historial.filter(m=>m.tipo==='gana'&&m.persona===p.id&&m.dia===dia).map(m=>({persona:p.id,tarea:m.tarea,nombre:m.nombre,lista:true})),...e.espera.filter(m=>m.persona===p.id&&m.dia===dia).map(m=>({persona:p.id,tarea:m.tarea,nombre:m.nombre,lista:false}))]);
+  // Desde qué día existe una tarea: su código empieza con el momento en que se creó. Las que vienen de fábrica, desde el primer día usado.
+  const nacio=(e,t)=>{const ms=t.id.length>13?parseInt(t.id.slice(0,8),36):NaN;return ms>1.7e12&&ms<4e12?fecha(new Date(ms)):[...e.historial,...e.espera].reduce((a,m)=>a&&a<m.dia?a:m.dia,'')};
+  // Qué hizo y qué no una persona en un día. "libre" es lo que ese día no era obligatorio, como las tareas de algunas veces por semana.
+  function repaso(e,persona,dia){
+    const ya=l=>l.filter(m=>(m.tipo||'gana')==='gana'&&m.persona===persona&&m.dia===dia).map(m=>({tarea:m.tarea,nombre:m.nombre,estrellas:m.estrellas,como:m.como,nota:m.nota})),r={hechas:ya(e.historial),espera:ya(e.espera),faltan:[],libres:[]};
+    for(const t of e.tareas){if(!t.personas.includes(persona)||!vigente(t,dia))continue;const st=estado(e,t.id,persona,dia);if(st==='lista'||st==='espera'||dia<(nacio(e,t)||dia))continue;(st==='libre'&&tocaHoy(e,t,persona,dia)?r.faltan:r.libres).push({tarea:t.id,nombre:t.nombre,estrellas:t.estrellas})}
+    return r}
   const todos=(e,hechas)=>e.gente.length>1&&e.gente.every(p=>hechas.some(x=>x.lista&&x.persona===p.id));
   function resumen(e,persona,dias){
     const ms=e.historial.filter(m=>m.tipo==='gana'&&m.persona===persona&&dias.includes(m.dia)).sort((a,b)=>a.dia<b.dia?-1:a.dia>b.dia?1:0),por=new Map();
@@ -545,7 +559,7 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
   const lugarDe=icono=>LUGAR[icono]||'pizarron';
   // Las tareas de una persona en un día, agrupadas por lugar: [{lugar,tareas:[{t,st}]}].
   function enCasa(e,persona,dia){const r=new Map();for(const t of e.tareas){if(!t.personas.includes(persona)||!vigente(t,dia))continue;const l=lugarDe(t.icono);if(!r.has(l))r.set(l,[]);r.get(l).push({t,st:estado(e,t.id,persona,dia)})}return[...r].map(([lugar,tareas])=>({lugar,tareas}))}
-  return{LUGAR,lugarDe,enCasa,meta,puntas,mezclar,qr,TOPE,disfrutar,canjes,huella,tocaHoy,camino,enSemana,DIBUJOS,ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
+  return{nacio,repaso,LUGAR,lugarDe,enCasa,meta,puntas,mezclar,qr,TOPE,disfrutar,canjes,huella,tocaHoy,camino,enSemana,DIBUJOS,ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,pedir,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
 })();
 </script>
 <script>
@@ -809,13 +823,13 @@ function abrirLugar(lugar,p,q){
   $('lugLista').replaceChildren(h('div',{className:'repisa'},...[...libres,...de('espera'),...de('lista'),...de('semana')].map(({t})=>objeto(t,p,q,()=>hacerEnCasa(t,p,q,lugar)))));
   $('dlgLugar').showModal();$('dlgLugar').scrollTop=0}
 // ---------- lo que se abre desde los objetos de la casa
-const DEHOJA={estrella:['.ventana',p=>'La estrella de '+p.nombre],premios:['.premios',()=>'El puesto de premios'],canjes:['.canjes',p=>'El cofre de '+p.nombre],familia:['#familia',()=>'La familia'],dia:['.cuando',()=>'¿Qué día querés marcar?']};
-let hoja='',abriendo=false,hueco=null;
+const DEHOJA={estrella:['.ventana',p=>'La estrella de '+p.nombre],premios:['.premios',()=>'El puesto de premios'],canjes:['.canjes',p=>'El cofre de '+p.nombre],familia:['#familia',()=>'La familia'],dia:['#repaso',()=>'Historial']};
+let hoja='',repDia='',abriendo=false,hueco=null;
 function devolver(){if(hueco)hueco.replaceWith($('hojaCuerpo').firstChild);hueco=null;$('hojaCuerpo').replaceChildren();hoja=''}
 // Trae a la hoja la misma parte que se usa en las repisas; al cerrar vuelve a su lugar.
 function abrirHoja(k){
   devolver();const[sel,titulo]=DEHOJA[k],s=document.querySelector(sel);hoja=k;hueco=document.createComment('');s.before(hueco);$('hojaCuerpo').append(s);$('hojaTitulo').textContent=titulo(E.gente.find(x=>x.id===yo));
-  if(k==='familia')lunes=mesVisto=diaVisto=mesPintado=null;if(k==='dia')$('hojaCuerpo').append(h('button',{className:'simple verMes',onclick:()=>{Casa.enfocar('familia');abrirHoja('familia');$('tMes').scrollIntoView({block:'center'})}},'Ver qué hicimos cada día'));
+  if(k==='familia')lunes=mesVisto=diaVisto=mesPintado=null;if(k==='dia')repDia=otroDia||dia;
   pintar();if(!$('dlgHoja').open)$('dlgHoja').showModal();$('dlgHoja').scrollTop=0}
 // La cámara se acerca, el muñeco va hasta ahí y recién entonces se abre.
 function acercar(lugar,abrir){
@@ -837,7 +851,7 @@ function pintarCasa(p,q,s){
   cosa('cofre','cofre','🧰','Mi cofre',guardados?guardados+' por disfrutar':'',()=>abrirHoja('canjes'),A);
   if(p.peque&&!otroDia&&E.gente.some(g=>!g.peque))cosa('buzon','buzon','💌','Pedir algo','',abrirPedido,A);
   cosa('taller','taller','🔑','Adultos',E.espera.length?E.espera.length+' por confirmar':'',()=>$('abrirAdultos').click(),{afuera:true,avisa:E.espera.length>0});
-  cosa('almanaque','almanaque','📅',otroDia?corta(q):'Hoy','',()=>abrirHoja('dia'),{avisa:!!otroDia});
+  cosa('almanaque','almanaque','📅','Historial',otroDia?corta(q):'',()=>abrirHoja('dia'),{afuera:true,avisa:!!otroDia});
   cosa('familia','familia','🖼️','La familia','',()=>abrirHoja('familia'));
   const c=L.camino(E,p.id,dia);
   $('marcador').replaceChildren(svg(estrella(L.puntas(s,L.meta(E,s)),COLOR[p.color],10)),h('span',{},h('b',{},pl(s)),h('small',{},!c.total?'Hoy podés elegir':c.hechas===c.total?'¡Todo hecho hoy!':`Hiciste ${c.hechas} de ${c.total}`)));
@@ -872,7 +886,7 @@ function pintar(){
   // q es el día que se está marcando: hoy, salvo que se elija uno anterior.
   const q=otroDia||dia,ayer=L.mover(dia,-1);
   const hay3d=!familia&&vista==='casa'&&(($('casa').hidden=false),Casa.iniciar($('casa'))),enCasa=hay3d;
-  $('casa').hidden=!enCasa;document.body.classList.toggle('juego',enCasa);if(!enCasa&&hoja)$('dlgHoja').close();$('cambiaVista').hidden=vista==='casa'&&!hay3d;$('cambiaVista').textContent=vista==='casa'?'Ver las repisas':'Ver la casa';
+  $('casa').hidden=!enCasa;document.body.classList.toggle('juego',enCasa);if(!enCasa&&hoja&&hoja!=='dia')$('dlgHoja').close();$('repaso').hidden=hoja!=='dia';if(hoja==='dia')pintarRepaso();$('cambiaVista').hidden=vista==='casa'&&!hay3d;$('cambiaVista').textContent=vista==='casa'?'Ver las repisas':'Ver la casa';
   $('tTareas').textContent=(!otroDia?'Hoy':q===ayer?'Ayer':fechaLarga(q))+', '+p.nombre;
   for(const[i,x]of[['diaHoy',!otroDia],['diaAyer',q===ayer],['diaOtro',!!otroDia&&q!==ayer]])$(i).setAttribute('aria-pressed',String(x));
   $('otroAviso').hidden=!otroDia;$('otroAviso').textContent=otroDia?`Lo que marques queda con fecha del ${fechaLarga(q).toLowerCase()}.`:'';
@@ -908,10 +922,13 @@ let sugerido='';
 let tDia;const esperarDia=()=>{clearTimeout(tDia);if(otroDia)tDia=setTimeout(()=>{if(document.querySelector('dialog[open]'))return esperarDia();otroDia='';pintar()},180000)};
 function elegirDia(d){if(d>dia){decir('Ese día todavía no llegó. Elegí hoy o uno anterior.');return}otroDia=d===dia?'':d;decir('');pintar();esperarDia()}
 for(const e of['pointerdown','keydown'])addEventListener(e,esperarDia,true);
-const elegirDiaEn=d=>{if(hoja==='dia'&&d<=dia)$('dlgHoja').close();elegirDia(d)};$('volverHoy').onclick=()=>elegirDia(dia);
-$('diaHoy').onclick=()=>elegirDiaEn(dia);$('diaAyer').onclick=()=>elegirDiaEn(L.mover(dia,-1));
+$('verHistorial').onclick=()=>abrirHoja('dia');
+const verDia=d=>{repDia=d>dia?dia:d;pintarRepaso()};$('repAntes').onclick=()=>verDia(L.mover(repDia,-7));$('repSigue').onclick=()=>verDia(L.mover(repDia,7));
+$('repFecha').onchange=e=>{if(/^20\d\d-\d\d-\d\d$/.test(e.target.value))verDia(e.target.value);else e.target.value=repDia};
+$('volverHoy').onclick=()=>elegirDia(dia);
+$('diaHoy').onclick=()=>elegirDia(dia);$('diaAyer').onclick=()=>elegirDia(L.mover(dia,-1));
 $('diaOtro').onclick=()=>{const f=$('diaFecha');f.max=dia;f.value=otroDia||'';try{f.showPicker()}catch{f.focus();f.click()}};
-$('diaFecha').onchange=e=>{if(/^20\d\d-\d\d-\d\d$/.test(e.target.value))elegirDiaEn(e.target.value)};
+$('diaFecha').onchange=e=>{if(/^20\d\d-\d\d-\d\d$/.test(e.target.value))elegirDia(e.target.value)};
 $('abrirPedido').onclick=abrirPedido;function abrirPedido(){$('formPedido').reset();sugerido='';$('pedFalla').textContent='';
   const adultos=E.gente.filter(g=>!g.peque);
   $('pedQuien').replaceChildren(...adultos.map(g=>radio('pedQuien',g.id,g.nombre)));
@@ -945,6 +962,19 @@ function flor(hechas,demora){
   if(!hechas.length)return'<svg viewBox="-50 -50 100 100" aria-hidden="true"><circle r="5" fill="#26223830"/></svg>';
   return'<svg viewBox="-50 -50 100 100" aria-hidden="true">'+hechas.map((x,i)=>{const c=COLOR[E.gente.find(p=>p.id===x.persona).color];return`<g transform="rotate(${i*360/n})"><path class="petalo${demora===null?'':' brota'}" style="animation-delay:${demora+i*40}ms" d="M0-7C${-w*1.3}-18 ${-w*1.3}-40 0-48 ${w*1.3}-40 ${w*1.3}-18 0-7z" fill="${c}" fill-opacity="${x.lista?.85:.12}" stroke="${c}" stroke-width="${x.lista?0:2.5}"/></g>`}).join('')+`<circle r="${L.todos(E,hechas)?14:9}" fill="${L.todos(E,hechas)?'#f0b429':'#fffdf6'}" stroke="#262238" stroke-opacity=".25" stroke-width="1.5"/></svg>`}
 const fechaLarga=d=>{const[a,m,n]=d.split('-').map(Number);return DIAS[(new Date(a,m-1,n,12).getDay()+6)%7]+' '+n+' de '+MESES[m-1]};
+// Qué se hizo y qué no en el día elegido, primero de quien está jugando.
+function pintarRepaso(){
+  const foco=document.activeElement?.id,d=repDia,hoy=d===dia,sem=L.semana(d),f=$('repFecha');f.max=dia;if(document.activeElement!==f||f.value!==d)f.value=d;$('repSigue').disabled=sem.includes(dia);
+  const fila=(clase,sello,x,dice)=>{const t=E.tareas.find(y=>y.id===x.tarea),cuenta=relato(x);return h('li',{className:clase},h('i',{className:'sello','aria-hidden':'true'},sello),t?svg(icono(t.icono)):h('span'),h('span',{},x.nombre,...(cuenta?[h('small',{},cuenta)]:[])),h('em',{},dice))};
+  const uno=p=>{const r=L.repaso(E,p.id,d),hizo=r.hechas.length+r.espera.length,total=hizo+r.faltan.length,o=h('div',{className:'deuno'},h('h4',{},svg(muneco(p)),h('span',{},p.nombre,' ',h('small',{},total?`hizo ${hizo} de ${total}`:'sin tareas ese día'))),
+    h('ul',{},...r.hechas.map(x=>fila('hecha','✓',x,'+'+x.estrellas)),...r.espera.map(x=>fila('espera','…',x,'Falta confirmar')),...r.faltan.map(x=>fila(hoy?'resta':'falta',hoy?'':'✕',x,hoy?'Por hacer':'Sin hacer'))),
+    ...(r.libres.length?[h('p',{className:'nota'},'No '+(hoy?'hace':'hacía')+' falta '+(hoy?'hoy':'ese día')+': '+r.libres.map(x=>x.nombre.toLowerCase()).join(', ')+'.')]:[]));return o};
+  $('repasoCuerpo').replaceChildren(h('div',{className:'semana7'},...sem.map((x,i)=>{const n=h('span',{className:'num'},String(+x.slice(8))),l=h('small',{},DIAS[i].slice(0,3));if(x>dia)return h('div',{className:'dia futuro'},l,n);const c=L.delDia(E,x).length;
+      return h('button',{id:'rep-'+x,className:'dia'+(x===dia?' hoy':''),'aria-pressed':String(x===d),'aria-label':(x===dia?'Hoy, ':'')+fechaLarga(x)+': '+(c?c+(c===1?' tarea hecha':' tareas hechas'):'nada hecho'),onclick:()=>verDia(x)},l,n,svg(flor(L.delDia(E,x),null)))})),
+    h('h3',{'aria-live':'polite'},(hoy?'Hoy, ':'')+(hoy?fechaLarga(d).toLowerCase():fechaLarga(d))),
+    ...(d===(otroDia||dia)?[]:[h('button',{className:'marcaeste',onclick:()=>{$('dlgHoja').close();elegirDia(d)}},hoy?'Volver a marcar tareas de hoy':'Marcar una tarea de este día')]),
+    ...[...E.gente].sort((a,b)=>(b.id===yo)-(a.id===yo)).map(uno));
+  if(foco?.startsWith('rep-'))$(foco)?.focus({preventScroll:true})}
 function calendario(){
   const base=mesVisto||L.otroMes(dia,0),actual=base===L.otroMes(dia,0),[anio,m]=base.split('-').map(Number),animar=mesPintado!==base;mesPintado=base;
   const elegido=diaVisto||(actual?dia:''),tar=n=>n===1?'1 tarea':n+' tareas';
@@ -1054,7 +1084,7 @@ async function cargar(e){const f=e.target.files[0];e.target.value='';if(!f)retur
 
 // Varios aparatos con el mismo tablero. PROYECTO es el de Firebase; vacío, cada aparato va por su cuenta.
 // Lo compartido viaja cifrado: la clave sale del enlace de la familia y nunca se envía.
-const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=2,CADA=10000,VERSION=5,LATIDO=300000,CAPARATO=CLAVE+'-aparato';
+const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=2,CADA=10000,VERSION=6,LATIDO=300000,CAPARATO=CLAVE+'-aparato';
 let nube=null,estadoNube='',verQR=false,panelViejo=false,tNube,llaves=null,buscarVersion=()=>{};
 const b64=b=>{let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t)},deb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const b64enlace=b=>b64(b).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
