@@ -132,6 +132,9 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0 0 7px;font-wei
 .aquien span{display:grid;justify-items:center;gap:4px;padding:10px 4px;border-radius:18px;background:#2622380d;font-weight:600;text-align:center;overflow-wrap:anywhere}.aquien svg{height:66px}
 .aquien input:checked+span{background:color-mix(in srgb,var(--c) 15%,#fff);box-shadow:inset 0 0 0 3px var(--c)}.aquien input:checked+span::after{content:"✓";position:absolute;right:6px;top:6px;width:26px;line-height:26px;border-radius:50%;background:var(--c);color:#fff}.aquien input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:3px}
 .cinco{grid-template-columns:repeat(5,minmax(0,1fr))}#pedVeces{margin-top:8px}#dlgPedido .dibujos{max-height:min(250px,34vh)}#dlgPedido .falla:empty{display:none}
+/* La casa queda libre: solo un puntito donde hay algo para hacer. */
+.juego .cartel:not(.cosa),.juego .cartel:not(.cosa):hover{width:44px;height:44px;min-height:0;padding:0;justify-content:center;background:none;box-shadow:none}.juego .cartel:not(.cosa)>*{display:none!important}
+.juego .cartel:not(.cosa)::before{content:attr(data-n);width:32px;height:32px;border-radius:50%;border:3px solid #fff;background:var(--perla);color:var(--tinta);font-weight:700;font-size:1rem;display:grid;place-items:center;box-shadow:0 2px 4px #26223855}.juego .cartel.algundia::before{background:#fff8e2}.juego .cartel.lista::before{background:#417a36;color:#fff}.juego .cartel.espera::before{background:#fbe7ae}
 @media(max-aspect-ratio:1/1){
   .juego dialog,.juego #dlgLugar,.juego #dlgPedido,.juego #dlgComo{margin:auto auto 0;width:100%;max-width:760px;max-height:68dvh;border-radius:28px 28px 0 0}
   .juego #dlgPanel{max-height:88dvh}.juego dialog .aviso:not(.error){bottom:auto;top:12px;border-radius:22px}.juego #dlgPin{margin:auto;width:min(400px,calc(100vw - 20px))}.juego #dlgPedido{max-height:80dvh}
@@ -140,9 +143,7 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0 0 7px;font-wei
   #marcador .estrella{width:48px;height:48px}#marcador,#marcador:hover{left:8px;top:8px;padding:4px 16px 4px 6px}#volverHoy{top:78px;width:max-content;max-width:calc(100vw - 16px)}
   .juego dialog{padding:20px 16px}.juego #dlgRueda{--r:128px;--b:108px}.rueda button{font-size:1rem}.rueda svg{width:38px;height:38px}
   #dlgHoja>.cabeza{top:-20px;margin:-20px -16px 12px;padding:14px 16px 8px}}
-@media(max-width:820px),(max-height:520px){/* En el celular la casa queda libre: solo un puntito donde hay algo para hacer. */
-  .juego .cartel:not(.cosa),.juego .cartel:not(.cosa):hover{width:36px;height:36px;min-height:0;padding:0;justify-content:center;background:none;box-shadow:none}.juego .cartel:not(.cosa)>*{display:none!important}
-  .juego .cartel:not(.cosa)::before{content:attr(data-n);width:26px;height:26px;border-radius:50%;border:3px solid #fff;background:var(--perla);color:var(--tinta);font-weight:700;font-size:.85rem;display:grid;place-items:center;box-shadow:0 2px 4px #26223855}.juego .cartel.algundia::before{background:#fff8e2}.juego .cartel.lista::before{background:#417a36;color:#fff}.juego .cartel.espera::before{background:#fbe7ae}}
+@media(max-width:820px),(max-height:520px){.juego .cartel:not(.cosa),.juego .cartel:not(.cosa):hover{width:36px;height:36px}.juego .cartel:not(.cosa)::before{width:26px;height:26px;font-size:.85rem}}
 @media(max-height:520px){.juego #dlgRueda{--r:118px;--b:100px}.rueda svg{width:34px;height:34px}.juego .muneco svg,.juego .muneco.peque svg,.juego .muneco[aria-pressed=true] svg{width:46px!important;height:46px!important}}
 .repisas{display:grid;gap:26px;margin-top:14px}.repisas h3{font-size:1.1rem;font-weight:600;margin-bottom:10px}
 .repisa{display:grid;grid-template-columns:repeat(auto-fill,minmax(148px,1fr));gap:20px 0;overflow-x:clip;padding-top:8px}
@@ -887,8 +888,8 @@ function pintarCasa(p,q,s){
     const l=[...tareas].sort((a,b)=>orden(a.st)-orden(b.st)),{t,st}=l[0],varias=l.length>1,faltan=l.filter(x=>x.st==='libre'),hoy=faltan.some(x=>otroDia||L.tocaHoy(E,x.t,p.id,q)),clase=faltan.length?(hoy?'':'algundia'):st==='espera'?'espera':'lista';
     const nota=faltan.length?(varias?[faltan.length===1?'queda 1':'quedan '+faltan.length]:Array.from({length:t.estrellas},()=>h('i'))):[st==='espera'?'⏳':'✓'];
     const nombre=varias?LUGARES[lugar]:t.nombre;
-    const el=h('button',{id:'l-'+lugar,className:'cartel '+clase+(lugar==='pizarron'?' dibujo':''),'data-n':faltan.length>1?faltan.length:faltan.length?'':st==='espera'?'…':'✓','aria-label':varias?`${nombre}: ${faltan.length?(faltan.length===1?'queda 1 tarea':'quedan '+faltan.length+' tareas'):'todo hecho'}`:st==='libre'?'La hice: '+nombre:nombre+(st==='espera'?', falta confirmarla':', hecha'),onclick:()=>{
-      if(Casa.ocupada()||abriendo)return;if(st==='libre'&&!varias&&!matchMedia('(max-width:820px),(max-height:520px)').matches)return hacerEnCasa(t,p,q,lugar);acercar(lugar,()=>abrirLugar(lugar,p,q))}},svg(icono(t.icono)),h('span',{},h('b',{},nombre),h('small',{},...nota)));
+    const el=h('button',{id:'l-'+lugar,className:'cartel '+clase+(lugar==='pizarron'?' dibujo':''),title:nombre,'data-n':faltan.length>1?faltan.length:faltan.length?'':st==='espera'?'…':'✓','aria-label':varias?`${nombre}: ${faltan.length?(faltan.length===1?'queda 1 tarea':'quedan '+faltan.length+' tareas'):'todo hecho'}`:st==='libre'?nombre+', por hacer':nombre+(st==='espera'?', falta confirmarla':', hecha'),onclick:()=>{
+      if(Casa.ocupada()||abriendo)return;acercar(lugar,()=>abrirLugar(lugar,p,q))}},svg(icono(t.icono)),h('span',{},h('b',{},nombre),h('small',{},...nota)));
     return{lugar,el,falta:faltan.length>0}});
   const cosa=(lugar,id,dibujo,nombre,nota,abrir,o={})=>carteles.push({lugar,el:h('button',{id:'l-'+id,className:'cartel cosa'+(o.afuera?' afuera':'')+(o.avisa?' avisa':''),'aria-label':nombre+(nota?': '+nota:''),onclick:()=>acercar(lugar,abrir)},svg('<svg viewBox="0 0 80 80" aria-hidden="true"><text class="emoji" x="40" y="42">'+dibujo+'</text></svg>'),h('span',{},h('b',{},nombre),...(nota?[h('small',{},nota)]:[])))});
   const n=E.premios.filter(z=>z.cuesta<=s).length,guardados=L.canjes(E,p.id).filter(k=>!k.usado).length,A={afuera:true};
@@ -1136,7 +1137,7 @@ async function cargar(e){const f=e.target.files[0];e.target.value='';if(!f)retur
 
 // Varios aparatos con el mismo tablero. PROYECTO es el de Firebase; vacío, cada aparato va por su cuenta.
 // Lo compartido viaja cifrado: la clave sale del enlace de la familia y nunca se envía.
-const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=2,CADA=10000,VERSION=7,LATIDO=300000,CAPARATO=CLAVE+'-aparato';
+const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=2,CADA=10000,VERSION=8,LATIDO=300000,CAPARATO=CLAVE+'-aparato';
 let nube=null,estadoNube='',verQR=false,panelViejo=false,tNube,llaves=null,buscarVersion=()=>{};
 const b64=b=>{let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t)},deb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const b64enlace=b=>b64(b).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
