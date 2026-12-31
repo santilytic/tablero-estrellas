@@ -147,14 +147,18 @@ fieldset{border:0;margin:0;padding:0;min-width:0}legend{padding:0 0 7px;font-wei
 .ayudas input:checked+span{box-shadow:inset 0 0 0 3px var(--tinta)}.ayudas input:checked+span::after{content:"✓";position:absolute;right:12px}.ayudas input:focus-visible+span{outline:3px solid var(--tinta);outline-offset:1px}
 #invVolver{grid-template-columns:repeat(auto-fill,minmax(104px,1fr))}#dlgInvitado .falla:empty{display:none}
 #visitas .quien{margin-top:12px}.fila.inv{grid-template-columns:repeat(6,minmax(0,1fr));border-bottom:1px solid var(--linea);padding-bottom:12px}.fila.inv>*{grid-column:span 2}.fila.inv>:nth-child(-n+2){grid-column:span 3}
-.juego .gente{max-width:calc(100vw - 28px)}.munecos{overflow-x:auto;scrollbar-width:none}.muneco{flex:none}
+.juego .gente{max-width:calc(100vw - 28px)}.munecos{overflow-x:auto;scrollbar-width:none}.muneco{flex:none}.juego .varios #masInvitado{position:sticky;right:0;z-index:2}
+.debe{color:#8f1f33}#dlgResta{width:min(580px,calc(100vw - 20px))}#formResta{display:grid;gap:16px}#dlgResta .falla:empty{display:none}#resFecha{margin-top:8px;width:100%}#resCuando{grid-template-columns:repeat(3,minmax(0,1fr))}
+#avisoRevision{position:absolute;left:14px;top:102px;background:#fbe7ae;border-radius:99px;box-shadow:0 3px 0 #26223833;text-align:left;line-height:1.15}.cerca #avisoRevision{opacity:0;pointer-events:none}
+.deudor{margin-top:16px}.deudor .dada{font-weight:600;margin-top:6px}.deudor .falta{margin:12px 0 8px;font-weight:600}.deudor .ayudas{max-height:none}.deudor .ayudas .solo{display:block;height:auto;min-height:0;padding:0;background:none;box-shadow:none}.deudor .ayudas .solo::after{content:none!important}.deudor .ayudas small{display:block;font-weight:400;color:var(--suave);font-size:1rem}
+.deudor .botones{margin-top:10px}.vale label{display:flex;align-items:center;gap:8px}.vale input{width:84px;margin:0}.deudor .vale button,.cierre button{background:var(--c);color:#fff}.cierre{margin-top:22px}.cierre button{background:var(--tinta)}
 @media(max-aspect-ratio:1/1){
-  .juego dialog,.juego #dlgInvitado,.juego #dlgLugar,.juego #dlgPedido,.juego #dlgComo{margin:auto auto 0;width:100%;max-width:760px;max-height:68dvh;border-radius:28px 28px 0 0}
-  .juego #dlgPanel{max-height:88dvh}.juego dialog .aviso:not(.error){bottom:auto;top:12px;border-radius:22px}.juego #dlgPin{margin:auto;width:min(400px,calc(100vw - 20px))}.juego #dlgPedido,.juego #dlgInvitado{max-height:80dvh}
+  .juego dialog,.juego #dlgResta,.juego #dlgInvitado,.juego #dlgLugar,.juego #dlgPedido,.juego #dlgComo{margin:auto auto 0;width:100%;max-width:760px;max-height:68dvh;border-radius:28px 28px 0 0}
+  .juego #dlgPanel{max-height:88dvh}.juego dialog .aviso:not(.error){bottom:auto;top:12px;border-radius:22px}.juego #dlgPin{margin:auto;width:min(400px,calc(100vw - 20px))}.juego #dlgPedido,.juego #dlgResta,.juego #dlgInvitado{max-height:80dvh}
 }
 @media(max-width:820px){.juego .muneco svg,.juego .muneco.peque svg{width:52px;height:52px}.juego .muneco[aria-pressed=true] svg{width:64px;height:64px}.juego .muneco span{font-size:.95rem;max-width:108px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.juego .munecos{width:auto}.fila.inv>*{grid-column:span 3!important}
   .munecos.varios{justify-content:flex-start}.juego .varios{gap:5px}.juego .varios .muneco span{max-width:74px;padding:3px 7px;font-size:.85rem}.juego .varios .muneco[aria-pressed=true] svg{width:58px;height:58px}
-  #marcador .estrella{width:48px;height:48px}#marcador,#marcador:hover{left:8px;top:8px;padding:4px 16px 4px 6px}#volverHoy{top:78px;width:max-content;max-width:calc(100vw - 16px)}
+  #avisoRevision{left:8px;top:74px;max-width:calc(100vw - 16px)}#marcador .estrella{width:48px;height:48px}#marcador,#marcador:hover{left:8px;top:8px;padding:4px 16px 4px 6px}#volverHoy{top:78px;width:max-content;max-width:calc(100vw - 16px)}
   .juego dialog{padding:20px 16px}.juego #dlgRueda{--r:128px;--b:108px}.rueda button{font-size:1rem}.rueda svg{width:38px;height:38px}
   #dlgHoja>.cabeza{top:-20px;margin:-20px -16px 12px;padding:14px 16px 8px}}
 @media(max-width:820px),(max-height:520px){.juego .cartel:not(.cosa),.juego .cartel:not(.cosa):hover{width:36px;height:36px}.juego .cartel:not(.cosa)::before{width:26px;height:26px;font-size:.85rem}}
@@ -318,7 +322,7 @@ dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;backgr
     <div class="vidrio"><div id="estrella"></div></div>
     <p class="cuenta" id="cuenta"></p><p class="alcanza" id="alcanza" hidden></p><p class="sigue" id="sigue"></p>
   </section>
-  <section class="tareas" aria-labelledby="tTareas"><div class="cabeza"><h2 id="tTareas"></h2><div class="botones"><button id="abrirPedido">Crear tarea</button><button id="verHistorial">Historial</button><button id="cambiaVista"></button></div></div><div class="cuando" role="group" aria-label="Qué día se hizo"><button id="diaHoy">Hoy</button><button id="diaAyer">Ayer</button><button id="diaOtro">Otro día</button><input type="date" id="diaFecha" min="2020-01-01" tabindex="-1" aria-hidden="true"></div><p id="otroAviso" class="otroaviso" hidden></p><div class="camino" id="camino"></div><div class="casa" id="casa" role="group" aria-label="La casa: tocá la tarea que hiciste" hidden><div id="carteles"></div><button id="marcador"></button><button id="volverHoy" hidden></button><div class="giros"><button id="giraIzq" aria-label="Girar la casa a la izquierda">↺</button><button id="giraDer" aria-label="Girar la casa a la derecha">↻</button></div></div><div class="repisas" id="tareas"></div></section>
+  <section class="tareas" aria-labelledby="tTareas"><div class="cabeza"><h2 id="tTareas"></h2><div class="botones"><button id="abrirPedido">Crear tarea</button><button id="verHistorial">Historial</button><button id="abrirResta">Restar estrellas</button><button id="cambiaVista"></button></div></div><div class="cuando" role="group" aria-label="Qué día se hizo"><button id="diaHoy">Hoy</button><button id="diaAyer">Ayer</button><button id="diaOtro">Otro día</button><input type="date" id="diaFecha" min="2020-01-01" tabindex="-1" aria-hidden="true"></div><p id="otroAviso" class="otroaviso" hidden></p><div class="camino" id="camino"></div><div class="casa" id="casa" role="group" aria-label="La casa: tocá la tarea que hiciste" hidden><div id="carteles"></div><button id="marcador"></button><button id="volverHoy" hidden></button><button id="avisoRevision" hidden>Toca revisar las estrellas del mes</button><div class="giros"><button id="giraIzq" aria-label="Girar la casa a la izquierda">↺</button><button id="giraDer" aria-label="Girar la casa a la derecha">↻</button></div></div><div class="repisas" id="tareas"></div></section>
   <section class="repaso" id="repaso" aria-label="Historial por día" hidden><div class="elegirdia"><button id="repAntes" aria-label="Semana anterior">‹</button><input type="date" id="repFecha" aria-label="Elegir un día" min="2020-01-01"><button id="repSigue" aria-label="Semana siguiente">›</button></div><div id="repasoCuerpo"></div></section>
   <section class="canjes" id="canjes" aria-labelledby="tCanjes"></section>
   <section class="premios" aria-labelledby="tPremios"><div class="toldo" aria-hidden="true"></div><div class="puesto"><div class="cabeza"><h2 id="tPremios">Para disfrutar juntos</h2><p class="monedero" id="monedero"></p></div><div class="repisa" id="premios"></div></div><div class="mostrador" id="mostrador" aria-live="polite"></div></section>
@@ -360,6 +364,16 @@ dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;backgr
   <p class="falla" id="invFalla" aria-live="polite"></p>
   <div class="botones"><button>Sumar</button><button type="button" class="simple" id="invNo">Cancelar</button></div>
 </form></dialog>
+<dialog id="dlgResta" aria-labelledby="resTitulo"><form id="formResta" novalidate>
+  <h2 id="resTitulo"></h2>
+  <fieldset><legend>¿A quién?</legend><div class="aquien" id="resQuien"></div></fieldset>
+  <fieldset><legend>¿Cuántas estrellas?</legend><div class="como cinco" id="resCuantas"></div></fieldset>
+  <label>¿Por qué?<input id="resMotivo" maxlength="60" autocomplete="off" placeholder="Dejó todo tirado en el living" aria-describedby="resFalla"></label>
+  <fieldset><legend>¿Cuándo fue?</legend><div class="como" id="resCuando"></div><input type="date" id="resFecha" aria-label="Qué día fue" min="2020-01-01" hidden></fieldset>
+  <p class="falla" id="resFalla" aria-live="polite"></p>
+  <div class="botones"><button id="resOk"></button><button type="button" class="simple" id="resNo">Cancelar</button></div>
+</form></dialog>
+<dialog id="dlgRevision" class="panel" aria-labelledby="revTitulo"><div class="cabeza"><h2 id="revTitulo">Revisión del mes</h2><button id="revNo">Cerrar</button></div><div id="revision"></div></dialog>
 <dialog id="dlgLugar" class="panel" aria-labelledby="lugTitulo"><div class="cabeza"><h2 id="lugTitulo"></h2><button id="lugNo">Cerrar</button></div><div id="lugLista"></div></dialog>
 <dialog id="dlgDibujo" class="panel" aria-labelledby="dibTitulo"><div class="cabeza"><div><h2 id="dibTitulo">Elegí un dibujo</h2><p id="dibTarea"></p></div><button id="dibNo">Cancelar</button></div><div id="dibujos"></div></dialog>
 <dialog id="dlgPanel" class="panel" aria-labelledby="panelTitulo"><div class="cabeza"><h2 id="panelTitulo">Rincón de los adultos</h2><button id="cerrarPanel">Cerrar</button></div><div id="panel"></div></dialog>
@@ -466,12 +480,29 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
   let n=0;
   const id=()=>Date.now().toString(36)+(n++).toString(36)+Math.random().toString(36).slice(2,7);
   const fecha=(d=new Date())=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  // Lo que se puede dar en la revisión del mes a quien quedó debiendo estrellas.
+  const deFabrica=()=>[['Fregar los platos en la próxima juntada familiar','esponja',10],['Cocinar para todos','olla',20],['Poner y levantar la mesa una semana','plato',10],['Sacar la basura una semana','basura',5]].map((p,i)=>({id:'n'+i,nombre:p[0],icono:p[1],vale:p[2]}));
   const inicial=()=>({v:1,
     gente:[{id:'peque',nombre:'Peque',color:'carmin',peque:true},{id:'adulto1',nombre:'Adulto 1',color:'indigo',peque:false},{id:'adulto2',nombre:'Adulto 2',color:'hoja',peque:false}],
     tareas:[['peque','Tender la cama','cama',1],['peque','Ordenar los juguetes','juguetes',1],['peque','Poner la mesa','plato',2],['adulto1','Cocinar algo juntos','olla',2],['adulto1','Cenar sin celular','vela',2],['adulto2','Leer un cuento','libro',2],['adulto2','Jugar 20 minutos sin pantallas','pelota',2]].map((t,i)=>({id:'t'+i,personas:[t[0]],nombre:t[1],icono:t[2],estrellas:t[3],veces:7,de:'',solo:''})),
     premios:[['Elegir la cena','sopa',10],['Noche de película','luna',20],['Salida al parque','arbol',40]].map((p,i)=>({id:'p'+i,nombre:p[0],icono:p[1],cuesta:p[2]})),
-    espera:[],historial:[]});
-  const saldo=(e,p)=>e.historial.reduce((s,m)=>m.persona===p?s+(m.tipo==='gana'?m.estrellas:-m.estrellas):s,0);
+    espera:[],historial:[],penas:deFabrica(),revisado:''});
+  // Lo que mueve cada entrada: una penalización devuelve sus estrellas recién cuando se cumple.
+  const mueve=m=>m.tipo==='gana'?m.estrellas:m.tipo==='pena'?(m.usado?m.estrellas:0):-m.estrellas;
+  const saldo=(e,p)=>e.historial.reduce((s,m)=>m.persona===p?s+mueve(m):s,0);
+  // Solo lo restado puede dejar a alguien en negativo: los premios se pagan siempre con estrellas que se tenían.
+  const piso=(e,p)=>e.historial.reduce((s,m)=>m.persona===p&&m.tipo!=='resta'?s+mueve(m):s,0);
+  const porCumplir=(e,p)=>e.historial.filter(m=>m.tipo==='pena'&&m.persona===p&&!m.usado);
+  // Lo que falta compensar, sin contar las penalizaciones ya dadas.
+  const debe=(e,p)=>Math.max(0,-saldo(e,p)-porCumplir(e,p).reduce((s,m)=>s+m.estrellas,0));
+  const restaBien=(e,{persona,estrellas,motivo,dia},hoy)=>e.gente.some(p=>p.id===persona)&&Number.isInteger(estrellas)&&estrellas>=1&&estrellas<=TOPE&&!!String(motivo).trim()&&/^\d{4}-\d\d-\d\d$/.test(dia)&&dia<=hoy;
+  function restar(e,r,hoy){if(!restaBien(e,r,hoy))return null;const m={id:id(),tipo:'resta',tarea:'',persona:r.persona,nombre:String(r.motivo).trim().slice(0,60),estrellas:r.estrellas,dia:r.dia};e.historial.push(m);return m}
+  function corregir(e,mid,r,hoy){const m=e.historial.find(x=>x.id===mid&&x.tipo==='resta');if(!m||!restaBien(e,r,hoy))return null;Object.assign(m,{persona:r.persona,nombre:String(r.motivo).trim().slice(0,60),estrellas:r.estrellas,dia:r.dia});return m}
+  function penar(e,{persona,pena,estrellas},dia){const p=e.penas.find(x=>x.id===pena);if(!p||!Number.isInteger(estrellas)||estrellas<1||estrellas>Math.min(TOPE,debe(e,persona)))return null;const m={id:id(),tipo:'pena',tarea:'',persona,nombre:p.nombre,estrellas,dia,icono:p.icono,usado:''};e.historial.push(m);return m}
+  function cumplir(e,mid,dia){const m=e.historial.find(x=>x.id===mid&&x.tipo==='pena'&&!x.usado);if(!m)return false;m.usado=dia;return true}
+  // La revisión es una vez por mes: toca si alguien debe estrellas restadas antes de este mes y todavía no se hizo.
+  const tocaRevisar=(e,dia)=>{const uno=dia.slice(0,7)+'-01';return e.revisado<uno&&e.gente.some(p=>debe(e,p.id)>0&&e.historial.some(m=>m.tipo==='resta'&&m.persona===p.id&&m.dia<uno))};
+  function revisar(e,dia){e.revisado=dia}
   // Cuántas veces la marcó esa persona en la semana del día, confirmadas o no.
   const enSemana=(e,t,persona,dia)=>{const s=semana(dia),va=m=>m.tarea===t&&m.persona===persona&&s.includes(m.dia);return e.historial.filter(m=>m.tipo==='gana'&&va(m)).length+e.espera.filter(va).length};
   const cumplida=(e,t,persona,dia)=>{const x=e.tareas.find(y=>y.id===t);return!!x&&x.veces<7&&enSemana(e,t,persona,dia)>=x.veces};
@@ -498,17 +529,18 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
     if(quien.peque&&para.some(p=>lleno(e,p,dia)))return'muchos';
     e.tareas.push({id:id(),personas:para,nombre:n,icono,estrellas:quien.peque?1:estrellas,veces:quien.peque||solo?7:veces,de:quien.peque?de:'',solo:solo?dia:''});return'ok'}
   // Invitados: juegan como todos, pero no cuentan en las comparaciones de la familia. Al irse conservan lo suyo para la próxima visita.
-  const VISITAS=5,familia=e=>e.gente.filter(p=>!p.invitado),presentes=e=>e.gente.filter(p=>!p.invitado||p.visita);
+  const VISITAS=12,familia=e=>e.gente.filter(p=>!p.invitado),presentes=e=>e.gente.filter(p=>!p.invitado||p.visita);
   const hayLugar=e=>presentes(e).length-familia(e).length<VISITAS;
   function invitar(e,{nombre,peque,tareas=[]}){
     const n=String(nombre).trim().slice(0,20);if(!n)return{falla:'datos'};if(e.gente.some(p=>p.nombre.toLowerCase()===n.toLowerCase()))return{falla:'repetido'};if(!hayLugar(e)||e.gente.length>=24)return{falla:'lleno'};
-    const usa=l=>COLORES.find(c=>!l.some(p=>p.color===c)),p={id:id(),nombre:n,color:usa(e.gente)||usa(presentes(e))||COLORES[3],peque:peque===true,invitado:true,visita:true};
+    const usa=l=>COLORES.find(c=>!l.some(p=>p.color===c)),menos=l=>{const n=c=>l.filter(p=>p.color===c).length;return[...COLORES].sort((a,b)=>n(a)-n(b))[0]},p={id:id(),nombre:n,color:usa(e.gente)||usa(presentes(e))||menos(presentes(e)),peque:peque===true,invitado:true,visita:true};
     e.gente.push(p);for(const t of tareas)asignar(e,t,p.id,true);return{id:p.id}}
   function visita(e,pid,si){const p=e.gente.find(x=>x.id===pid&&x.invitado);if(!p||(si&&!p.visita&&!hayLugar(e)))return false;p.visita=si;return true}
   // Borra a un invitado con todo lo suyo.
   function sacar(e,pid){if(!e.gente.some(p=>p.id===pid&&p.invitado))return false;const no=x=>x.persona!==pid;e.gente=e.gente.filter(p=>p.id!==pid);e.espera=e.espera.filter(no);e.historial=e.historial.filter(no);e.tareas=e.tareas.map(t=>({...t,personas:t.personas.filter(p=>p!==pid),de:t.de===pid?'':t.de})).filter(t=>t.personas.length);return true}
   // Un aparato con la app vieja no conoce invitados ni colores nuevos: recién cuando se usan se marca el formato 3 y espera a actualizarse.
-  const formato=e=>e.gente.some(p=>p.invitado||COLORES.indexOf(p.color)>2)?3:2;
+  // Lo mismo con lo restado y las penalizaciones: formato 4.
+  const formato=e=>e.revisado||e.historial.some(m=>m.tipo==='resta'||m.tipo==='pena')||JSON.stringify(e.penas)!==JSON.stringify(deFabrica())?4:e.gente.some(p=>p.invitado||COLORES.indexOf(p.color)>2)?3:2;
   function limpiar(e,dia){const corte=mover(dia,-14);e.tareas=e.tareas.filter(t=>!t.solo||t.solo>=corte)}
   function quitarEspera(e,eid){const i=e.espera.findIndex(x=>x.id===eid);if(i<0)return false;e.espera.splice(i,1);return true}
   function confirmar(e,eid){const x=e.espera.find(y=>y.id===eid);if(!x)return null;quitarEspera(e,eid);if(estado(e,x.tarea,x.persona,x.dia)==='lista')return null;const m={id:x.id,tipo:'gana',tarea:x.tarea,persona:x.persona,nombre:x.nombre,estrellas:x.estrellas,dia:x.dia,como:x.como,nota:x.nota};e.historial.push(m);return m}
@@ -517,7 +549,7 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
   const canjes=(e,persona)=>e.historial.filter(m=>m.tipo==='canje'&&m.persona===persona).reverse().map(m=>({id:m.id,nombre:m.nombre,estrellas:m.estrellas,dia:m.dia,usado:m.usado||'',icono:m.icono||e.premios.find(p=>p.nombre===m.nombre)?.icono||'regalo'}));
   // Con un día queda como disfrutado; sin día, vuelve a estar pendiente.
   function disfrutar(e,mid,dia){const m=e.historial.find(x=>x.id===mid&&x.tipo==='canje');if(!m)return false;m.usado=dia||'';return true}
-  function anular(e,mid){const i=e.historial.findIndex(x=>x.id===mid);if(i<0)return false;const m=e.historial[i];if(m.tipo==='gana'&&saldo(e,m.persona)<m.estrellas)return false;e.historial.splice(i,1);return true}
+  function anular(e,mid){const i=e.historial.findIndex(x=>x.id===mid);if(i<0)return false;const m=e.historial[i];if((m.tipo==='gana'||m.tipo==='pena')&&piso(e,m.persona)<mueve(m))return false;e.historial.splice(i,1);return true}
   const mover=(dia,n)=>{const[a,m,d]=dia.split('-').map(Number);return fecha(new Date(a,m-1,d+n,12))};
   function semana(dia){const[a,m,d]=dia.split('-').map(Number);const lunes=mover(dia,-((new Date(a,m-1,d,12).getDay()+6)%7));return Array.from({length:7},(_,i)=>mover(lunes,i))}
   // Los días del mes de lunes a domingo, con '' en los huecos del principio.
@@ -529,7 +561,7 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
   const nacio=(e,t)=>{const ms=t.id.length>13?parseInt(t.id.slice(0,8),36):NaN;return ms>1.7e12&&ms<4e12?fecha(new Date(ms)):[...e.historial,...e.espera].reduce((a,m)=>a&&a<m.dia?a:m.dia,'')};
   // Qué hizo y qué no una persona en un día. "libre" es lo que ese día no era obligatorio, como las tareas de algunas veces por semana.
   function repaso(e,persona,dia){
-    const ya=l=>l.filter(m=>(m.tipo||'gana')==='gana'&&m.persona===persona&&m.dia===dia).map(m=>({tarea:m.tarea,nombre:m.nombre,estrellas:m.estrellas,como:m.como,nota:m.nota})),r={hechas:ya(e.historial),espera:ya(e.espera),faltan:[],libres:[]};
+    const ya=l=>l.filter(m=>(m.tipo||'gana')==='gana'&&m.persona===persona&&m.dia===dia).map(m=>({tarea:m.tarea,nombre:m.nombre,estrellas:m.estrellas,como:m.como,nota:m.nota})),r={hechas:ya(e.historial),espera:ya(e.espera),faltan:[],libres:[],restas:e.historial.filter(m=>m.tipo==='resta'&&m.persona===persona&&m.dia===dia),penas:e.historial.filter(m=>m.tipo==='pena'&&m.persona===persona&&m.usado===dia)};
     for(const t of e.tareas){if(!t.personas.includes(persona)||!vigente(t,dia))continue;const st=estado(e,t.id,persona,dia);if(st==='lista'||st==='espera'||dia<(nacio(e,t)||dia))continue;(st==='libre'&&tocaHoy(e,t,persona,dia)?r.faltan:r.libres).push({tarea:t.id,nombre:t.nombre,estrellas:t.estrellas})}
     return r}
   const todos=(e,hechas)=>familia(e).length>1&&familia(e).every(p=>hechas.some(x=>x.lista&&x.persona===p.id));
@@ -556,8 +588,10 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
       tareas:lista(o.tareas,300,t=>({id:ide(t.id),personas:quienes(t),nombre:txt(t.nombre),icono:de(t.icono,ICONOS),estrellas:num(t.estrellas,1,5),veces:t.veces===undefined?7:num(t.veces,1,7),de:t.de?de(t.de,ids):'',solo:t.solo?dia(t.solo):''})),
       premios:lista(o.premios,30,p=>({id:ide(p.id),nombre:txt(p.nombre),icono:de(p.icono,ICONOS),cuesta:num(p.cuesta,1,TOPE)})),
       espera:lista(o.espera,2000,x=>({id:ide(x.id),tarea:ide(x.tarea),persona:de(x.persona,ids),nombre:txt(x.nombre),estrellas:num(x.estrellas,1,5),dia:dia(x.dia),...extra(x)})),
-      historial:lista(o.historial,50000,m=>({id:ide(m.id),tipo:de(m.tipo,['gana','canje']),tarea:m.tipo==='gana'?ide(m.tarea):'',persona:de(m.persona,ids),nombre:txt(m.nombre),estrellas:num(m.estrellas,1,TOPE),dia:dia(m.dia),...(m.tipo==='gana'?extra(m):{icono:m.icono?de(m.icono,ICONOS):'',usado:m.usado?dia(m.usado):''})}))};
-    if(ids.some(p=>saldo(r,p)<0))mal();
+      historial:lista(o.historial,50000,m=>({id:ide(m.id),tipo:de(m.tipo,['gana','canje','resta','pena']),tarea:m.tipo==='gana'?ide(m.tarea):'',persona:de(m.persona,ids),nombre:txt(m.nombre),estrellas:num(m.estrellas,1,TOPE),dia:dia(m.dia),...(m.tipo==='gana'?extra(m):m.tipo==='resta'?{}:{icono:m.icono?de(m.icono,ICONOS):'',usado:m.usado?dia(m.usado):''})})),
+      penas:o.penas===undefined?deFabrica():lista(o.penas,40,p=>({id:ide(p.id),nombre:txt(p.nombre),icono:de(p.icono,ICONOS),vale:num(p.vale,1,TOPE)})),
+      revisado:o.revisado?dia(o.revisado):''};
+    if(ids.some(p=>piso(r,p)<0))mal();
     return r}
   // Junta lo que cambió en este aparato con lo que ya está compartido. base es lo último que ambos tenían igual.
   // Lo compartido llegó primero: lo de acá se suma encima y se descarta solo lo que se repite o no se puede pagar.
@@ -566,10 +600,11 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
     if(J(local)===J(base)||J(local)===J(remoto))return{e:validar(remoto),quitados};
     if(J(remoto)===J(base))return{e:validar(local),quitados};
     const r={v:1};
-    for(const k of['gente','tareas','premios','espera','historial']){
+    for(const k of['gente','tareas','premios','espera','historial','penas']){
       const por=a=>new Map(a.map(x=>[x.id,x])),B=por(base[k]),A=por(local[k]),C=por(remoto[k]);
       r[k]=remoto[k].filter(x=>A.has(x.id)||!B.has(x.id)).map(x=>{const a=A.get(x.id),b=B.get(x.id)||{};if(!a)return{...x};const o={...x};for(const c of Object.keys(a))if(J(a[c])!==J(b[c]))o[c]=a[c];return o});
       r[k].push(...local[k].filter(x=>!C.has(x.id)&&!B.has(x.id)).map(x=>({...x})))}
+    r.revisado=local.revisado>remoto.revisado?local.revisado:remoto.revisado;
     const compartido=new Set(remoto.historial.map(m=>m.id)),ganadas=new Map();
     for(const m of r.historial)if(m.tipo==='gana'&&!ganadas.has(clave(m)))ganadas.set(clave(m),m);
     r.historial=r.historial.filter(m=>m.tipo!=='gana'||ganadas.get(clave(m))===m);
@@ -582,8 +617,9 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
     const ids=r.gente.map(p=>p.id);
     r.tareas=r.tareas.map(t=>({...t,personas:t.personas.filter(p=>ids.includes(p)),de:ids.includes(t.de)?t.de:''})).filter(t=>t.personas.length);
     for(const p of ids){
-      while(saldo(r,p)<0){const i=r.historial.findLastIndex(m=>m.tipo==='canje'&&m.persona===p&&!compartido.has(m.id));if(i<0)break;quitados.push(r.historial.splice(i,1)[0])}
-      for(const m of remoto.historial)if(saldo(r,p)<0&&m.tipo==='gana'&&m.persona===p&&!r.historial.some(x=>x.id===m.id||(x.tipo==='gana'&&clave(x)===clave(m))))r.historial.push({...m})}
+      while(piso(r,p)<0){const i=r.historial.findLastIndex(m=>m.tipo==='canje'&&m.persona===p&&!compartido.has(m.id));if(i<0)break;quitados.push(r.historial.splice(i,1)[0])}
+      for(const m of remoto.historial)if(piso(r,p)<0&&m.tipo==='pena'&&m.persona===p&&m.usado){const x=r.historial.find(y=>y.id===m.id);if(x)Object.assign(x,m);else r.historial.push({...m})}
+      for(const m of remoto.historial)if(piso(r,p)<0&&m.tipo==='gana'&&m.persona===p&&!r.historial.some(x=>x.id===m.id||(x.tipo==='gana'&&clave(x)===clave(m))))r.historial.push({...m})}
     return{e:validar(r),quitados}}
   // Código QR (modo bytes, corrección M, versiones 1 a 10). Devuelve filas de booleanos.
   function qr(texto){
@@ -613,13 +649,13 @@ cohete|🚀|Cohete|Jugar al espacio conmigo`]
     pasar(mejor);formato(mejor);return M}
   // Cuánto se llena la estrella: completa equivale al premio más barato que falta alcanzar (o justo alcanzado).
   const meta=(e,s)=>{const c=e.premios.map(p=>p.cuesta).sort((a,b)=>a-b);return c.find(x=>x>=s)||c.at(-1)||DIEZ};
-  const puntas=(s,m)=>Math.min(DIEZ,s/m*DIEZ);
+  const puntas=(s,m)=>Math.max(0,Math.min(DIEZ,s/m*DIEZ));
   // En qué lugar de la casa se hace cada tarea, según su dibujo. Lo que no tiene lugar va al pizarrón.
   const LUGAR={};for(const[l,k]of Object.entries({cama:'cama dormir',ropa:'ropa medias canasto mochila zapatillas',banio:'dientes ducha jabon peine agua',cocina:'olla compras sopa manzana ensalada leche pan galletita pizza hamburguesa pastas helado torta chocolate pochoclo mate',pileta:'esponja',mesa:'plato vela',juguetes:'juguetes rompecabezas dado',libro:'libro calma',escritorio:'lapiz cuaderno cuentas compu lupa pintura',limpieza:'escoba basura',jardin:'planta arbol',patio:'pelota futbol bici patineta barrilete perro gato fuerza'}))for(const x of k.split(' '))LUGAR[x]=l;
   const lugarDe=icono=>LUGAR[icono]||'pizarron';
   // Las tareas de una persona en un día, agrupadas por lugar: [{lugar,tareas:[{t,st}]}].
   function enCasa(e,persona,dia){const r=new Map();for(const t of e.tareas){if(!t.personas.includes(persona)||!vigente(t,dia))continue;const l=lugarDe(t.icono);if(!r.has(l))r.set(l,[]);r.get(l).push({t,st:estado(e,t.id,persona,dia)})}return[...r].map(([lugar,tareas])=>({lugar,tareas}))}
-  return{familia,presentes,hayLugar,invitar,visita,sacar,formato,nacio,repaso,LUGAR,lugarDe,enCasa,meta,puntas,mezclar,qr,TOPE,disfrutar,canjes,huella,tocaHoy,camino,enSemana,DIBUJOS,ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,crear,lleno,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
+  return{porCumplir,debe,restar,corregir,penar,cumplir,tocaRevisar,revisar,VISITAS,familia,presentes,hayLugar,invitar,visita,sacar,formato,nacio,repaso,LUGAR,lugarDe,enCasa,meta,puntas,mezclar,qr,TOPE,disfrutar,canjes,huella,tocaHoy,camino,enSemana,DIBUJOS,ICONOS,COLORES,DIEZ,id,fecha,inicial,saldo,estado,marcar,vigente,asignar,crear,lleno,limpiar,contar,semana,mover,mes,otroMes,delDia,todos,resumen,quitarEspera,confirmar,canjear,anular,validar}
 })();
 </script>
 <script>
@@ -770,8 +806,8 @@ function queHay(x,y){
   const c=cerca(carteles.map(({lugar})=>{const s=SITIOS[lugar];return{lugar,d:lejos(s.o||[s.p[0],s.p[1]*.4,s.p[2]])}}),R*1.5);return c?c.lugar:''}
 const enfocar=(k,medio)=>{if(!gl||rota)return;const s=SITIOS[k];if(k&&!s&&!munecos[k])return;if(k)centro=s?()=>s.o||[s.p[0],s.p[1]*.5,s.p[2]]:()=>munecos[k]?[munecos[k].p[0],.8,munecos[k].p[2]]:mirada;enMedio=medio?1:0;foco=k;caja.classList.toggle('cerca',!!k);mover()};
 // Donde se para cada persona al llegar: la familia al fondo y los invitados adelante, en un lugar que nadie ocupe.
-const PARADOS=[[-.6,-.35],[.65,.35],[1.9,-.35],[3.15,.35],[1.3,2.1],[2.5,1.7],[0,1.6],[-1.3,1.4],[3.8,1.2]];
-const lugarLibre=i=>{const [x,z]=[PARADOS[i],...PARADOS].find(q=>q&&!Object.values(munecos).some(m=>Math.hypot(m.p[0]-q[0],m.p[2]-q[1])<.7))||PARADOS[i%9];return[x,suelo,z]};
+const PARADOS=[[-.6,-.35],[.65,.35],[1.9,-.35],[3.15,.35],[1.3,2.1],[2.5,1.7],[0,1.6],[4.6,-1.2],[-3.4,-1.5],[-5,2.4],[5.9,.2],[-4.9,.3],[1.2,3.3],[-3.3,3.4],[-1.4,1.4]];
+const lugarLibre=i=>{const [x,z]=[PARADOS[i],...PARADOS].find(q=>q&&!Object.values(munecos).some(m=>Math.hypot(m.p[0]-q[0],m.p[2]-q[1])<.7))||PARADOS[i%PARADOS.length];return[x,suelo,z]};
 // ---------- mostrar el estado
 function mostrar(o){
   yo=o.yo;gente=o.gente;
@@ -823,7 +859,7 @@ function dibujar(){
 // Los carteles van sobre su lugar; si dos se pisan, se corren lo mínimo.
 function acomodar(w,a){
   const c=carteles.map(({lugar,el})=>{const q=pasa(V,SITIOS[lugar].p),l=el.offsetWidth,h=el.offsetHeight;return{el,l,h,x:(q[0]*.5+.5)*w-l/2,y:(.5-q[1]*.5)*a-h/2}}),dentro=o=>{o.x=Math.max(4,Math.min(w-o.l-4,o.x));o.y=Math.max(4,Math.min(a-o.h-4,o.y))};c.forEach(dentro);
-  const caj=caja.getBoundingClientRect(),fijos=[...caja.querySelectorAll('#marcador,#volverHoy,.giros'),...document.querySelectorAll('.munecos')].map(e=>e.getBoundingClientRect()).filter(f=>f.width).map(f=>({x:f.left-caj.left,y:f.top-caj.top,l:f.width,h:f.height}));
+  const caj=caja.getBoundingClientRect(),fijos=[...caja.querySelectorAll('#marcador,#volverHoy,#avisoRevision,.giros'),...document.querySelectorAll('.munecos')].map(e=>e.getBoundingClientRect()).filter(f=>f.width).map(f=>({x:f.left-caj.left,y:f.top-caj.top,l:f.width,h:f.height}));
   for(let v=0;v<30;v++){let choca=false;for(let i=0;i<c.length;i++)for(let j=0;j<i;j++){const p=c[i],q=c[j],dx=p.x+p.l/2-q.x-q.l/2,dy=p.y+p.h/2-q.y-q.h/2,ox=(p.l+q.l)/2+4-Math.abs(dx),oy=(p.h+q.h)/2+4-Math.abs(dy);if(ox<=0||oy<=0)continue;choca=true;if(ox<oy){const s=(dx<0?-1:1)*ox/2;p.x+=s;q.x-=s}else{const s=(dy<0?-1:1)*oy/2;p.y+=s;q.y-=s}dentro(p);dentro(q)}for(const p of c)for(const q of fijos){const dx=p.x+p.l/2-q.x-q.l/2,dy=p.y+p.h/2-q.y-q.h/2,ox=(p.l+q.l)/2+4-Math.abs(dx),oy=(p.h+q.h)/2+4-Math.abs(dy);if(ox<=0||oy<=0)continue;choca=true;const abajo=q.y<a/2;if(ox<oy&&q.x>8)p.x+=dx<0?-ox:ox;else p.y+=abajo?(p.h+q.h)/2+4-dy:-((p.h+q.h)/2+4+dy);dentro(p)}if(!choca)break}
   for(const o of c)o.el.style.transform=`translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px)`}
 function mover(){if(!anda&&gl&&!rota){anda=true;ant=0;requestAnimationFrame(cuadro)}}
@@ -858,7 +894,7 @@ const munecosJuntos=()=>{const A=L.familia(E).filter(p=>!p.peque),C=L.familia(E)
 function estrella(llenas,color,desde){let s='';for(let i=0;i<L.DIEZ;i++){const f=Math.max(0,Math.min(1,llenas-i));s+=`<g transform="rotate(${i*36})"><path class="hueco" d="M0 0-14-46 0-96 14-46z"/>`+(f?`<g transform="scale(${f.toFixed(3)})"><g class="${i>=desde?'nueva':''}" style="--i:${i-desde}"><path class="papel" fill="${color}" d="M0 10-27-42 0-98 27-42z"/><path class="pliegue" d="M0 0V-96"/></g></g>`:'')+'</g>'}return `<svg class="estrella" viewBox="-104 -104 208 208" aria-hidden="true">${s}</svg>`}
 function h(tag,a={},...hijos){const e=document.createElement(tag);for(const[k,v]of Object.entries(a)){if(k==='svg')e.innerHTML=v;else if(k.startsWith('on'))e.addEventListener(k.slice(2),v);else if(k in e&&k!=='list')e[k]=v;else e.setAttribute(k,v)}e.append(...hijos);return e}
 const svg=s=>h('div',{svg:s}).firstChild;
-const pl=n=>n===1?'1 estrella':n+' estrellas';
+const pl=n=>(n<0?'−'+-n:n)+(Math.abs(n)===1?' estrella':' estrellas');
 
 const CVISTA=CLAVE+'-vista';let vista=(()=>{try{return localStorage.getItem(CVISTA)==='repisas'?'repisas':'casa'}catch{return'casa'}})();
 let E,yo,dia=L.fecha(),visto={},familia=false,lunes=null,mesVisto=null,diaVisto=null,mesPintado=null,quieto=false,cae='',paso={},enMano={},otroDia='';
@@ -903,8 +939,8 @@ function abrirHoja(k){
 const emoji=x=>svg('<svg viewBox="0 0 80 80" aria-hidden="true"><text class="emoji" x="40" y="42">'+x+'</text></svg>');
 const paraHoy=(p,q)=>E.tareas.filter(t=>t.personas.includes(p.id)&&L.vigente(t,q)&&L.estado(E,t.id,p.id,q)==='libre'&&(otroDia||L.tocaHoy(E,t,p.id,q)));
 function abrirRueda(){
-  if(abriendo||Casa.ocupada()||document.querySelector('dialog[open]'))return;const p=E.gente.find(x=>x.id===yo),q=otroDia||dia,n=paraHoy(p,q).length,k=L.canjes(E,p.id).filter(x=>!x.usado).length,va=f=>()=>{$('dlgRueda').close();f()};
-  const ops=[['tareas','✅',otroDia?'Tareas del '+corta(q):'Tareas de hoy',n,()=>{Casa.enfocar(p.id);abrirTareas()}],['crear','➕','Crear tarea',0,()=>{Casa.enfocar(p.id);abrirPedido()}],['premios','🎁','Premios',0,()=>acercar('premios',()=>abrirHoja('premios'))],['cofre','🧰','Mi cofre',k,()=>acercar('cofre',()=>abrirHoja('canjes'))],['historial','📅','Historial',0,()=>acercar('almanaque',()=>abrirHoja('dia'))],...(p.invitado?[['sale','👋','Se va',0,()=>{hacer(()=>L.visita(E,p.id,false));decir('Chau, '+p.nombre+'. Sus estrellas quedan guardadas para la próxima visita.')}]]:[])];
+  if(abriendo||Casa.ocupada()||document.querySelector('dialog[open]'))return;const p=E.gente.find(x=>x.id===yo),q=otroDia||dia,n=paraHoy(p,q).length+L.porCumplir(E,p.id).length,k=L.canjes(E,p.id).filter(x=>!x.usado).length,va=f=>()=>{$('dlgRueda').close();f()};
+  const ops=[['tareas','✅',otroDia?'Tareas del '+corta(q):'Tareas de hoy',n,()=>{Casa.enfocar(p.id);abrirTareas()}],['crear','➕','Crear tarea',0,()=>{Casa.enfocar(p.id);abrirPedido()}],['premios','🎁','Premios',0,()=>acercar('premios',()=>abrirHoja('premios'))],['cofre','🧰','Mi cofre',k,()=>acercar('cofre',()=>abrirHoja('canjes'))],['historial','📅','Historial',0,()=>acercar('almanaque',()=>abrirHoja('dia'))],['restar','➖','Restar estrellas',0,()=>{Casa.enfocar(p.id);abrirResta()}],...(p.invitado?[['sale','👋','Se va',0,()=>{hacer(()=>L.visita(E,p.id,false));decir('Chau, '+p.nombre+'. Sus estrellas quedan guardadas para la próxima visita.')}]]:[])];
   $('ruedaNombre').textContent=p.nombre;$('rueda').replaceChildren(...ops.map(([id,e,texto,cuantas,f],i)=>{const b=h('button',{id:'r-'+id,onclick:va(f),...(cuantas?{'aria-label':texto+': '+cuantas}:{})},emoji(e),h('span',{},texto),...(cuantas?[h('strong',{},String(cuantas))]:[]));b.style.setProperty('--a',i*360/ops.length-90+'deg');b.style.setProperty('--i',i);return b}));
   decir('');Casa.enfocar(p.id,true);$('dlgRueda').showModal()}
 $('ruedaNo').onclick=()=>$('dlgRueda').close();$('dlgRueda').onclick=e=>{if(!e.target.closest('button'))$('dlgRueda').close()};
@@ -917,7 +953,8 @@ function abrirInvitado(libre=false){
   $('invAntes').hidden=!antes.length;$('invVolver').replaceChildren(...antes.map(p=>{const b=h('button',{type:'button',onclick:()=>{const ok=hacer(()=>L.visita(E,p.id,true));if(!ok)return $('invFalla').textContent=INVLLENO;recibir(p.id,'¡Hola de nuevo, '+p.nombre+'!')}},svg(muneco(p)),h('span',{},p.nombre));b.style.setProperty('--c',COLOR[p.color]);return b}));
   $('invTareas').replaceChildren(...E.tareas.filter(t=>!t.solo&&t.personas.some(x=>L.familia(E).some(p=>p.id===x))).map(t=>h('label',{},h('input',{type:'checkbox',name:'invTarea',value:t.id}),h('span',{},svg(icono(t.icono)),t.nombre))));$('invAyuda').hidden=!$('invTareas').children.length;
   $('dlgInvitado').showModal();$('dlgInvitado').scrollTop=0}
-const INVLLENO='Ya hay 5 invitados en casa. Para sumar otro, primero alguien se tiene que ir.';
+const INVLLENO='Ya hay '+L.VISITAS+' invitados en casa. Para sumar otro, primero alguien se tiene que ir.';
+$('gente').addEventListener('wheel',ev=>{const b=$('gente');if(b.scrollWidth>b.clientWidth&&!ev.deltaX){b.scrollLeft+=ev.deltaY;ev.preventDefault()}},{passive:false});
 function recibir(pid,saludo){$('dlgInvitado').close();yo=pid;familia=false;pintar();decir(saludo)}
 $('formInvitado').oninput=()=>$('invFalla').textContent='';$('invNo').onclick=()=>$('dlgInvitado').close();
 $('formInvitado').onsubmit=ev=>{ev.preventDefault();const nombre=$('invNombre').value.trim(),peque=document.querySelector('[name=invEs]:checked').value==='chico',tareas=[...document.querySelectorAll('[name=invTarea]:checked')].map(x=>x.value),falla=t=>$('invFalla').textContent=t;
@@ -925,13 +962,53 @@ $('formInvitado').onsubmit=ev=>{ev.preventDefault();const nombre=$('invNombre').
   if(otro)return falla(otro.invitado&&!otro.visita?otro.nombre+' ya vino antes: tocá su muñeco, arriba.':'Ya hay alguien con ese nombre. Agregale algo para distinguirlos.');if(!L.hayLugar(E))return falla(INVLLENO);
   const sumar=()=>{const x=hacer(()=>L.invitar(E,{nombre,peque,tareas}));if(!x.id)return falla(x.falla==='lleno'?'No entra nadie más. Un adulto puede quitar invitados viejos.':'No se pudo sumar. Probá de nuevo.');recibir(x.id,'¡Hola, '+nombre+'! Tocá su muñeco para empezar.')};
   if(invLibre)sumar();else conAdulto('Para sumar a '+nombre+'.',sumar)};
+// ---------- restar estrellas y la revisión del mes
+let resLibre=false,resEdita=null;
+// Con m se corrige una resta que ya está. Desde el rincón de los adultos no hace falta repetir el PIN.
+function abrirResta(libre=false,m=null){
+  resLibre=libre;resEdita=m;const de=m?.persona||yo,f=m?.dia||otroDia||dia,ayer=L.mover(dia,-1),va=f===dia?'hoy':f===ayer?'ayer':'otro',montos=[1,2,3,5,10];$('formResta').reset();$('resFalla').textContent='';decir('');
+  $('resTitulo').textContent=m?'Corregir lo restado':'Restar estrellas';$('resOk').textContent=m?'Guardar':'Restar';
+  $('resQuien').replaceChildren(...E.gente.filter(g=>!g.invitado||g.visita||g.id===de).map(g=>{const l=h('label',{},h('input',{type:'radio',name:'resQuien',value:g.id,checked:g.id===de}),h('span',{},svg(muneco(g)),g.nombre));l.style.setProperty('--c',COLOR[g.color]);return l}));
+  $('resCuantas').replaceChildren(...montos.map(n=>radio('resCuantas',n,'−'+n,pl(n))));$('resCuantas').querySelector('[value="'+(m?.estrellas||1)+'"]').checked=true;
+  $('resCuando').replaceChildren(...[['hoy','Hoy'],['ayer','Ayer'],['otro','Otro día']].map(([v,n])=>radio('resCuando',v,n)));$('resCuando').querySelector('[value='+va+']').checked=true;
+  $('resFecha').max=dia;$('resFecha').value=f;$('resFecha').hidden=va!=='otro';$('resMotivo').value=m?.nombre||'';
+  $('dlgResta').showModal();$('dlgResta').scrollTop=0}
+$('abrirResta').onclick=()=>abrirResta();$('resNo').onclick=()=>$('dlgResta').close();$('formResta').oninput=()=>$('resFalla').textContent='';
+$('resCuando').onchange=e=>$('resFecha').hidden=e.target.value!=='otro';
+$('formResta').onsubmit=ev=>{ev.preventDefault();const v=n=>document.querySelector('[name='+n+']:checked')?.value,falla=t=>$('resFalla').textContent=t,c=v('resCuando'),d=c==='hoy'?dia:c==='ayer'?L.mover(dia,-1):$('resFecha').value;
+  const r={persona:v('resQuien'),estrellas:+v('resCuantas'),motivo:$('resMotivo').value.trim(),dia:d},p=E.gente.find(g=>g.id===r.persona),m=resEdita;
+  if(!p)return falla('Elegí a quién.');if(!r.motivo)return falla('Escribí por qué.');if(!/^20\d\d-\d\d-\d\d$/.test(d))return falla('Elegí qué día fue.');if(d>dia)return falla('Ese día todavía no llegó.');
+  const va=()=>{if(!hacer(()=>m?L.corregir(E,m.id,r,dia):L.restar(E,r,dia)))return falla('No se pudo guardar. Probá de nuevo.');$('dlgResta').close();const s=L.saldo(E,p.id);decir(m?'Corregido.':(r.estrellas===1?'Se restó ':'Se restaron ')+pl(r.estrellas)+' a '+p.nombre+'. '+(s<0?'Debe '+pl(-s)+'.':'Le quedan '+s+'.'))};
+  if(resLibre)va();else conAdulto('Para restar '+pl(r.estrellas)+' a '+p.nombre+'.',va)};
+const corta=d=>d.split('-').reverse().slice(0,2).join('/');
+const conFecha=d=>corta(d)+(d.slice(0,4)===dia.slice(0,4)?'':'/'+d.slice(0,4));
+const cumplida=(p,m)=>()=>{if(hacer(()=>L.cumplir(E,m.id,dia))){if($('dlgRevision').open)pintarRevision();decir(p.nombre+' cumplió: '+m.nombre.toLowerCase()+'. Recupera '+pl(m.estrellas)+'.')}};
+// Las penalizaciones pendientes van junto a las tareas, porque también son algo para hacer.
+const paraCompensar=p=>{const l=L.porCumplir(E,p.id);return l.length?[h('h3',{},'Para compensar'),h('ul',{},...l.map(m=>h('li',{},svg(icono(m.icono||'escoba')),h('span',{},m.nombre,h('small',{},'Al cumplirla recupera '+pl(m.estrellas))),h('button',{id:'x-'+m.id,'aria-label':'Cumplida: '+m.nombre,onclick:()=>{if($('dlgLugar').open)$('dlgLugar').close();conAdulto('Cumplida: '+m.nombre,cumplida(p,m))}},'Cumplida'))))]:[]};
+// Quién debe, por qué y qué tiene pendiente.
+function deudor(p,extra=[]){
+  const s=L.saldo(E,p.id),restas=E.historial.filter(m=>m.tipo==='resta'&&m.persona===p.id).sort((a,b)=>b.dia.localeCompare(a.dia)),pen=L.porCumplir(E,p.id);
+  const o=h('div',{className:'quien deudor'},svg(muneco(p)),h('div',{},h('h4',{},p.nombre+' ',h('span',{className:s<0?'debe':''},pl(s))),h('ul',{},...restas.slice(0,4).map(m=>h('li',{},conFecha(m.dia)+': '+m.nombre+' (−'+m.estrellas+')'))),...(restas.length>4?[h('p',{className:'nota'},'Y '+(restas.length-4)+' más en el historial.')]:[]),...pen.map(m=>h('p',{className:'dada'},'Por cumplir: '+m.nombre+' ('+pl(m.estrellas)+')')),...extra));
+  o.style.setProperty('--c',COLOR[p.color]);return o}
+let revElige={};
+const pedirRevision=()=>conAdulto('Para hacer la revisión en familia.',abrirRevision);$('avisoRevision').onclick=()=>{if(!abriendo&&!Casa.ocupada())pedirRevision()};$('revNo').onclick=()=>$('dlgRevision').close();
+function abrirRevision(){if($('dlgHoja').open)$('dlgHoja').close();sincronizar();revElige={};pintarRevision();$('dlgRevision').showModal();$('dlgRevision').scrollTop=0;vigilar()}
+function pintarRevision(){
+  const l=E.gente.filter(p=>L.saldo(E,p.id)<0||L.porCumplir(E,p.id).length);
+  $('revision').replaceChildren(h('p',{className:'nota'},l.length?'Conversen qué pasó y elijan cómo lo compensa. Las estrellas vuelven cuando la cumple.':'Nadie debe estrellas. ¡A disfrutar!'),
+    ...l.map(p=>{const d=L.debe(E,p.id),el=revElige[p.id],pena=E.penas.find(x=>x.id===el?.id),n=pena?Math.min(d,el.n||pena.vale):0,quitar=m=>()=>{if(confirm('¿Quitar "'+m.nombre+'"? '+p.nombre+' vuelve a deber '+pl(m.estrellas)+'.')){hacer(()=>L.anular(E,m.id));pintarRevision()}};
+      return deudor(p,[...L.porCumplir(E,p.id).map(m=>h('div',{className:'botones'},h('button',{'aria-label':'Cumplida: '+m.nombre,onclick:cumplida(p,m)},'Cumplida'),h('button',{className:'simple','aria-label':'Quitar: '+m.nombre,onclick:quitar(m)},'Quitar'))),
+        ...(!d?[]:!E.penas.length?[h('p',{className:'nota'},'No hay penalizaciones. Se agregan desde Adultos.')]:[h('p',{className:'falta'},'Falta compensar '+pl(d)+'. Elegí una penalización:'),
+          h('div',{className:'ayudas'},...E.penas.map(x=>h('label',{},h('input',{type:'radio',name:'pena-'+p.id,value:x.id,checked:x===pena,onchange:()=>{revElige[p.id]={id:x.id};pintarRevision();document.querySelector('[name="pena-'+p.id+'"]:checked')?.focus({preventScroll:true})}}),h('span',{},svg(icono(x.icono)),h('span',{className:'solo'},x.nombre,h('small',{},pl(x.vale))))))),
+          ...(pena?[h('div',{className:'botones vale'},h('label',{},'Vale por ',h('input',{type:'number',min:1,max:d,value:n,'aria-label':'Cuántas estrellas compensa '+p.nombre,onchange:e=>{const v=Number(e.target.value);el.n=Number.isInteger(v)?Math.max(1,Math.min(d,v)):n;e.target.value=el.n}}),' estrellas'),h('button',{id:'dar-'+p.id,onclick:()=>{const x=hacer(()=>L.penar(E,{persona:p.id,pena:pena.id,estrellas:Math.min(d,el.n||pena.vale)},dia));if(!x)return decir('No se pudo dar. Probá de nuevo.');delete revElige[p.id];pintarRevision();decir('Quedó para '+p.nombre+': '+x.nombre.toLowerCase()+'.')}},'Dar a '+p.nombre))]:[])])])}),
+    h('div',{className:'botones cierre'},h('button',{id:'revLista',onclick:()=>{hacer(()=>L.revisar(E,dia));$('dlgRevision').close();decir('Revisión hecha. La próxima es en '+MESES[+L.otroMes(dia,1).slice(5,7)-1]+'.')}},'Terminar la revisión')))}
 // Todas las tareas de la persona en una lista, sin buscarlas por la casa.
 function abrirTareas(){
   const p=E.gente.find(x=>x.id===yo),q=otroDia||dia,ts=E.tareas.filter(t=>t.personas.includes(p.id)&&L.vigente(t,q)),de=s=>ts.filter(t=>L.estado(E,t.id,p.id,q)===s),ya=paraHoy(p,q),luego=de('libre').filter(t=>!ya.includes(t));
   const fila=t=>{const st=L.estado(E,t.id,p.id,q);return h('li',{},svg(icono(t.icono)),h('span',{},t.nombre,...(t.de?[h('small',{},pedidoPor(t,p))]:[]),...(t.veces<7?[h('small',{},L.enSemana(E,t.id,p.id,q)+' de '+t.veces+' en la semana')]:[]),perlas(t.estrellas,-1).firstChild),
     st==='libre'?h('button',{id:'m-'+t.id,'aria-label':'La hice: '+t.nombre,onclick:()=>{$('dlgLugar').close();hacerEnCasa(t,p,q,L.lugarDe(t.icono))}},'La hice'):st==='espera'?h('div',{className:'pares'},...confirmarla(t,p,q)):h('small',{},st==='semana'?'Completa':'✓ Hecha'))},grupo=(n,l)=>l.length?[h('h3',{},n),h('ul',{},...l.map(fila))]:[];
   $('lugTitulo').textContent=(otroDia?fechaLarga(q):'Tareas de hoy')+', '+p.nombre;
-  $('lugLista').replaceChildren(h('div',{className:'pendientes'},...(ts.length?[]:[h('p',{className:'nota'},'Todavía no hay tareas. Creá la primera.')]),...grupo('Por hacer',ya),...grupo('Cualquier día de esta semana',luego),...grupo('Falta que un adulto confirme',de('espera')),...grupo('Ya hechas',[...de('lista'),...de('semana')])),h('div',{className:'botones',style:'margin-top:16px'},h('button',{id:'crearOtra',onclick:()=>{$('dlgLugar').close();Casa.enfocar(p.id);abrirPedido()}},'Crear tarea')));
+  $('lugLista').replaceChildren(h('div',{className:'pendientes'},...(ts.length?[]:[h('p',{className:'nota'},'Todavía no hay tareas. Creá la primera.')]),...paraCompensar(p),...grupo('Por hacer',ya),...grupo('Cualquier día de esta semana',luego),...grupo('Falta que un adulto confirme',de('espera')),...grupo('Ya hechas',[...de('lista'),...de('semana')])),h('div',{className:'botones',style:'margin-top:16px'},h('button',{id:'crearOtra',onclick:()=>{$('dlgLugar').close();Casa.enfocar(p.id);abrirPedido()}},'Crear tarea')));
   $('dlgLugar').showModal();$('dlgLugar').scrollTop=0}
 // La cámara se acerca, el muñeco va hasta ahí y recién entonces se abre.
 function acercar(lugar,abrir){
@@ -954,9 +1031,10 @@ function pintarCasa(p,q,s){
   cosa('buzon','buzon','💌','Crear tarea','',abrirPedido,A);
   cosa('taller','taller','🔑','Adultos',E.espera.length?E.espera.length+' por confirmar':'',()=>$('abrirAdultos').click(),{afuera:true,avisa:E.espera.length>0});
   cosa('almanaque','almanaque','📅','Historial',otroDia?corta(q):'',()=>abrirHoja('dia'),{afuera:true,avisa:!!otroDia});
-  cosa('familia','familia','🖼️','La familia','',()=>abrirHoja('familia'));
+  cosa('familia','familia','🖼️','La familia','',()=>abrirHoja('familia'),{avisa:L.tocaRevisar(E,dia)});
+  $('avisoRevision').hidden=!!otroDia||!L.tocaRevisar(E,dia);
   const c=L.camino(E,p.id,dia);
-  $('marcador').replaceChildren(svg(estrella(L.puntas(s,L.meta(E,s)),COLOR[p.color],10)),h('span',{},h('b',{},pl(s)),h('small',{},!c.total?'Hoy podés elegir':c.hechas===c.total?'¡Todo hecho hoy!':`Hiciste ${c.hechas} de ${c.total}`)));
+  $('marcador').replaceChildren(svg(estrella(L.puntas(s,L.meta(E,s)),COLOR[p.color],10)),h('span',{},h('b',{className:s<0?'debe':''},pl(s)),h('small',{},!c.total?'Hoy podés elegir':c.hechas===c.total?'¡Todo hecho hoy!':`Hiciste ${c.hechas} de ${c.total}`)));
   $('volverHoy').hidden=!otroDia;$('volverHoy').textContent=otroDia?fechaLarga(q)+'. Volver a hoy':'';
   $('carteles').replaceChildren(...carteles.map(c=>c.el));
   Casa.mostrar({yo:p.id,gente:L.presentes(E),antes:!!otroDia,faltan:[...carteles.filter(c=>c.falta).map(c=>c.lugar),...(guardados?['cofre']:[])],carteles,flores:E.historial.filter(m=>m.tipo==='gana'&&dias.includes(m.dia)).map(m=>E.gente.find(g=>g.id===m.persona).color)})}
@@ -979,14 +1057,14 @@ function pintar(){
   if(!L.presentes(E).some(p=>p.id===yo))yo=L.presentes(E)[0].id;
   const p=E.gente.find(x=>x.id===yo),s=L.saldo(E,yo),antes=visto[yo]??s;visto[yo]=s;
   $('gente').classList.toggle('varios',L.presentes(E).length>3);$('gente').replaceChildren(...L.presentes(E).map(x=>h('button',{id:'g-'+x.id,className:'muneco'+(x.peque?' peque':''),'aria-pressed':String(!familia&&x.id===yo),onclick:()=>{yo=x.id;familia=false;pintar();if(document.body.classList.contains('juego'))abrirRueda()}},svg(muneco(x)),h('span',{},x.nombre))),h('button',{id:'masInvitado',className:'muneco','aria-label':'Sumar un invitado',onclick:()=>{if(!abriendo&&!Casa.ocupada()&&!document.querySelector('dialog[open]'))abrirInvitado()}},svg(MAS),h('span',{},'Invitado')),h('button',{id:'verFamilia',className:'muneco','aria-pressed':String(familia),onclick:()=>{if(document.body.classList.contains('juego'))return acercar('familia',()=>abrirHoja('familia'));familia=true;lunes=mesVisto=diaVisto=mesPintado=null;pintar()}},svg(munecosJuntos()),h('span',{},'La familia')));
-  {const b=$('gente'),x=$('g-'+yo).getBoundingClientRect(),y=b.getBoundingClientRect();if(b.scrollWidth>b.clientWidth)b.scrollLeft+=x.right>y.right?x.right-y.right+8:x.left<y.left?x.left-y.left-8:0}
+  {const b=$('gente'),x=$('g-'+yo).getBoundingClientRect(),y=b.getBoundingClientRect(),tope=y.right-(document.body.classList.contains('juego')?$('masInvitado').offsetWidth:0);if(b.scrollWidth>b.clientWidth)b.scrollLeft+=x.right>tope?x.right-tope+8:x.left<y.left?x.left-y.left-8:0}
   const verFam=familia||hoja==='familia';document.body.dataset.tono=verFam?'familia':p.color;
   $('abrirAdultos').textContent=E.espera.length?`Adultos (${E.espera.length})`:'Adultos';$('abrirAdultos').setAttribute('aria-label',E.espera.length?`Adultos (${E.espera.length}), tareas por confirmar`:'Adultos');
   if(!verFam)mesPintado=null;$('familia').hidden=!verFam;for(const c of['.ventana','.tareas','.premios','.canjes'])document.querySelector(c).hidden=familia;if(verFam)pintarFamilia();
   const m=L.meta(E,s),llenas=L.puntas(s,m),desde=s>antes?Math.floor(L.puntas(antes,m)):10,alcanza=E.premios.filter(x=>x.cuesta<=s).length;
   $('estrella').innerHTML=estrella(llenas,COLOR[p.color],desde);
   $('alcanza').textContent=alcanza?`Ya te alcanza para ${alcanza===1?'1 premio':alcanza+' premios'}`:'';$('alcanza').hidden=!alcanza;
-  $('cuenta').textContent=pl(s);
+  $('cuenta').textContent=pl(s);$('cuenta').classList.toggle('debe',s<0);
   const prox=E.premios.filter(x=>x.cuesta>s).sort((a,b)=>a.cuesta-b.cuesta)[0];
   $('sigue').textContent=prox?`${prox.cuesta-s===1?'Falta 1':'Faltan '+(prox.cuesta-s)} para: ${prox.nombre.toLowerCase()}`:E.premios.length?'':'Agregá un premio para tener una meta.';
   // q es el día que se está marcando: hoy, salvo que se elija uno anterior.
@@ -1004,11 +1082,11 @@ function pintar(){
   $('camino').style.setProperty('--va',antesDe);if(antesDe!==de){$('camino').offsetWidth;$('camino').style.setProperty('--va',de)}
   const libres=ts.filter(t=>L.estado(E,t.id,yo,q)==='libre'),deHoy=otroDia?libres:libres.filter(t=>L.tocaHoy(E,t,yo,dia)),cuando=libres.filter(t=>!deHoy.includes(t)),hechas=ts.filter(t=>!libres.includes(t));
   const estante=(titulo,l,clase='')=>l.length?[h('div',{},h('h3',{},titulo),h('div',{className:'repisa '+clase},...l.map(t=>objeto(t,p,q))))]:[];
-  $('tareas').replaceChildren(...(enCasa?[]:ts.length?[...estante(otroDia?'Tocá la que hiciste ese día':'Para hoy: tocá la que hiciste',deHoy),...estante('Cualquier día de esta semana',cuando),...estante('Ya hechas',hechas,'hechas')]:[h('p',{className:'vacio'},'Todavía no hay tareas acá. Se agregan desde Adultos.')]));
+  $('tareas').replaceChildren(...(enCasa||!L.porCumplir(E,yo).length?[]:[h('div',{className:'pendientes'},...paraCompensar(p))]),...(enCasa?[]:ts.length?[...estante(otroDia?'Tocá la que hiciste ese día':'Para hoy: tocá la que hiciste',deHoy),...estante('Cualquier día de esta semana',cuando),...estante('Ya hechas',hechas,'hechas')]:[h('p',{className:'vacio'},'Todavía no hay tareas acá. Se agregan desde Adultos.')]));
   cae='';if(enCasa){pintarCasa(p,q,s);if(s>antes)Casa.festejar(yo)}
-  $('monedero').textContent='Tenés '+pl(s);
+  $('monedero').textContent=s<0?'Debés '+pl(-s):'Tenés '+pl(s);
   const sel=enMano.de===yo?E.premios.find(z=>z.id===enMano.id):null,soltar=()=>{enMano={};pintar()};
-  $('premios').replaceChildren(...(E.premios.length?[...E.premios].sort((a,b)=>a.cuesta-b.cuesta).map(z=>h('button',{id:'z-'+z.id,className:'objeto'+(s>=z.cuesta?' alcanza':''),'aria-pressed':String(z===sel),onclick:()=>{if(z===sel)soltar();else{enMano={de:yo,id:z.id};decir('');pintar()}}},svg(icono(z.icono)),h('span',{className:'tabla'}),h('span',{className:'nombre'},z.nombre),h('span',{className:'precio'},pl(z.cuesta)),z.cuesta>50?h('span',{className:'avance',role:'img','aria-label':`Tenés ${Math.min(s,z.cuesta)} de ${pl(z.cuesta)}`,style:`--a:${Math.min(1,s/z.cuesta)*100}%`}):perlas(z.cuesta,s),h('span',{className:'pedido'},s>=z.cuesta?'Te alcanza':(z.cuesta-s===1?'Falta ':'Faltan ')+(z.cuesta-s)))):[h('p',{className:'vacio'},'Todavía no hay premios. Se agregan desde Adultos.')]));
+  $('premios').replaceChildren(...(E.premios.length?[...E.premios].sort((a,b)=>a.cuesta-b.cuesta).map(z=>h('button',{id:'z-'+z.id,className:'objeto'+(s>=z.cuesta?' alcanza':''),'aria-pressed':String(z===sel),onclick:()=>{if(z===sel)soltar();else{enMano={de:yo,id:z.id};decir('');pintar()}}},svg(icono(z.icono)),h('span',{className:'tabla'}),h('span',{className:'nombre'},z.nombre),h('span',{className:'precio'},pl(z.cuesta)),z.cuesta>50?h('span',{className:'avance',role:'img','aria-label':`Tenés ${Math.max(0,Math.min(s,z.cuesta))} de ${pl(z.cuesta)}`,style:`--a:${Math.max(0,Math.min(1,s/z.cuesta))*100}%`}):perlas(z.cuesta,Math.max(0,s)),h('span',{className:'pedido'},s>=z.cuesta?'Te alcanza':(z.cuesta-s===1?'Falta ':'Faltan ')+(z.cuesta-s)))):[h('p',{className:'vacio'},'Todavía no hay premios. Se agregan desde Adultos.')]));
   $('mostrador').replaceChildren(...(!sel?[h('p',{},E.premios.length?'Elegí un premio y ponelo en el mostrador.':'')]:[svg(icono(sel.icono)),h('p',{},h('b',{},sel.nombre),h('br'),s>=sel.cuesta?`Usás ${sel.cuesta} de tus ${pl(s)}. Te ${s-sel.cuesta===1?'queda':'quedan'} ${s-sel.cuesta}.`:`Cuesta ${pl(sel.cuesta)}. Te ${sel.cuesta-s===1?'falta 1':'faltan '+(sel.cuesta-s)}.`),h('div',{className:'botones'},
     ...(s>=sel.cuesta?[h('button',{id:'canjear','aria-label':'Canjear: '+sel.nombre,onclick:()=>conAdulto(`Canjear ${pl(sel.cuesta)}: ${sel.nombre}`,()=>{enMano={};const m=hacer(()=>L.canjear(E,sel.id,p.id,L.fecha()));decir(m?`${p.nombre} canjeó: ${sel.nombre}. Se ${m.estrellas===1?'usó 1 estrella':'usaron '+m.estrellas+' estrellas'}.`:'No alcanzan las estrellas.');if(m){if(hoja){Casa.enfocar('cofre');abrirHoja('canjes')}const o=$('k-'+m.id);o?.classList.add('cae');$('canjes').scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})}})},'Canjear')]:[]),h('button',{id:'soltar',className:'simple',onclick:()=>{soltar();$('z-'+sel.id)?.focus({preventScroll:true})}},'Dejarlo'))]));
   const ks=L.canjes(E,yo),MAX=12,porUsar=ks.filter(k=>!k.usado),usados=ks.filter(k=>k.usado).sort((a,b)=>a.usado<b.usado?1:a.usado>b.usado?-1:0);
@@ -1064,7 +1142,6 @@ function cambiarVista(){Casa.terminar();vista=vista==='casa'?'repisas':'casa';fa
 $('cambiaVista').onclick=cambiarVista;$('hojaNo').onclick=()=>$('dlgHoja').close();$('dlgHoja').addEventListener('close',()=>{devolver();pintar()});$('marcador').onclick=()=>{if(Casa.ocupada()||abriendo)return;decir('');Casa.enfocar(yo);abrirHoja('estrella')};
 Casa.alTocar(q=>($('g-'+q)||$('l-'+q))?.click());Casa.alFallar(()=>pintar());
 $('comoNo').onclick=()=>$('dlgComo').close();
-const corta=d=>d.split('-').reverse().slice(0,2).join('/');
 function ventanita(g,m){const v=h('div',{className:'vidrio',svg:estrella(L.puntas(g.s,m),COLOR[g.p.color],10)});v.style.setProperty('--c',COLOR[g.p.color]);return v}
 // Cada tarea del día es un pétalo del color de quien la hizo. Si ayudaron todos, el centro es dorado.
 function flor(hechas,demora){
@@ -1079,12 +1156,13 @@ function pintarRepaso(){
   const uno=p=>{const r=L.repaso(E,p.id,d);if(p.invitado&&!hoy)r.faltan=r.libres=[]; // no se sabe si ese día estaba
     const hizo=r.hechas.length+r.espera.length,total=hizo+r.faltan.length,o=h('div',{className:'deuno'},h('h4',{},svg(muneco(p)),h('span',{},p.nombre,' ',h('small',{},total?`hizo ${hizo} de ${total}`:'sin tareas ese día'))),
     h('ul',{},...r.hechas.map(x=>fila('hecha','✓',x,'+'+x.estrellas)),...r.espera.map(x=>fila('espera','…',x,'Falta confirmar')),...r.faltan.map(x=>fila(hoy?'resta':'falta',hoy?'':'✕',x,hoy?'Por hacer':'Sin hacer'))),
+    ...(r.restas.length||r.penas.length?[h('ul',{},...r.restas.map(x=>fila('falta','−',x,'−'+x.estrellas)),...r.penas.map(x=>fila('hecha','✓',{...x,nombre:'Compensó: '+x.nombre},'+'+x.estrellas)))]:[]),
     ...(r.libres.length?[h('p',{className:'nota'},'No '+(hoy?'hace':'hacía')+' falta '+(hoy?'hoy':'ese día')+': '+r.libres.map(x=>x.nombre.toLowerCase()).join(', ')+'.')]:[]));return o};
   $('repasoCuerpo').replaceChildren(h('div',{className:'semana7'},...sem.map((x,i)=>{const n=h('span',{className:'num'},String(+x.slice(8))),l=h('small',{},DIAS[i].slice(0,3));if(x>dia)return h('div',{className:'dia futuro'},l,n);const c=L.delDia(E,x).length;
       return h('button',{id:'rep-'+x,className:'dia'+(x===dia?' hoy':''),'aria-pressed':String(x===d),'aria-label':(x===dia?'Hoy, ':'')+fechaLarga(x)+': '+(c?c+(c===1?' tarea hecha':' tareas hechas'):'nada hecho'),onclick:()=>verDia(x)},l,n,svg(flor(L.delDia(E,x),null)))})),
     h('h3',{'aria-live':'polite'},(hoy?'Hoy, ':'')+(hoy?fechaLarga(d).toLowerCase():fechaLarga(d))),
     ...(d===(otroDia||dia)?[]:[h('button',{className:'marcaeste',onclick:()=>{$('dlgHoja').close();elegirDia(d)}},hoy?'Volver a marcar tareas de hoy':'Marcar una tarea de este día')]),
-    ...E.gente.filter(p=>!p.invitado||(hoy&&p.visita)||L.delDia(E,d).some(x=>x.persona===p.id)).sort((a,b)=>(b.id===yo)-(a.id===yo)).map(uno));
+    ...E.gente.filter(p=>!p.invitado||(hoy&&p.visita)||L.delDia(E,d).some(x=>x.persona===p.id)||E.historial.some(m=>m.persona===p.id&&(m.tipo==='resta'&&m.dia===d||m.tipo==='pena'&&m.usado===d))).sort((a,b)=>(b.id===yo)-(a.id===yo)).map(uno));
   if(foco?.startsWith('rep-'))$(foco)?.focus({preventScroll:true})}
 function calendario(){
   const base=mesVisto||L.otroMes(dia,0),actual=base===L.otroMes(dia,0),[anio,m]=base.split('-').map(Number),animar=mesPintado!==base;mesPintado=base;
@@ -1115,12 +1193,13 @@ function pintarFamilia(){
   const medida=(t,k)=>h('article',{className:'medida'},h('h3',{},t),...G.map(g=>{const f=h('div',{className:'renglon'},h('span',{},g.p.nombre),perlas(g.r[k],-1),h('b',{},String(g.r[k])));f.style.setProperty('--c',COLOR[g.p.color]);f.children[1].setAttribute('aria-hidden','true');return f}));
   $('familia').replaceChildren(
     h('p',{className:'nota medida-comun'},'La estrella completa son '+comun+' estrellas, igual para toda la familia.'),
-    h('div',{className:'tres perfiles'},...G.map(g=>h('article',{className:'perfil'},h('h3',{},g.p.nombre),ventanita(g,comun),h('p',{className:'cuenta'},pl(g.s)),h('p',{className:'sigue'},'para usar en premios')))),
+    h('div',{className:'tres perfiles'},...G.map(g=>h('article',{className:'perfil'},h('h3',{},g.p.nombre),ventanita(g,comun),h('p',{className:'cuenta'+(g.s<0?' debe':'')},pl(g.s)),h('p',{className:'sigue'},g.s<0?'por compensar':'para usar en premios')))),
+    ...(E.gente.some(p=>L.saldo(E,p.id)<0||L.porCumplir(E,p.id).length)?[h('section',{id:'negativas','aria-labelledby':'tNeg'},h('div',{className:'cabeza'},h('div',{},h('h2',{id:'tNeg'},'Estrellas negativas'),h('p',{},L.tocaRevisar(E,dia)?'Ya toca la revisión del mes.':'Se revisan en familia una vez al mes.')),h('button',{id:'irRevision',onclick:pedirRevision},'Revisar')),...E.gente.filter(p=>L.saldo(E,p.id)<0||L.porCumplir(E,p.id).length).map(p=>deudor(p)))]:[]),
     calendario(),
     h('div',{},h('div',{className:'cabeza'},h('div',{},h('h2',{id:'tFamilia'},esta?'Esta semana, lado a lado':'Semana del '+corta(dias[0])+' al '+corta(dias[6])),h('p',{},total?'Entre todos hicieron '+trab(total)+'.':'Todavía no hay trabajos confirmados en esta semana.')),
       h('div',{className:'botones'},h('button',{id:'semAntes',onclick:()=>{lunes=previa[0];pintar()}},'Semana anterior'),...(esta?[]:[h('button',{id:'semSigue',onclick:()=>{lunes=L.mover(dias[0],7);pintar()}},'Semana siguiente')]))),
       h('div',{className:'medidas'},medida('Trabajos hechos','trabajos'),medida('Días en que ayudó','dias'),medida('Estrellas ganadas','estrellas'))),
-    ...(I.length?[h('div',{id:'visitas'},h('h2',{},'Invitados'),h('p',{},'No entran en la comparación de la familia.'),...I.map(g=>{const o=h('div',{className:'quien'},svg(muneco(g.p)),h('div',{},h('h4',{},g.p.nombre),h('p',{},g.r.trabajos?trab(g.r.trabajos)+', '+pl(g.r.estrellas)+(esta?' esta semana.':' en esa semana.'):'Todavía sin trabajos confirmados.'),h('p',{className:'nota'},'Tiene '+pl(g.s)+' para usar en premios.')));o.style.setProperty('--c',COLOR[g.p.color]);return o}))]:[]),
+    ...(I.length?[h('div',{id:'visitas'},h('h2',{},'Invitados'),h('p',{},'No entran en la comparación de la familia.'),...I.map(g=>{const o=h('div',{className:'quien'},svg(muneco(g.p)),h('div',{},h('h4',{},g.p.nombre),h('p',{},g.r.trabajos?trab(g.r.trabajos)+', '+pl(g.r.estrellas)+(esta?' esta semana.':' en esa semana.'):'Todavía sin trabajos confirmados.'),h('p',{className:'nota'},g.s<0?'Debe '+pl(-g.s)+'.':'Tiene '+pl(g.s)+' para usar en premios.')));o.style.setProperty('--c',COLOR[g.p.color]);return o}))]:[]),
     h('div',{},h('h2',{},'Lo que hizo cada uno'),h('div',{className:'tres',style:'margin-top:10px'},...G.map(g=>{const d=g.r.trabajos-g.a.trabajos;
       const o=h('article',{className:'obra'},h('h3',{},g.p.nombre+': '+trab(g.r.trabajos)),
         ...(g.a.trabajos?[h('p',{className:'nota'},d===0?'Igual que la semana anterior.':Math.abs(d)+(d>0?' más':' menos')+' que la semana anterior.')]:[]),
@@ -1144,10 +1223,10 @@ $('pinNo').onclick=()=>$('dlgPin').close();
 $('dlgPin').onclose=()=>{alEntrar=null;$('pin1').value=$('pin2').value=''};
 $('abrirAdultos').onclick=()=>conAdulto('Para entrar al rincón de los adultos.',abrirPanel);
 
-let tPanel;const vigilar=()=>{clearTimeout(tPanel);tPanel=setTimeout(()=>{$('dlgDibujo').close();$('dlgPanel').close()},180000)};
+let tPanel;const vigilar=()=>{clearTimeout(tPanel);tPanel=setTimeout(()=>{$('dlgDibujo').close();$('dlgRevision').close();$('dlgPanel').close()},180000)};
 function abrirPanel(){sincronizar();pintarPanel();$('dlgPanel').showModal();$('dlgPanel').scrollTop=0;vigilar()}
-for(const e of['pointerdown','keydown','input'])for(const d of['dlgPanel','dlgDibujo'])$(d).addEventListener(e,vigilar);
-$('dlgPanel').onclose=()=>clearTimeout(tPanel);$('cerrarPanel').onclick=()=>$('dlgPanel').close();
+for(const e of['pointerdown','keydown','input'])for(const d of['dlgPanel','dlgDibujo','dlgRevision','dlgResta'])$(d).addEventListener(e,vigilar);
+$('dlgPanel').onclose=()=>clearTimeout(tPanel);$('dlgRevision').onclose=()=>{if(!$('dlgPanel').open)clearTimeout(tPanel)};$('cerrarPanel').onclick=()=>$('dlgPanel').close();
 const opciones=(etiqueta,valor,ops,f)=>h('select',{'aria-label':etiqueta,onchange:e=>f(e.target.value)},...ops.map(([v,t])=>h('option',{value:v,selected:String(v)===String(valor)},t)));
 const texto=(etiqueta,valor,max,f)=>h('input',{'aria-label':etiqueta,value:valor,maxLength:max,onchange:e=>{const v=e.target.value.trim();if(v)f(v);else e.target.value=valor}});
 function elegirDibujo(x,f){
@@ -1161,12 +1240,12 @@ function historial(sec,opciones){
   const nom=i=>E.gente.find(p=>p.id===i)?.nombre,fch=d=>corta(d)+(d.slice(0,4)===dia.slice(0,4)?'':'/'+d.slice(0,4)),ver=x=>{histo={...histo,n:12,...x};pintarPanel()};
   const todo=E.historial.map((m,i)=>({m,i})).filter(({m})=>(!histo.p||m.persona===histo.p)&&(!histo.d||m.dia===histo.d)).sort((a,b)=>b.m.dia.localeCompare(a.m.dia)||b.i-a.i).map(x=>x.m);
   const borrar=m=>{const n=m.estrellas===1?'1 estrella':m.estrellas+' estrellas';
-    if(!confirm(m.tipo==='gana'?`¿Borrar "${m.nombre}" de ${nom(m.persona)}, ${fch(m.dia)}? Se le resta ${n}.`:`¿Borrar el canje "${m.nombre}" de ${nom(m.persona)}, ${fch(m.dia)}? Vuelve ${n}.`))return;
+    if(!confirm(m.tipo==='resta'?`¿Borrar lo restado a ${nom(m.persona)} por "${m.nombre}", ${fch(m.dia)}? Vuelve ${n}.`:m.tipo==='pena'?`¿Borrar la penalización "${m.nombre}" de ${nom(m.persona)}, ${fch(m.dia)}?${m.usado?` Se le resta ${n}.`:''}`:m.tipo==='gana'?`¿Borrar "${m.nombre}" de ${nom(m.persona)}, ${fch(m.dia)}? Se le resta ${n}.`:`¿Borrar el canje "${m.nombre}" de ${nom(m.persona)}, ${fch(m.dia)}? Vuelve ${n}.`))return;
     if(!hacer(()=>L.anular(E,m.id)))alert('No se puede borrar: '+nom(m.persona)+' ya usó esas estrellas en un premio. Borrá primero ese canje.')};
   const persona=opciones('De quién',histo.p,[['','Toda la familia'],...E.gente.map(p=>[p.id,p.nombre])],v=>ver({p:v}));persona.id='q-histPersona';
   return sec('Historial',h('p',{className:'nota'},'Para corregir algo de cualquier día, borrá la entrada. Si hace falta, volvé a marcar la tarea con su fecha.'),
     h('div',{className:'filtros'},persona,h('input',{type:'date',id:'q-histDia','aria-label':'Ver solo este día',max:dia,value:histo.d,onchange:e=>ver({d:e.target.value})}),...(histo.p||histo.d?[h('button',{className:'simple',onclick:()=>ver({p:'',d:''})},'Ver todo')]:[])),
-    ...todo.slice(0,histo.n).map(m=>h('div',{className:'fila'},h('span',{},`${fch(m.dia)}, ${nom(m.persona)}: ${m.nombre} (${m.tipo==='gana'?'+':'−'}${m.estrellas})`),h('button',{'aria-label':'Borrar: '+m.nombre+' de '+nom(m.persona)+', '+fch(m.dia),onclick:()=>borrar(m)},'Borrar'))),
+    ...todo.slice(0,histo.n).map(m=>h('div',{className:'fila'},h('span',{},`${fch(m.dia)}, ${nom(m.persona)}: ${m.nombre} (${m.tipo==='pena'&&!m.usado?'por cumplir, ':m.tipo==='gana'||m.tipo==='pena'?'+':'−'}${m.estrellas})`),...(m.tipo==='resta'?[h('button',{className:'simple','aria-label':'Editar: '+m.nombre+' de '+nom(m.persona)+', '+fch(m.dia),onclick:()=>abrirResta(true,m)},'Editar')]:[]),h('button',{'aria-label':'Borrar: '+m.nombre+' de '+nom(m.persona)+', '+fch(m.dia),onclick:()=>borrar(m)},'Borrar'))),
     ...(todo.length?[]:[h('p',{className:'nota'},E.historial.length?'No hay nada con ese filtro.':'Todavía no hay movimientos.')]),
     ...(todo.length>histo.n?[h('div',{className:'botones'},h('button',{id:'q-histMas',onclick:()=>{histo.n+=30;pintarPanel()}},'Ver más ('+(todo.length-histo.n)+')'))]:[]))}
 function pintarPanel(){armarPanel();pintarAparatos()}
@@ -1188,6 +1267,9 @@ function armarPanel(){
       h('div',{className:'botones'},h('button',{onclick:()=>E.tareas.length>=200?decir('Hay demasiadas tareas.'):hacer(()=>E.tareas.push({id:L.id(),personas:[yo],nombre:'Tarea nueva',icono:'planta',estrellas:1,veces:7,de:'',solo:''}))},'Agregar tarea'))),
     sec('Premios',...E.premios.map(p=>h('div',{className:'fila p'},texto('Nombre del premio',p.nombre,60,cambiar('premios',p.id,'nombre')),dibujo('premios',p),h('input',{type:'number',min:1,max:L.TOPE,value:p.cuesta,'aria-label':'Cuántas estrellas cuesta',onchange:e=>{const v=Number(e.target.value);if(Number.isInteger(v)&&v>=1&&v<=L.TOPE)cambiar('premios',p.id,'cuesta')(v);else{e.target.value=p.cuesta;alert(`El precio va de 1 a ${L.TOPE} estrellas.`)}}}),borrar('premios',p))),
       h('div',{className:'botones'},h('button',{onclick:()=>E.premios.length>=30?decir('Hay demasiados premios.'):hacer(()=>E.premios.push({id:L.id(),nombre:'Premio nuevo',icono:'arbol',cuesta:10}))},'Agregar premio'))),
+    sec('Estrellas negativas',h('p',{className:'nota'},'Restá estrellas con su motivo y su fecha. Si alguien queda en negativo se acumula, y una vez al mes lo revisan en familia.'),h('div',{className:'botones'},h('button',{id:'q-restar',onclick:()=>abrirResta(true)},'Restar estrellas'),h('button',{id:'q-revisar',onclick:abrirRevision},'Hacer la revisión'))),
+    sec('Penalizaciones',h('p',{className:'nota'},'Las que se pueden elegir en la revisión y cuántas estrellas compensa cada una.'),...E.penas.map(p=>h('div',{className:'fila p'},texto('Nombre de la penalización',p.nombre,60,cambiar('penas',p.id,'nombre')),dibujo('penas',p),h('input',{type:'number',min:1,max:L.TOPE,value:p.vale,'aria-label':'Cuántas estrellas compensa',onchange:e=>{const v=Number(e.target.value);if(Number.isInteger(v)&&v>=1&&v<=L.TOPE)cambiar('penas',p.id,'vale')(v);else{e.target.value=p.vale;alert(`Va de 1 a ${L.TOPE} estrellas.`)}}}),borrar('penas',p))),
+      h('div',{className:'botones'},h('button',{id:'q-pena',onclick:()=>E.penas.length>=30?decir('Hay demasiadas penalizaciones.'):hacer(()=>E.penas.push({id:L.id(),nombre:'Penalización nueva',icono:'escoba',vale:5}))},'Agregar penalización'))),
     historial(sec,opciones),
     ...(NUBE?[seccionNube(sec)]:[]),
     ...(document.body.classList.contains('juego')?[sec('Cómo se ve en este aparato',h('p',{className:'nota'},'Si la casa va lenta acá, usá las repisas. Los demás aparatos siguen igual.'),h('div',{className:'botones'},h('button',{id:'q-repisas',onclick:()=>{$('dlgPanel').close();cambiarVista()}},'Ver las repisas')))]:[]),
@@ -1199,7 +1281,7 @@ async function cargar(e){const f=e.target.files[0];e.target.value='';if(!f)retur
 
 // Varios aparatos con el mismo tablero. PROYECTO es el de Firebase; vacío, cada aparato va por su cuenta.
 // Lo compartido viaja cifrado: la clave sale del enlace de la familia y nunca se envía.
-const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=3,CADA=10000,VERSION=9,LATIDO=300000,CAPARATO=CLAVE+'-aparato';
+const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=4,CADA=10000,VERSION=10,LATIDO=300000,CAPARATO=CLAVE+'-aparato';
 let nube=null,estadoNube='',verQR=false,panelViejo=false,tNube,llaves=null,buscarVersion=()=>{};
 const b64=b=>{let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t)},deb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const b64enlace=b=>b64(b).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');

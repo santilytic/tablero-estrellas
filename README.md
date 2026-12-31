@@ -20,21 +20,23 @@ Es opcional. En **Adultos > Varios aparatos** se comparte el tablero y se conect
 
 - El tablero se guarda en Firestore (Firebase), cifrado en el aparato antes de salir. La clave va en el enlace de la familia y no se envía al servidor: quien tenga el enlace puede ver y cambiar el tablero.
 - El proyecto de Firebase es la constante `PROYECTO` de `index.html`. Vacía, la opción no aparece y no se usa internet. Las reglas de acceso están en `reglas-firestore.txt`.
-- Si se agregan datos nuevos al tablero, hay que subir `FORMATO`: así un aparato con la app vieja espera a actualizarse en lugar de borrar lo que no conoce. El formato 3 se marca recién cuando hay un invitado o un color nuevo (`L.formato`).
+- Si se agregan datos nuevos al tablero, hay que subir `FORMATO`: así un aparato con la app vieja espera a actualizarse en lugar de borrar lo que no conoce. El formato 3 se marca recién cuando hay un invitado o un color nuevo (`L.formato`), y el 4 cuando se restan estrellas o se cambian las penalizaciones.
 - **Varios aparatos** muestra la lista de aparatos conectados, cuándo se usó cada uno y si tiene la app al día. Para eso hay que subir `VERSION` en cada publicación.
 
 ## Cómo funciona
 
 - Cada perfil abre en **la casa**, una maqueta en 3D. Se toca una tarea, el muñeco camina hasta el lugar, la hace y la casa queda ordenada. El lugar sale del dibujo de la tarea (`LUGAR` en `index.html`); las que no tienen uno van al pizarrón. Afuera crece una flor por cada tarea confirmada de la semana, hasta 42.
 - **Todo está dentro de la casa.** Ocupa la pantalla entera y cada opción se abre desde un objeto: el puesto (premios), el cofre (premios canjeados), el buzón (crear una tarea), el almanaque (historial: qué se hizo y qué no cada día, y marcar en una fecha anterior), el retrato (la familia) y la casita con candado (adultos). La cámara se acerca y la hoja se abre al costado, o abajo en el celular.
-- **Al tocar a una persona** se abre su rueda: tareas de hoy, crear tarea, premios, cofre e historial. En la casa las tareas son puntitos y al tocarlos se ven los nombres. La estrella de arriba muestra la propia o la de toda la familia.
+- **Al tocar a una persona** se abre su rueda: tareas de hoy, crear tarea, premios, cofre, historial y restar estrellas. En la casa las tareas son puntitos y al tocarlos se ven los nombres. La estrella de arriba muestra la propia o la de toda la familia.
 - **Crear tarea** es para cualquiera: para sí, para otra persona o para varias. Las de un chico valen 1 estrella y son hasta 3 por persona; un adulto elige estrellas y veces por semana, y se le pide el PIN.
-- **Invitado**, al lado de los muñecos, suma a quien venga a casa: abuelos, amigos. Tiene su muñeco con sombrero, sus tareas y sus estrellas, y un adulto lo confirma con el PIN. En su rueda, **Se va** lo saca de la pantalla sin borrar nada; la próxima vez se toca su muñeco y vuelve. Pueden estar hasta 5 a la vez. No entran en las comparaciones de la familia. Se cambian o quitan en **Adultos**.
+- **Invitado**, al lado de los muñecos, suma a quien venga a casa: abuelos, amigos. Tiene su muñeco con sombrero, sus tareas y sus estrellas, y un adulto lo confirma con el PIN. En su rueda, **Se va** lo saca de la pantalla sin borrar nada; la próxima vez se toca su muñeco y vuelve. Pueden estar hasta 12 a la vez. No entran en las comparaciones de la familia. Se cambian o quitan en **Adultos**.
+- **Restar estrellas** pide a quién, cuántas, por qué y cuándo, y el PIN de adulto. El saldo puede quedar en negativo y se acumula; los premios, en cambio, solo se canjean con estrellas que se tienen. En **Adultos > Historial** se edita o se borra.
+- **La revisión del mes** se avisa en la casa cuando alguien debe estrellas del mes anterior. Se abre desde ese aviso, La familia o Adultos: a cada persona que debe se le elige una penalización y cuántas estrellas compensa. Queda entre sus tareas y las estrellas vuelven cuando un adulto la marca como cumplida. La lista se cambia en **Adultos > Penalizaciones**.
 - **Ver las repisas**, en Adultos, cambia ese aparato a la vista sin 3D. Si un aparato no puede con el 3D, la muestra solo.
 - La casa se dibuja con WebGL, sin bibliotecas. Solo trabaja mientras algo se mueve y baja la definición si el aparato va lento.
 - En las repisas, las tareas están así: las de hoy, las que pueden hacerse cualquier día de la semana y las ya hechas. Se toca la que se hizo y un adulto confirma con el PIN. Recién ahí suma.
 - Para anotar algo de otro día se elige **Ayer** u **Otro día** antes de tocar la tarea. No se pueden elegir días futuros, y vuelve solo a hoy tras 3 minutos sin tocar la pantalla.
-- En **Adultos > Historial** están todas las tareas y canjes, por persona y por día. Un adulto puede borrar cualquier entrada; si esas estrellas ya se usaron, primero hay que borrar el canje.
+- En **Adultos > Historial** están todas las tareas y canjes, por persona y por día. Un adulto puede borrar cualquier entrada y editar lo restado; si esas estrellas ya se usaron, primero hay que borrar el canje.
 - El muñeco avanza hacia la estrella del día con cada tarea marcada. Esa estrella es solo la meta de hoy, no suma puntos.
 - Una tarea semanal pasa a las de hoy cuando ya no quedan días de margen para llegar a la meta.
 - La estrella de papel se llena según las estrellas disponibles: completa equivale al próximo premio. En La familia todos usan la misma medida, para poder compararlos.
