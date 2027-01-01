@@ -3,7 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1,interactive-widget=resizes-content">
-<title>Tablero de estrellas</title>
+<title>Mundo Familiar</title>
+<meta name="description" content="Cada uno ayuda en casa, junta estrellas y las cambia por premios para disfrutar juntos.">
+<meta property="og:title" content="Mundo Familiar">
+<meta property="og:description" content="Cada uno ayuda en casa, junta estrellas y las cambia por premios para disfrutar juntos.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mundo Familiar">
+<link rel="apple-touch-icon" href="icono-192.png">
 <meta name="theme-color" content="#f7dcdc">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icono-192.png">
@@ -316,6 +322,11 @@ dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;backgr
   .fila.t,.fila.p{grid-template-columns:1fr 1fr;border-bottom:1px solid var(--linea);padding-bottom:12px}
   .fila.t>:first-child,.fila.p>:first-child,.quienes,.fila.t>select:last-child{grid-column:1/-1}
 }
+.instalame{display:grid;grid-template-columns:56px minmax(0,1fr) auto;gap:12px;align-items:center;background:var(--luz);border:4px solid var(--abedul);border-radius:22px;padding:12px 14px;grid-column:1/-1}.instalame[hidden]{display:none}.instalame img{border-radius:14px;display:block}.instalame p{line-height:1.25}.instalame b{display:block;font-size:1.1rem}.instalame span{color:var(--suave);font-size:1rem}.instalame #instalameSi{background:var(--tinta);color:#fff}
+.juego .instalame{position:fixed;z-index:1;left:50%;transform:translateX(-50%);top:14px;width:min(560px,calc(100vw - 560px));min-width:min(430px,calc(100vw - 16px));box-shadow:0 4px 0 #26223833;transition:opacity .2s}.juego:has(.cerca) .instalame{opacity:0;pointer-events:none}
+@media(max-width:1020px){.juego .instalame{top:auto;bottom:calc(122px + env(safe-area-inset-bottom));width:min(560px,calc(100vw - 16px))}}
+@media(max-width:560px){.instalame{grid-template-columns:48px minmax(0,1fr)}.instalame img{width:48px;height:48px}.instalame .botones{grid-column:1/-1}.instalame #instalameSi{flex:1}}
+.tarjeta{display:flex;gap:16px;align-items:center;background:#2622380d;border-radius:18px;padding:14px}.tarjeta img{border-radius:18px;flex:none}.tarjeta ol{margin:0;padding-left:1.3em;display:grid;gap:6px}
 /* El primer día: pantalla entera, con la familia que se va armando arriba. */
 #dlgHola,.juego #dlgHola{position:fixed;inset:0;width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border-radius:0;box-shadow:none;background:var(--pared);overflow:auto;animation:none}
 .holacaja{min-height:100%;width:min(720px,100%);margin:auto;padding:22px 22px calc(22px + env(safe-area-inset-bottom));display:grid;grid-template:auto 1fr/minmax(0,1fr)}@media(min-width:821px) and (min-height:760px){.holacaja{padding-top:8vh}}
@@ -333,7 +344,7 @@ dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;backgr
 <body>
 <div id="appVieja" class="otroaviso appvieja" role="status" hidden><p>Hay una versión nueva de la app. Hasta actualizarla, este aparato no muestra los cambios de los demás.</p><button id="actualizar">Actualizar</button></div>
 <main>
-  <h1 class="oculto">Tablero de estrellas de la familia</h1>
+  <h1 class="oculto">Mundo Familiar</h1>
   <div class="gente"><div class="munecos" id="gente" role="group" aria-label="Elegir a quién ver"></div><button id="abrirAdultos"></button></div>
   <section class="familia" id="familia" aria-labelledby="tFamilia" hidden></section>
   <section class="ventana" aria-labelledby="cuenta">
@@ -344,6 +355,7 @@ dialog .elige{padding:5px;display:grid;place-items:center;min-height:56px;backgr
   <section class="repaso" id="repaso" aria-label="Historial por día" hidden><div class="elegirdia"><button id="repAntes" aria-label="Semana anterior">‹</button><input type="date" id="repFecha" aria-label="Elegir un día" min="2020-01-01"><button id="repSigue" aria-label="Semana siguiente">›</button></div><div id="repasoCuerpo"></div></section>
   <section class="canjes" id="canjes" aria-labelledby="tCanjes"></section>
   <section class="premios" aria-labelledby="tPremios"><div class="toldo" aria-hidden="true"></div><div class="puesto"><div class="cabeza"><h2 id="tPremios">Para disfrutar juntos</h2><p class="monedero" id="monedero"></p></div><div class="pestanas" id="tiendas" hidden></div><div class="repisa" id="premios"></div></div><div class="mostrador" id="mostrador" aria-live="polite"></div></section>
+  <div class="instalame" id="instalame" role="region" aria-label="Instalar Mundo Familiar" hidden><img src="icono-192.png" alt="" width="56" height="56"><p><b>Instalá Mundo Familiar</b><span>Queda como una app, con su ícono, y anda sin internet.</span></p><div class="botones"><button id="instalameSi">Instalar</button><button id="instalameNo" class="simple">Ahora no</button></div></div>
   <p class="aviso error" id="errorGuardar" role="alert"></p>
   <p class="aviso" id="aviso" aria-live="polite"></p>
 </main>
@@ -1105,7 +1117,7 @@ function dibujar(dt=0){
 // Los carteles van sobre su lugar; si dos se pisan, se corren lo mínimo.
 function acomodar(w,a){
   const c=carteles.map(({lugar,el})=>{const q=pasa(V,SITIOS[lugar].p),l=el.offsetWidth,h=el.offsetHeight;return{el,l,h,x:(q[0]*.5+.5)*w-l/2,y:(.5-q[1]*.5)*a-h/2}}),dentro=o=>{o.x=Math.max(4,Math.min(w-o.l-4,o.x));o.y=Math.max(4,Math.min(a-o.h-4,o.y))};c.forEach(dentro);
-  const caj=caja.getBoundingClientRect(),fijos=[...caja.querySelectorAll('#marcador,#volverHoy,.avisito,.giros,#marco'),...document.querySelectorAll('.munecos')].map(e=>e.getBoundingClientRect()).filter(f=>f.width).map(f=>({x:f.left-caj.left,y:f.top-caj.top,l:f.width,h:f.height}));
+  const caj=caja.getBoundingClientRect(),fijos=[...caja.querySelectorAll('#marcador,#volverHoy,.avisito,.giros,#marco'),...document.querySelectorAll('.munecos,.instalame')].map(e=>e.getBoundingClientRect()).filter(f=>f.width).map(f=>({x:f.left-caj.left,y:f.top-caj.top,l:f.width,h:f.height}));
   for(let v=0;v<30;v++){let choca=false;for(let i=0;i<c.length;i++)for(let j=0;j<i;j++){const p=c[i],q=c[j],dx=p.x+p.l/2-q.x-q.l/2,dy=p.y+p.h/2-q.y-q.h/2,ox=(p.l+q.l)/2+4-Math.abs(dx),oy=(p.h+q.h)/2+4-Math.abs(dy);if(ox<=0||oy<=0)continue;choca=true;if(ox<oy){const s=(dx<0?-1:1)*ox/2;p.x+=s;q.x-=s}else{const s=(dy<0?-1:1)*oy/2;p.y+=s;q.y-=s}dentro(p);dentro(q)}for(const p of c)for(const q of fijos){const dx=p.x+p.l/2-q.x-q.l/2,dy=p.y+p.h/2-q.y-q.h/2,ox=(p.l+q.l)/2+4-Math.abs(dx),oy=(p.h+q.h)/2+4-Math.abs(dy);if(ox<=0||oy<=0)continue;choca=true;const abajo=q.y<a/2;if(ox<oy&&q.x>8)p.x+=dx<0?-ox:ox;else p.y+=abajo?(p.h+q.h)/2+4-dy:-((p.h+q.h)/2+4+dy);dentro(p)}if(!choca)break}
   for(const o of c)o.el.style.transform=`translate(${o.x.toFixed(1)}px,${o.y.toFixed(1)}px)`}
 function mover(){if(!anda&&gl&&!rota){anda=true;ant=0;requestAnimationFrame(cuadro)}}
@@ -1602,12 +1614,26 @@ const elegir=(lista,i,si)=>si?[...new Set([...lista,i])].sort((a,b)=>a-b):lista.
 const casilla=(marcado,dibujo,titulo,detalle,f)=>h('label',{},h('input',{type:'checkbox',checked:marcado,onchange:e=>{fallaHola('');f(e.target.checked);anotarBorrador()}}),h('span',{},svg(icono(dibujo)),h('span',{className:'detalle1'},h('b',{},titulo),h('small',{},detalle))));
 // Instalar: con el botón si el navegador lo ofrece, y si no, explicando dónde está.
 let instalar=null;const instalada=()=>matchMedia('(display-mode:standalone)').matches||navigator.standalone===true,esApple=/iPhone|iPad/.test(navigator.userAgent)||/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints>1;
-const repintarInstalar=()=>{if($('dlgHola').open&&B.paso==='listo')pintarHola();if($('pasitos'))abrirPasos(true)};
-addEventListener('beforeinstallprompt',e=>{instalar=e;repintarInstalar()});addEventListener('appinstalled',()=>{instalar=null;try{localStorage.setItem(CPASOS+'-instalada','1')}catch{}repintarInstalar();avisarPasos()});
-const pedirInstalar=async()=>{const x=instalar;instalar=null;await x?.prompt();repintarInstalar()};
-const comoInstalar=()=>esApple?'En Safari, tocá Compartir y después Agregar a inicio. Si al abrirla desde el ícono te pide empezar, tocá Ya tenemos un tablero y pegá el enlace.':/Android/.test(navigator.userAgent)?'En Chrome, tocá el menú ⋮ y después Agregar a la pantalla principal.':'En Chrome, tocá el ícono de instalar al final de la barra de direcciones.';
+// Se abrió adentro de otra app, como Instagram: ahí no se puede instalar.
+const adentro=/; wv\)|FBAN|FBAV|Instagram/.test(navigator.userAgent),CLUEGO=CLAVE+'-instalar';
+const repintarInstalar=()=>{if($('dlgHola').open&&B.paso==='listo'&&!ocupadaHola)pintarHola();if($('pasitos'))abrirPasos(true);cartelInstalar()};
+addEventListener('beforeinstallprompt',e=>{instalar=e;repintarInstalar()});
+let recien=false;addEventListener('appinstalled',()=>{instalar=null;recien=true;try{localStorage.setItem(CPASOS+'-instalada','1')}catch{}repintarInstalar();avisarPasos()});
+const pedirInstalar=async()=>{const x=instalar;if(!x)return;instalar=null;await x.prompt();const r=await x.userChoice;if(r?.outcome==='dismissed')masTarde();repintarInstalar()};
+// "Ahora no" lo esconde una semana.
+const masTarde=()=>{try{localStorage.setItem(CLUEGO,Date.now())}catch{}cartelInstalar()};
+const pasosInstalar=()=>adentro?['Tocá el menú de arriba a la derecha.','Elegí Abrir en Chrome o Abrir en el navegador.']:esApple?(nube?[]:['En Adultos, Varios aparatos, tocá Compartir este tablero.']).concat('En Safari, tocá el botón Compartir, el cuadrado con la flecha.','Elegí Agregar a inicio y después Agregar.'):/Android/.test(navigator.userAgent)?['Tocá el menú ⋮ de Chrome.','Elegí Agregar a la pantalla principal y después Instalar.']:['En Chrome, tocá el ícono de instalar, al final de la barra de direcciones.'];
+const comoInstalar=()=>pasosInstalar().join(' ');
+// En iPhone la app instalada arranca vacía. El enlace queda en la dirección mientras se instala, así el ícono entra solo al tablero.
+function alistarApple(){if(!esApple||instalada()||!nube)return;document.querySelector('link[rel=manifest]')?.remove();history.replaceState(null,'',enlace())}
+// Sin botón del navegador no se sabe si ya está instalada: solo en iPhone se muestra igual.
+function cartelInstalar(){let t=0;try{t=+localStorage.getItem(CLUEGO)||0}catch{}$('instalame').hidden=nuevo||recien||instalada()||!(instalar||esApple)||Date.now()-t<6048e5}
+$('instalameNo').onclick=masTarde;$('instalameSi').onclick=()=>{if(instalar)return pedirInstalar();alistarApple();$('lugTitulo').textContent='Instalar Mundo Familiar';$('lugLista').replaceChildren(tarjeta());$('dlgLugar').showModal()};
+const tarjeta=()=>h('div',{className:'tarjeta'},h('img',{src:'icono-192.png',alt:'',width:72,height:72}),instalar?h('p',{},'Queda como una app, con su ícono, y anda sin internet.'):h('ol',{},...pasosInstalar().map(t=>h('li',{},t))));
+const camposPin=()=>h('div',{className:'como dos'},...[['holaPin','PIN de 4 números'],['holaPin2','Repetí el PIN']].map(([id,t])=>h('label',{},t,h('input',{id,className:'pin',inputMode:'numeric',maxLength:4,autocomplete:'off',style:'position:static;opacity:1;height:auto;cursor:text',oninput:()=>fallaHola('')}))));
+function pinHola(){const a=$('holaPin').value,mal=t=>{fallaHola(t);$('holaPin').value=$('holaPin2').value='';$('holaPin').focus();return''};return!/^\d{4}$/.test(a)?mal('Escribí 4 números.'):a!==$('holaPin2').value?mal('Los dos PIN no coinciden.'):a}
 const HOLA={
-  hola:()=>({t:'El tablero de estrellas de tu familia',x:'Cada uno ayuda en casa, junta estrellas y las cambia por premios para disfrutar juntos. Armarlo lleva unos minutos.',sigue:'Armar el nuestro',va:()=>irHola('gente'),otro:['Ya tenemos un tablero',()=>irHola('conectar')]}),
+  hola:()=>({t:'Mundo Familiar',x:'Cada uno ayuda en casa, junta estrellas y las cambia por premios para disfrutar juntos. Armarlo lleva unos minutos.',sigue:'Armar el nuestro',va:()=>irHola('gente'),otro:['Ya tenemos un tablero',()=>irHola('conectar')]}),
   conectar:()=>({t:'Entrar a un tablero que ya existe',x:'En el aparato que ya lo tiene, entrá a Adultos, Varios aparatos y Conectar otro aparato. Escaneá ese código con la cámara de este, o pegá acá el enlace.',
     c:[...(NUBE?[h('label',{},'Enlace de la familia',h('input',{id:'holaEnlace',autocomplete:'off',value:B.enlace,oninput:e=>{B.enlace=e.target.value;fallaHola('')}}))]:[]),
       h('p',{className:'nota'},'¿No tenés ningún aparato conectado? Usá la imagen de la llave o una copia que hayas guardado.'),
@@ -1628,21 +1654,24 @@ const HOLA={
     c:[h('div',{className:'ayudas'},...L.REGALOS.map((r,k)=>[r,k]).sort((a,b)=>a[0].dias-b[0].dias).map(([r,k])=>casilla(B.premios.includes(k),r.icono,r.nombre,pl(L.precio(genteHola(),r.dias))+', unos '+r.dias+' días',si=>B.premios=elegir(B.premios,k,si))))],
     sigue:'Seguir',atras:()=>irHola('tareas',B.gente.length-1),va:()=>B.premios.length?irHola('adultos'):fallaHola('Elegí al menos un premio, para tener una meta.')}),
   adultos:()=>({t:'Un PIN para los adultos',x:'Las estrellas suman cuando un adulto confirma la tarea con este PIN.',
-    c:[h('div',{className:'como dos'},...[['holaPin','PIN de 4 números'],['holaPin2','Repetí el PIN']].map(([id,t])=>h('label',{},t,h('input',{id,className:'pin',inputMode:'numeric',maxLength:4,autocomplete:'off',style:'position:static;opacity:1;height:auto;cursor:text',oninput:()=>fallaHola('')})))),
+    c:[camposPin(),
       h('fieldset',{},h('legend',{},'¿Se pueden restar estrellas?'),h('div',{className:'como dos',role:'radiogroup','aria-label':'Restar estrellas'},...[['no','No, solo se suman'],['si','Sí, con un motivo']].map(([v,t])=>h('label',{},h('input',{type:'radio',name:'holaRestas',value:v,checked:B.restas===(v==='si'),onchange:()=>{B.restas=v==='si';anotarBorrador()}}),h('span',{},t)))),h('p',{className:'nota',style:'margin-top:8px'},'Se cambia cuando quieran, en Adultos.'))],
     sigue:'Crear el tablero',atras:()=>irHola('premios'),va:crearHola}),
   aparatos:()=>nube?{t:'Conectá los otros aparatos',x:'Escaneá el código con la cámara del otro aparato, o mandate el enlace.',
-    c:[h('div',{className:'llave'},svg(dibujoQR(enlace())),h('div',{},...(navigator.share?[h('button',{type:'button',onclick:()=>enviarEnlace()},'Enviar enlace')]:[]),h('div',{style:'display:grid'},h('button',{type:'button',id:'holaCopiar',onclick:e=>copiarEnlace(e.currentTarget)},'Copiar enlace')),h('button',{type:'button',id:'holaLlave',onclick:guardarLlave},'Guardar la llave'))),
+    c:[h('div',{className:'llave'},svg(dibujoQR(enlace())),h('div',{},...(navigator.share?[h('button',{type:'button',onclick:()=>enviarEnlace()},'Enviar invitación')]:[]),h('div',{style:'display:grid'},h('button',{type:'button',id:'holaCopiar',onclick:e=>copiarEnlace(e.currentTarget)},'Copiar enlace')),h('button',{type:'button',id:'holaLlave',onclick:guardarLlave},'Guardar la llave'))),
       h('p',{className:'nota'},'La llave es una imagen con este código. Guardala: si se pierden los aparatos, es la única forma de recuperar el tablero. Quien la tenga puede entrar, así que no la publiques.')],sigue:'Seguir',va:()=>irHola('listo')}
     :{t:'¿Dónde lo van a usar?',x:'Si lo usan en varios aparatos, todos muestran lo mismo y el tablero se puede recuperar. Viaja cifrado y no hace falta crear una cuenta.',sigue:'En varios aparatos',va:async()=>{ocuparHola('Preparando…');const ok=await empezarCompartir();ocuparHola('');if(ok)irHola('aparatos');else fallaHola('No se pudo conectar. El tablero ya está guardado acá: probá de nuevo o hacelo después, desde Adultos.')},otro:['Solo en este',()=>irHola('listo')]},
-  listo:()=>({t:'¡Listo, '+(nombresHola())+'!',x:'Para empezar, toquen a su muñeco y elijan una tarea.',
-    c:instalada()?[]:[h('p',{},instalar?'Instalala para abrirla desde un ícono, también sin internet.':'Para abrirla desde un ícono, también sin internet: '+comoInstalar()[0].toLowerCase()+comoInstalar().slice(1)),...(instalar?[h('div',{className:'botones'},h('button',{type:'button',id:'holaInstalar',onclick:pedirInstalar},'Instalar en este aparato'))]:[])],
-    sigue:'Entrar a la casa',va:()=>{$('dlgHola').close();pintar()}})};
+  // Quien entra con la invitación a otra casa elige ahí mismo su PIN.
+  pincasa:()=>({t:'Un PIN para los adultos de '+nombreCasa(miCasa()),x:'Con este PIN confirman las tareas y cambian su casa. Es solo de ustedes.',c:[camposPin()],sigue:'Guardar PIN',
+    va:()=>{const a=pinHola();if(!a)return;const c=miCasa();hacer(()=>E.casas.find(x=>x.id===c).pin=cifrar(a));irHola('listo')},otro:['Después',()=>irHola('listo')]}),
+  listo:()=>{const c=miCasa(),entrar=()=>{masTarde();$('dlgHola').close();pintar()},puede=!instalada()&&!recien;if(puede)alistarApple();
+    return{t:c?'¡Ya están en '+nombreCasa(c)+'!':'¡Listo, '+nombresHola()+'!',x:recien?'Ya está instalada. Desde ahora abran Mundo Familiar desde su ícono.':puede?'Último paso: instalar la app en este aparato.':'Para empezar, toquen a su muñeco y elijan una tarea.',c:puede?[tarjeta()]:[],
+    ...(puede&&instalar?{sigue:'Instalar Mundo Familiar',va:pedirInstalar,otro:['Entrar sin instalar',entrar]}:{sigue:'Entrar a la casa',va:entrar})}}};
 const nombresHola=()=>{const n=L.propios(E).map(p=>p.nombre);return n.length>4?'familia':n.length<2?n[0]:n.slice(0,-1).join(', ')+' y '+n.at(-1)};
 // La estrella se completa a medida que avanzan y los muñecos son los que van cargando.
 function pintarHola(){
-  const P=HOLA[B.paso](),inicio=['hola','conectar'].includes(B.paso),hecho=['aparatos','listo'].includes(B.paso),n=B.gente.length,lleno=inicio?0:hecho?10:{gente:1,tareas:2+4*B.i/n,premios:6.5,adultos:8.5}[B.paso];
-  const quienes=hecho?L.propios(E):inicio?[{color:'indigo'},{color:'carmin',peque:true},{color:'hoja'}]:B.gente.map(figuraHola);
+  const P=HOLA[B.paso](),inicio=['hola','conectar'].includes(B.paso),hecho=['aparatos','listo','pincasa'].includes(B.paso),n=B.gente.length,lleno=inicio?0:hecho?10:{gente:1,tareas:2+4*B.i/n,premios:6.5,adultos:8.5}[B.paso];
+  const quienes=hecho?(miCasa()?L.viven(E,miCasa()):L.propios(E)):inicio?[{color:'indigo'},{color:'carmin',peque:true},{color:'hoja'}]:B.gente.map(figuraHola);
   document.body.dataset.tono=B.paso==='tareas'?L.COLORES[B.i]:inicio||hecho?'familia':'carmin';
   const arriba=$('holaArriba');arriba.className=B.paso==='hola'||B.paso==='listo'?'grande':'';
   arriba.replaceChildren(svg(estrella(B.paso==='hola'?10:lleno,'#e0a11b',10)),...quienes.map((p,i)=>{const m=svg(muneco(p));m.setAttribute('preserveAspectRatio','xMidYMax meet');m.setAttribute('class',[p.peque?'peque':'',B.paso==='tareas'?(i===B.i?'aca':'lejito'):''].join(' ').trim());return m}));
@@ -1651,8 +1680,7 @@ function pintarHola(){
   $('formHola').onsubmit=e=>{e.preventDefault();if(!ocupadaHola)P.va?.()}}
 let ocupadaHola=false;function ocuparHola(t){ocupadaHola=!!t;for(const b of $('holaBotones').children)b.disabled=!!t;if(t){fallaHola('');$('holaSigue').textContent=t}else pintarHola()}
 function crearHola(){
-  const a=$('holaPin').value,mal=t=>{fallaHola(t);$('holaPin').value=$('holaPin2').value='';$('holaPin').focus()};
-  if(!/^\d{4}$/.test(a))return mal('Escribí 4 números.');if(a!==$('holaPin2').value)return mal('Los dos PIN no coinciden.');
+  const a=pinHola();if(!a)return;
   const antes=E;E=L.armar({gente:genteHola(),premios:B.premios,restas:B.restas});nuevo=false;
   try{localStorage.setItem(CPIN,cifrar(a));localStorage.setItem(CPASOS,'1');if(!guardar())throw 0;localStorage.removeItem(CHOLA)}catch{E=antes;nuevo=true;return fallaHola('Este navegador no está guardando los datos. Probá con Chrome, fuera del modo incógnito.')}
   yo=(E.gente.find(p=>p.peque)||E.gente[0]).id;visto={};irHola(NUBE?'aparatos':'listo');pintar();pintarHola()}
@@ -1685,8 +1713,8 @@ function seccionCasas(sec,fila,donde,muda,otraPersona,cambiar,texto){
   return sec('Casas',h('p',{className:'nota'},'La casa de los abuelos, por ejemplo. Cada una abre en sus aparatos con sus tareas, sus premios y su PIN.'),
     ...(E.casas.length?[queMuestra(opciones)]:[]),...E.casas.map(c=>h('div',{className:'casita',id:'casita-'+c.id},h('label',{},'Nombre de la casa',texto('Nombre de '+c.nombre,c.nombre,24,cambiar('casas',c.id,'nombre'))),
       ...L.viven(E,c.id).map(p=>fila(p,opciones('Dónde está '+p.nombre,'c:'+c.id,donde(p),muda(p)))),
-      ...(casaVista!==c.id?[]:nube?[svg(dibujoQR(enlace(c.id))),h('p',{className:'nota'},'Escaneá el código con el aparato de '+c.nombre+', o mandales el enlace. Al abrirlo entra directo a su casa. La primera vez que entren a Adultos eligen su PIN.'),h('p',{className:'nota'},'Solo muestra lo de su casa, pero usa la misma clave que el enlace de ustedes: que no salga de la familia.')]:[h('p',{className:'nota'},'Para conectar sus aparatos, primero tocá Compartir este tablero, en Varios aparatos.')]),
-      h('div',{className:'botones'},h('button',{id:'q-qr-'+c.id,onclick:()=>{casaVista=casaVista===c.id?'':c.id;pintarPanel()}},casaVista===c.id?'Ocultar código':'Conectar su aparato'),...(casaVista===c.id&&nube?[h('button',{id:'nubeCopiar-'+c.id,onclick:e=>copiarEnlace(e.currentTarget,c.id)},'Copiar enlace'),...(navigator.share?[h('button',{onclick:()=>enviarEnlace(c.id)},'Enviar enlace')]:[])]:[]),otraPersona(c.id),
+      ...(casaVista!==c.id?[]:nube?[svg(dibujoQR(enlace(c.id))),h('p',{className:'nota'},'Escaneá el código con el aparato de '+c.nombre+', o mandales el enlace. Al abrirlo entran directo a su casa, eligen su PIN e instalan la app.'),h('p',{className:'nota'},'Solo muestra lo de su casa, pero usa la misma clave que el enlace de ustedes: que no salga de la familia.')]:[h('p',{className:'nota'},'Para conectar sus aparatos, primero hay que compartir el tablero.'),h('div',{className:'botones'},h('button',{onclick:crearFamilia},'Compartir este tablero'))]),
+      h('div',{className:'botones'},...(navigator.share?[h('button',{id:'q-inv-'+c.id,onclick:async()=>{if(!nube)await crearFamilia();if(nube)enviarEnlace(c.id)}},'Enviar invitación')]:[]),h('button',{id:'q-qr-'+c.id,onclick:()=>{casaVista=casaVista===c.id?'':c.id;pintarPanel()}},casaVista===c.id?'Ocultar código':'Conectar su aparato'),...(casaVista===c.id&&nube?[h('button',{id:'nubeCopiar-'+c.id,onclick:e=>copiarEnlace(e.currentTarget,c.id)},'Copiar enlace'),]:[]),otraPersona(c.id),
         h('button',{className:'simple',onclick:()=>{if(confirm('¿Quitar '+c.nombre+'? Su gente vuelve a ser invitada, con sus estrellas. Se borran los premios de esa casa.'))hacer(()=>L.quitarCasa(E,c.id))}},'Quitar la casa')))),
     ...(E.casas.length<L.CASAS?[h('div',{className:'botones'},h('button',{id:'q-casa',onclick:abrirCasa},'Sumar una casa'))]:[]))}
 const sinPin=e=>({...e,casas:e.casas.map(c=>({...c,pin:''}))});
@@ -1695,7 +1723,7 @@ async function cargar(e){const f=e.target.files[0];e.target.value='';if(!f)retur
 
 // Varios aparatos con el mismo tablero. PROYECTO es el de Firebase; vacío, cada aparato va por su cuenta.
 // Lo compartido viaja cifrado: la clave sale del enlace de la familia y nunca se envía.
-const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=7,CADA=10000,VERSION=13,LATIDO=300000,CAPARATO=CLAVE+'-aparato';
+const PROYECTO='tablero-estrellas-921af',NUBE=location.protocol==='file:'?'':PROYECTO,CNUBE=CLAVE+'-nube',FORMATO=7,CADA=10000,VERSION=14,LATIDO=300000,CAPARATO=CLAVE+'-aparato';
 let nube=null,estadoNube='',verQR=false,panelViejo=false,tNube,llaves=null,buscarVersion=()=>{};
 const b64=b=>{let t='';for(let i=0;i<b.length;i+=8192)t+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(t)},deb64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
 const b64enlace=b=>b64(b).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
@@ -1814,7 +1842,7 @@ async function unirse(t,alert=x=>window.alert(x)){
   if(enBlanco&&!nuevo)return;if(!enBlanco){sincronizar();descargar()}
   await conTurno(async()=>{if(!enBlanco)localStorage.setItem(CLAVE+'-antes',JSON.stringify(E));localStorage.setItem(CLAVE,JSON.stringify(r.e));if(r.pin)localStorage.setItem(CPIN,r.pin);guardarNube({secreto,marca:r.marca,base:r.e,pin:r.pin,ap:r.ap})});
   nuevo=false;localStorage.removeItem(CHOLA);
-  if(casa||miCasa())return vivir();
+  if(casa||miCasa()){if(enBlanco)sessionStorage.setItem('recien-entro','1');return vivir()}
   E=r.e;visto={};if(enBlanco){yo=E.gente[0].id;irHola('listo')}mostrarNube();if(enBlanco)return compartir();decir('Listo: este aparato comparte el tablero de la familia.');compartir()}
 // Al dejar de compartir se saca de la lista. Si no hay internet, se lo puede quitar desde otro aparato.
 async function borrarme(secreto){try{const ll=await llavesDe(secreto),r=await traerNube(ll),id=esteAparato().id;if(!r?.ap[id])return;delete r.ap[id];await subirNube(ll,r.marca,{fields:{v:{integerValue:String(L.formato(r.e))},d:{bytesValue:await cerrar(ll,{f:L.formato(r.e),e:r.e,pin:r.pin,ap:r.ap})}}})}catch{}}
@@ -1824,18 +1852,18 @@ async function copiarEnlace(b,casa){const en=enlace(casa);
   try{await navigator.clipboard.writeText(en);b.textContent='Enlace copiado'}
   catch{const d=b.closest('dialog');let i=d.querySelector('.amano');if(!i){i=h('input',{className:'amano',readOnly:true,style:'width:100%;margin-top:6px',value:en,onfocus:e=>e.target.select()});b.parentElement.before(h('label',{className:'nota'},'No se pudo copiar solo. Mantené apretado el enlace, o usá Ctrl+C, para copiarlo.',i))}i.focus();i.select()}}
 // Con el menú de compartir del aparato va directo a WhatsApp, sin copiar ni pegar.
-const enviarEnlace=casa=>navigator.share({title:'Tablero de estrellas',text:'Abrí este enlace para entrar al tablero de la familia. No lo compartas con nadie más.',url:enlace(casa)}).catch(()=>{});
+const enviarEnlace=casa=>navigator.share({title:'Mundo Familiar',text:'Te invito a '+(casa?nombreCasa(casa)+', en ':'')+'Mundo Familiar. Abrí el enlace en el celular y seguí los pasos en pantalla. Es solo para nuestra familia: no lo reenvíes.',url:enlace(casa)}).catch(()=>{});
 // La llave es una imagen con el código y el enlace: con ella se recupera el tablero si se pierden los aparatos.
 // El enlace va también al final del archivo, para poder leerlo sin cámara.
 async function guardarLlave(){
   const en=enlace(),m=L.qr(en),c=document.createElement('canvas'),x=c.getContext('2d'),W=900,lado=Math.floor(640/(m.length+8)),q=lado*(m.length+8),x0=(W-q)/2;c.width=W;c.height=1180;
   x.fillStyle='#fffdf6';x.fillRect(0,0,W,1180);x.fillStyle='#dcb276';x.fillRect(0,0,W,16);x.fillRect(0,1164,W,16);x.textAlign='center';x.fillStyle='#262238';
-  const t=(s,y,f)=>{x.font=f+' system-ui,"Segoe UI",Roboto,sans-serif';x.fillText(s,W/2,y)};t('La llave del tablero',100,'700 54px');t('Escaneala con la cámara para entrar o recuperarlo.',156,'400 30px');
+  const t=(s,y,f)=>{x.font=f+' system-ui,"Segoe UI",Roboto,sans-serif';x.fillText(s,W/2,y)};t('La llave de Mundo Familiar',100,'700 54px');t('Escaneala con la cámara para entrar o recuperarlo.',156,'400 30px');
   x.fillStyle='#fff';x.fillRect(x0,190,q,q);x.fillStyle='#000';m.forEach((f,j)=>f.forEach((v,i)=>{if(v)x.fillRect(x0+(i+4)*lado,190+(j+4)*lado,lado,lado)}));
   x.fillStyle='#262238';t('O escribí este enlace:',190+q+60,'600 28px');(en.match(/.{1,44}/g)||[]).forEach((l,i)=>t(l,190+q+104+i*36,'400 27px'));
   x.fillStyle='#8f1f33';t('Quien la tenga puede ver y cambiar el tablero.',1120,'600 28px');
-  const png=await new Promise(r=>c.toBlob(r,'image/png')),f=new File([png,'\n'+en+'\n'],'llave-tablero-estrellas.png',{type:'image/png'});
-  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:'La llave del tablero'})}catch(e){if(e.name==='AbortError')return false;bajar(f)}}else bajar(f);
+  const png=await new Promise(r=>c.toBlob(r,'image/png')),f=new File([png,'\n'+en+'\n'],'llave-mundo-familiar.png',{type:'image/png'});
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f],title:'La llave de Mundo Familiar'})}catch(e){if(e.name==='AbortError')return false;bajar(f)}}else bajar(f);
   try{localStorage.setItem(CLLAVE,'1')}catch{}decir('La llave quedó guardada. Dejala donde la encuentres, por ejemplo en tus fotos.');avisarPasos();return true}
 function bajar(f){const u=URL.createObjectURL(f);h('a',{href:u,download:f.name}).click();setTimeout(()=>URL.revokeObjectURL(u),1000)}
 async function leerLlave(f){
@@ -1853,12 +1881,14 @@ function seccionNube(sec){
     h('p',{className:'nota'},'Un aparato con una app más vieja no aparece hasta que se actualice. Quitar solo lo saca de la lista: no le corta el acceso.'),
     ...(verQR?[svg(dibujoQR(enlace())),h('p',{className:'nota'},'Escaneá el código con la cámara del otro aparato, o copiá el enlace y abrilo ahí. Quien lo tenga puede ver y cambiar el tablero: que no salga de la familia.')]:[]),
     h('div',{className:'botones'},h('button',{id:'nubeVer',onclick:()=>{verQR=!verQR;pintarPanel()}},verQR?'Ocultar código':'Conectar otro aparato'),
-      ...(verQR?[...(navigator.share?[h('button',{onclick:()=>enviarEnlace()},'Enviar enlace')]:[]),h('button',{id:'nubeCopiar',onclick:e=>copiarEnlace(e.currentTarget)},'Copiar enlace')]:[]),h('button',{id:'nubeLlave',onclick:guardarLlave},'Guardar la llave'),
+      ...(verQR?[...(navigator.share?[h('button',{onclick:()=>enviarEnlace()},'Enviar invitación')]:[]),h('button',{id:'nubeCopiar',onclick:e=>copiarEnlace(e.currentTarget)},'Copiar enlace')]:[]),h('button',{id:'nubeLlave',onclick:guardarLlave},'Guardar la llave'),
       h('button',{id:'nubeSoltar',className:'simple',onclick:soltar},'Dejar de compartir')))}
 $('actualizar').onclick=()=>location.reload();
 $('dlgPanel').addEventListener('close',()=>{histo={p:'',d:'',n:12};verQR=false;panelViejo=false});
 function mirarEnlace(){
   if(!location.hash.startsWith('#familia='))return;const t=location.hash;history.replaceState(null,'',location.pathname);
+  // El ícono del iPhone trae siempre el enlace: si ya está conectado a esa casa, no hay nada que hacer.
+  const[,sec,casa='']=t.match(LLAVE)||[];if(sec&&leerNube()?.secreto===sec&&casa===miCasa())return;
   if(nuevo){B.enlace=t;irHola('conectar');if(NUBE)conectarHola();return}
   if(!NUBE)return;if(pinGuardado())conAdulto('Para conectar este aparato con el tablero de la familia.',()=>unirse(t));else unirse(t)}
 function prenderNube(){
@@ -1886,6 +1916,8 @@ E=leer();L.limpiar(E,dia);yo=E.gente[0].id;
 const volvia=sessionStorage.getItem('avisar');if(volvia){sessionStorage.removeItem('avisar');yo=volvia}
 if(nuevo)abrirHola();else{guardar();pintar()}if(volvia)decir('La app se actualizó.');
 prenderNube();
+if(!nuevo&&sessionStorage.getItem('recien-entro')){sessionStorage.removeItem('recien-entro');irHola(miCasa()&&!pinGuardado()?'pincasa':'listo');$('dlgHola').showModal()}
+cartelInstalar();
 if(location.hash==='#nuevo-pin'&&!nuevo){history.replaceState(null,'',location.pathname);conAdulto('',()=>decir('PIN cambiado.'),true)}
 </script>
 </body>

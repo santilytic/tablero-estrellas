@@ -1,6 +1,6 @@
-# Tablero de estrellas
+# Mundo Familiar
 
-Tablero para familias de 1 a 8 personas, con lugar para invitados. El tablero está en `index.html`: funciona sin internet, sin cuentas y sin instalar nada.
+Tablero de estrellas para familias de 1 a 8 personas, con lugar para invitados. El tablero está en `index.html`: funciona sin internet, sin cuentas y sin instalar nada.
 
 ## Abrirlo
 
@@ -14,9 +14,9 @@ La primera vez guía para armar el tablero: quiénes viven en casa, tareas suger
 - **Ya tenemos un tablero** entra con el enlace, la imagen de la llave o una copia.
 - Después, **Primeros pasos** acompaña en la casa hasta completar lo básico.
 
-## Instalarlo en una tablet Android
+## Instalarlo en un celular o una tablet
 
-Hace falta que la carpeta esté en una dirección web con https. Abrirla una vez en Chrome y elegir **Agregar a pantalla principal > Instalar**. Después funciona sin internet y los datos quedan en la tablet. `manifest.webmanifest`, `sw.js` y los íconos son para esto.
+Hace falta que la carpeta esté en una dirección web con https. Al abrirla en Chrome aparece un cartel para instalarla. **Ahora no** lo esconde una semana. Después funciona sin internet y los datos quedan en la tablet. `manifest.webmanifest`, `sw.js` y los íconos son para esto.
 
 Se actualiza sola: al abrirla con internet trae la última versión. Si quedó abierta, revisa cada 10 minutos y al volver a la pantalla, y se recarga cuando nadie la está usando. Las tareas, estrellas y el PIN no se tocan.
 
@@ -37,6 +37,7 @@ Es opcional. En **Adultos > Varios aparatos** se comparte el tablero y se conect
 - **Al tocar a una persona** se abre su rueda: tareas de hoy, crear tarea, premios, cofre, historial y restar estrellas. En la casa las tareas son puntitos y al tocarlos se ven los nombres. La estrella de arriba muestra la propia o la de toda la familia.
 - La casa está en un **mapa** con río, puente, plaza, huerta y molino. Se recorre arrastrando, y se acerca con dos dedos, la rueda del mouse o **+** y **−**. **Mapa** lo muestra entero y **Mi casa** vuelve. En el mapa chico se toca un punto para ir hasta ahí.
 - **Sumar otra casa**, en el mapa o en **Adultos > Casas**, le da casa propia a los invitados que se elijan, por ejemplo los abuelos. Se mudan con sus estrellas, que son las mismas en todas las casas. Cada casa tiene su gente, sus tareas, sus premios y su PIN. Entran hasta dos casas además de la principal.
+- **Enviar invitación** abre el menú de compartir del aparato con el enlace de esa casa. Quien lo abre entra solo, elige el PIN de su casa y ve el botón para instalar la app.
 - **Conectar su aparato** muestra el código y el enlace de esa casa: el aparato que lo abre entra directo ahí. Una tarea con gente de más de una casa es en conjunto: la ven todas y la confirma un adulto de cualquiera. Lo que cada casa ve de las otras es una forma de mostrar, no un candado: el tablero es uno solo y su clave va en los dos enlaces.
 - **La plaza**, en el mapa, reúne las tareas en conjunto: cada persona marca lo suyo y crece una estrella en el borde por cada vez que se hizo una en la semana. Ahí se crean tareas para gente de varias casas.
 - Cada casa elige en **Adultos** qué ven las otras: solo lo compartido, o todo sin poder cambiarlo. En **Premios** se puede canjear también lo que ofrece otra casa, con las mismas estrellas.
