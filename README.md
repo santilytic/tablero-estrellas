@@ -1,12 +1,18 @@
 # Tablero de estrellas
 
-Tablero familiar para un chico y dos adultos, con lugar para invitados. El tablero está en `index.html`: funciona sin internet, sin cuentas y sin instalar nada.
+Tablero para familias de 1 a 8 personas, con lugar para invitados. El tablero está en `index.html`: funciona sin internet, sin cuentas y sin instalar nada.
 
 ## Abrirlo
 
 Doble clic en `index.html`.
 
-La primera vez que se confirma una tarea, o al tocar **Adultos**, se elige un PIN de 4 números.
+La primera vez guía para armar el tablero: quiénes viven en casa, tareas sugeridas por edad, premios, PIN de adultos y otros aparatos.
+
+- La edad solo sirve para sugerir tareas y no se guarda. Las ideas están en `IDEAS` y `REGALOS`, en `index.html`.
+- El precio de cada premio sale de las tareas elegidas: cuántos días de ayudar cuesta (`L.precio`).
+- Hasta elegir el PIN no hay tablero, solo un borrador en ese aparato: se puede cerrar y seguir después.
+- **Ya tenemos un tablero** entra con el enlace, la imagen de la llave o una copia.
+- Después, **Primeros pasos** acompaña en la casa hasta completar lo básico.
 
 ## Instalarlo en una tablet Android
 
@@ -18,9 +24,10 @@ Se actualiza sola: al abrirla con internet trae la última versión. Si quedó a
 
 Es opcional. En **Adultos > Varios aparatos** se comparte el tablero y se conectan los demás con un código QR o un enlace. Cada aparato sigue funcionando sin internet y junta los cambios al volver la conexión.
 
+- **Guardar la llave** baja una imagen con el código y el enlace. Es la forma de recuperar el tablero si se pierden todos los aparatos; quien la tenga puede entrar.
 - El tablero se guarda en Firestore (Firebase), cifrado en el aparato antes de salir. La clave va en el enlace de la familia y no se envía al servidor: quien tenga el enlace puede ver y cambiar el tablero.
 - El proyecto de Firebase es la constante `PROYECTO` de `index.html`. Vacía, la opción no aparece y no se usa internet. Las reglas de acceso están en `reglas-firestore.txt`.
-- Si se agregan datos nuevos al tablero, hay que subir `FORMATO`: así un aparato con la app vieja espera a actualizarse en lugar de borrar lo que no conoce. El formato 3 se marca recién cuando hay un invitado o un color nuevo (`L.formato`), el 4 cuando se restan estrellas o se cambian las penalizaciones, el 5 cuando hay otra casa, y el 6 cuando una casa muestra todo o se canjea un premio de otra.
+- Si se agregan datos nuevos al tablero, hay que subir `FORMATO`: así un aparato con la app vieja espera a actualizarse en lugar de borrar lo que no conoce. El formato 3 se marca recién cuando hay un invitado o un color nuevo (`L.formato`), el 4 cuando se restan estrellas o se cambian las penalizaciones, el 5 cuando hay otra casa, el 6 cuando una casa muestra todo o se canjea un premio de otra, y el 7 cuando la familia no usa estrellas negativas.
 - **Varios aparatos** muestra la lista de aparatos conectados, cuándo se usó cada uno y si tiene la app al día. Para eso hay que subir `VERSION` en cada publicación.
 
 ## Cómo funciona
@@ -35,6 +42,7 @@ Es opcional. En **Adultos > Varios aparatos** se comparte el tablero y se conect
 - Cada casa elige en **Adultos** qué ven las otras: solo lo compartido, o todo sin poder cambiarlo. En **Premios** se puede canjear también lo que ofrece otra casa, con las mismas estrellas.
 - **Crear tarea** es para cualquiera: para sí, para otra persona o para varias. Las de un chico valen 1 estrella y son hasta 3 por persona; un adulto elige estrellas y veces por semana, y se le pide el PIN.
 - **Invitado**, al lado de los muñecos, suma a quien venga a casa: abuelos, amigos. Tiene su muñeco con sombrero, sus tareas y sus estrellas, y un adulto lo confirma con el PIN. En su rueda, **Se va** lo saca de la pantalla sin borrar nada; la próxima vez se toca su muñeco y vuelve. Pueden estar hasta 12 a la vez. No entran en las comparaciones de la familia. Se cambian o quitan en **Adultos**.
+- Las estrellas negativas son optativas: se eligen al armar el tablero y se prenden o apagan en **Adultos**.
 - **Restar estrellas** pide a quién, cuántas, por qué y cuándo, y el PIN de adulto. El saldo puede quedar en negativo y se acumula; los premios, en cambio, solo se canjean con estrellas que se tienen. En **Adultos > Historial** se edita o se borra.
 - **La revisión del mes** se avisa en la casa cuando alguien debe estrellas del mes anterior. Se abre desde ese aviso, La familia o Adultos: a cada persona que debe se le elige una penalización y cuántas estrellas compensa. Queda entre sus tareas y las estrellas vuelven cuando un adulto la marca como cumplida. La lista se cambia en **Adultos > Penalizaciones**.
 - **Ver las repisas**, en Adultos, cambia ese aparato a la vista sin 3D. Si un aparato no puede con el 3D, la muestra solo.
@@ -51,8 +59,7 @@ Es opcional. En **Adultos > Varios aparatos** se comparte el tablero y se conect
 - El calendario de **La familia** muestra el mes: cada día crece una flor con un pétalo por tarea, del color de quien la hizo. Si ayudan todos, el centro es dorado. Al tocar un día se ve qué hizo cada uno.
 - Las tareas se renuevan cada día. Las que quedaron sin confirmar siguen en **Adultos**.
 - En el mercado de abajo se elige un premio, se ve cuántas estrellas usa y cuántas quedan, y un adulto lo canjea con el PIN. El premio queda en **Premios canjeados**, en el perfil de quien lo canjeó. Ahí espera en **Por disfrutar** hasta que se toca **Ya lo disfrutamos**; se puede deshacer.
-- Las estrellas nunca se restan como castigo: solo bajan al canjear un premio o al anular un error.
-- Nombres, colores, tareas y premios se cambian en **Adultos**.
+- Nombres, colores, tareas y premios se cambian en **Adultos**. También se suma o se quita gente de la casa.
 - Hay 91 dibujos por tema para las tareas, los premios y los pedidos. En **Adultos** se cambian tocando el dibujo.
 - Cada tarea se hace todos los días o de 1 a 6 veces por semana, una por día. La semana va de lunes a domingo y se cuenta por persona. Al llegar a la meta queda completa hasta el lunes.
 - Una tarea puede ser de una, dos o todas las personas. Cada una la marca y gana sus propias estrellas.
